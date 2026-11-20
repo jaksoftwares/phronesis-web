@@ -98,9 +98,14 @@ export function SignInForm() {
           {...register('email')}
         />
       </Field>
-      <Field label="Password" error={errors.password?.message} required>
-        <Input type="password" autoComplete="current-password" {...register('password')} />
-      </Field>
+      <div className="flex flex-col gap-2">
+        <Field label="Password" error={errors.password?.message} required>
+          <Input type="password" autoComplete="current-password" {...register('password')} />
+        </Field>
+        <TextLink href="/forgot-password" className="text-body-s self-end">
+          Forgot your password?
+        </TextLink>
+      </div>
       <Button type="submit" fullWidth loading={isSubmitting}>
         Sign in
       </Button>

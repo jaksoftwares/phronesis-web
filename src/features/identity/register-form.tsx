@@ -13,11 +13,8 @@ import { Input } from '@/components/ui/input';
 import { TextLink } from '@/components/ui/link';
 import { applyServerErrors } from '@/lib/api/forms';
 import { useApi } from '@/lib/api/provider';
+import { newPassword, PASSWORD_HINT } from './password-fields';
 import { ResendVerification } from './resend-verification';
-
-/** Mirrors the API's rules (PasswordRules); the API checks again. */
-const PASSWORD_MIN = 12;
-const PASSWORD_MAX = 128;
 
 const schema = z.object({
   accountType: z.enum(['Learner', 'Guardian'], { error: 'Choose who the account is for.' }),
@@ -31,10 +28,7 @@ const schema = z.object({
     .trim()
     .min(1, 'Enter your email address.')
     .email('Enter a valid email address.'),
-  password: z
-    .string()
-    .min(PASSWORD_MIN, `Use at least ${PASSWORD_MIN} characters.`)
-    .max(PASSWORD_MAX, `Use at most ${PASSWORD_MAX} characters.`),
+  password: newPassword,
   agree: z.literal(true, { error: 'Accept the terms of use and privacy notice to continue.' }),
 });
 
@@ -161,12 +155,7 @@ export function RegisterForm({
       <Field label="Email address" error={errors.email?.message} required>
         <Input type="email" autoComplete="email" inputMode="email" {...register('email')} />
       </Field>
-      <Field
-        label="Password"
-        hint={`At least ${PASSWORD_MIN} characters. A short sentence you will remember works well.`}
-        error={errors.password?.message}
-        required
-      >
+      <Field label="Password" hint={PASSWORD_HINT} error={errors.password?.message} required>
         <Input type="password" autoComplete="new-password" {...register('password')} />
       </Field>
 

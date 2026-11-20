@@ -1,14 +1,13 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AgreementsGate } from '@/features/identity/agreements-gate';
 import { RegisterForm } from '@/features/identity/register-form';
 import { VerifyEmail } from '@/features/identity/verify-email';
-import { ApiProvider } from '@/lib/api/provider';
 import { toSession } from '@/lib/session/session-manager';
-import { SessionRoot } from '@/lib/session/session-provider';
 import { tokenStore } from '@/lib/session/token-store';
 import { expectNoA11yViolations } from '../axe';
+import { fakeApi, json, withApi } from './fake-api';
 
 let searchParams = new URLSearchParams();
 vi.mock('next/navigation', () => ({
@@ -16,43 +15,6 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => searchParams,
   usePathname: () => '/',
 }));
-
-const ORIGIN = 'https://api.phronesis.test';
-
-type Handler = (request: { method: string; body: unknown }) => Response;
-
-function json(status: number, body?: unknown): Response {
-  return new Response(body === undefined ? null : JSON.stringify(body), {
-    status,
-    headers: { 'content-type': status >= 400 ? 'application/problem+json' : 'application/json' },
-  });
-}
-
-/** Routes fetch calls by path and records what was sent. */
-function fakeApi(routes: Record<string, Handler>) {
-  const calls: { path: string; method: string; body: unknown }[] = [];
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-      const request = input instanceof Request ? input : new Request(String(input), init);
-      const path = new URL(request.url).pathname;
-      const text = await request.clone().text();
-      const body = text ? (JSON.parse(text) as unknown) : undefined;
-      calls.push({ path, method: request.method, body });
-      const route = routes[path];
-      return route ? route({ method: request.method, body }) : json(404);
-    })
-  );
-  return calls;
-}
-
-function withApi(ui: React.ReactNode) {
-  return render(
-    <ApiProvider apiOrigin={ORIGIN}>
-      <SessionRoot>{ui}</SessionRoot>
-    </ApiProvider>
-  );
-}
 
 beforeEach(() => {
   searchParams = new URLSearchParams();

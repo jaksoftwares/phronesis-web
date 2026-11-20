@@ -3,6 +3,7 @@
 import { PageHeader } from '@/components/layout/app-shell';
 import { Badge, Card, CardBody } from '@/components/ui/display';
 import { useSession } from '@/lib/session/session-provider';
+import { ChangePasswordCard } from './change-password-card';
 
 /** Names for role keys from /auth/me, as the Staff Console and permission matrix show them. */
 const ROLE_NAMES: Record<string, string> = {
@@ -57,6 +58,9 @@ export function AccountOverview() {
           </dl>
         </CardBody>
       </Card>
+      <div className="mt-6">
+        <ChangePasswordCard />
+      </div>
     </>
   );
 }
