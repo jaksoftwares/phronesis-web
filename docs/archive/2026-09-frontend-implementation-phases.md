@@ -1,3 +1,5 @@
+> **Archived — superseded.** Kept for history only. Replaced by the [brand & design system](../design-system/brand-and-design-system.md), the [frontend reorganisation map](../plan/frontend-reorganization-map.md) and the master [implementation plan](../../../phronesis-platform/docs/plan/implementation-plan.md) of 2026-11-20. The blue/teal identity described in some of these files is retired.
+
 # Phronesis-Web: Holistic Frontend Implementation Plan (Final)
 
 This comprehensive master plan maps the entire backend blueprint (`system-modules.md`) directly to our frontend architecture (`phronesis-web`). It establishes sequential milestones for building the entire platform, covering all 11 phases without cutting scope for an MVP.

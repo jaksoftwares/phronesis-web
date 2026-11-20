@@ -1,3 +1,5 @@
+> **Archived — superseded.** Kept for history only. Replaced by the [brand & design system](../design-system/brand-and-design-system.md), the [frontend reorganisation map](../plan/frontend-reorganization-map.md) and the master [implementation plan](../../../phronesis-platform/docs/plan/implementation-plan.md) of 2026-11-20. The blue/teal identity described in some of these files is retired.
+
 # Phronesis Frontend Foundation Walkthrough
 
 The initial setup for the Phronesis Homeschool frontend (`phronesis-web`) is complete! We have established an institutional-grade, scalable foundation that perfectly aligns with your backend domain-driven architecture.

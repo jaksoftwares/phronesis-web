@@ -3,7 +3,7 @@
 | Item | Detail |
 |---|---|
 | Version | 1.0 — 20 November 2026 |
-| Source artwork | `public/new-logos-phronesis/` (to be renamed `public/brand/source/` in Phase 0): the Phronesis Homeschool seal and emblem, supplied as JPEG |
+| Source artwork | `public/brand/source/` (`phronesis-seal-raster.jpeg`, `phronesis-seal-raster-alt.jpeg`, `phronesis-emblem-raster.jpeg`): the Phronesis Homeschool seal and emblem, supplied as JPEG |
 | Replaces | `PHRONESIS-BRAND-GUIDELINES.md`, `docs/brand/PHRONESIS-BRAND-GUIDELINES.md`, `branding-and-typography.md`, `branding-ui-typography2.md`, `logo-guidelines.md` (blue/teal identity, retired) |
 | Implementation | Phase 1 of the [implementation plan](../../../phronesis-platform/docs/plan/implementation-plan.md) (`phronesis-platform/docs/plan/implementation-plan.md`) |
 

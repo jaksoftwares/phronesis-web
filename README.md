@@ -1,40 +1,31 @@
-# Phronesis Homeschool Web Platform
+# Phronesis Homeschool — Web
 
-This is the official codebase for the Phronesis Homeschool web application, a modern, highly optimized Next.js platform designed with institutional-grade architecture.
+Web client for **Phronesis Homeschool**, a national online homeschool for Kenyan CBC learners (Grades 7–12), guardians, verified teachers, exam-paper buyers and Phronesis staff. Built with Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS v4. The API lives in the `phronesis-platform` repository.
 
-## Overview
+> **Rebuild in progress.** The web app is being rebuilt module by module following the master [implementation plan](../phronesis-platform/docs/plan/implementation-plan.md) (`phronesis-platform/docs/plan/implementation-plan.md`). The previous app is tagged `legacy-v0` and kept in [`legacy/`](legacy/) **for reference only**. It is excluded from the build and never deployed. The app routes only finished screens, so a fresh checkout currently serves just the 404 page.
 
-Phronesis Homeschool's digital infrastructure is built on:
-- **Next.js 14+**: Utilizing the App Router for maximum performance and SEO.
-- **Tailwind CSS**: Implementing a strict, mathematically driven design system enforcing WCAG 2.2 AA accessibility.
-- **Brand Geometry Engine**: A custom Node.js pipeline (`scripts/generate-brand-assets.js`) that automatically compiles pristine vector brand assets into SVGs, high-res PNGs, JPEGs, and PDFs.
+## Documentation
 
-## Getting Started
+- [docs/README.md](docs/README.md): index of frontend documents and links to the master plan, architecture and decisions.
+- [Brand & design system](docs/design-system/brand-and-design-system.md): the new crimson-and-gold identity, tokens, typography and components.
+- [Frontend reorganisation map](docs/plan/frontend-reorganization-map.md): where each legacy page goes and in which phase.
 
-First, install dependencies:
+## Run locally
+
+Requires Node.js 22 or newer.
+
 ```bash
 npm install
+npm run dev          # http://localhost:3000
+npm run build        # production build
+npm run lint         # ESLint
+npx tsc --noEmit     # type-check
 ```
 
-Run the development server:
-```bash
-npm run dev
-```
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Branches
 
-## Brand Audit Dashboard
-You can review the dynamically generated brand assets (Seals, Lockups, Banners) by visiting the local Brand Audit dashboard:
-[http://localhost:3000/brand-audit](http://localhost:3000/brand-audit)
+`dev` → `test` → `main`. Work happens on local branches; the repository owner merges and pushes `dev`, `test` and `main`. `test` deploys to staging and `main` to production.
 
-## Design System & Guidelines
-Before contributing to the UI, you must review the official brand guidelines located in:
-- `docs/PHRONESIS-BRAND-GUIDELINES.md`
+## Release discipline
 
-These guidelines define the strict typography (Inter / Georgia), the color palette (Deep Blue, Teal, Knowledge Gold), and the geometric constraints required to maintain the brand's premium institutional aesthetic.
-
-## Asset Generation
-To regenerate the brand assets (logos, social profiles, banners), run the custom geometric script:
-```bash
-node scripts/generate-brand-assets.js
-```
-This will compile and output the latest assets into the `public/brand/` directory.
+The app never shows unfinished work: no "coming soon" pages, placeholder pages, mock data or disabled menu items for unbuilt features. Unreleased modules are hidden behind server-side feature flags.

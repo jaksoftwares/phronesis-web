@@ -12,4 +12,4 @@ The **master plan and all product, architecture and API documents live in the ba
 | [design-system/brand-and-design-system.md](design-system/brand-and-design-system.md) | New brand, tokens, typography, components, accessibility |
 | [plan/frontend-reorganization-map.md](plan/frontend-reorganization-map.md) | Where every legacy page and shared file goes, and when |
 
-Other files in `docs/` predate the 20 November 2026 plan and move to `docs/archive/` in Phase 0.
+Superseded documents (the blue/teal brand guidelines, earlier frontend plans and walkthroughs) and the retired brand assets are in [archive/](archive/), each marked with a "superseded" banner.

@@ -1,3 +1,5 @@
+> **Archived — superseded.** Kept for history only. Replaced by the [brand & design system](../design-system/brand-and-design-system.md), the [frontend reorganisation map](../plan/frontend-reorganization-map.md) and the master [implementation plan](../../../phronesis-platform/docs/plan/implementation-plan.md) of 2026-11-20. The blue/teal identity described in some of these files is retired.
+
 # Phronesis Web Integration - Module 1: UI Foundation & Auth Architecture (Final Blueprint)
 
 This is the comprehensive, engineering-grade blueprint for integrating the `phronesis-web` frontend with the `phronesis-platform` backend for Phase 1 (Identity & Authentication). 

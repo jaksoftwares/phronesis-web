@@ -1,3 +1,5 @@
+> **Archived — superseded.** Kept for history only. Replaced by the [brand & design system](../design-system/brand-and-design-system.md), the [frontend reorganisation map](../plan/frontend-reorganization-map.md) and the master [implementation plan](../../../phronesis-platform/docs/plan/implementation-plan.md) of 2026-11-20. The blue/teal identity described in some of these files is retired.
+
 # Learner Portal: End-to-End Implementation Blueprint
 
 Based on the system module blueprint, the **Learner Portal** integrates the following modules: `M03, M04, M06, M09–M20, M21–M24, M26, M27, M34`. To ensure a seamless, production-grade implementation, we will build this out in **7 sequential phases**, working from the foundation up to advanced features.

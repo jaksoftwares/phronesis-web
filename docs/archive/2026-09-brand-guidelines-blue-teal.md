@@ -1,3 +1,5 @@
+> **Archived — superseded.** Kept for history only. Replaced by the [brand & design system](../design-system/brand-and-design-system.md), the [frontend reorganisation map](../plan/frontend-reorganization-map.md) and the master [implementation plan](../../../phronesis-platform/docs/plan/implementation-plan.md) of 2026-11-20. The blue/teal identity described in some of these files is retired.
+
 # Phronesis Homeschool: Official Brand & Design Guidelines
 
 This document serves as the single source of truth for the visual identity and design engineering of Phronesis Homeschool. It defines the strict aesthetic rules, typographic scales, and color mathematics used to maintain a premium, institutional, and highly professional standard across all applications and marketing materials.
@@ -83,3 +85,10 @@ When translating this brand into web components (e.g., Tailwind CSS):
 
 ---
 *End of Guidelines. These rules must be referenced during all future frontend development to ensure the institutional integrity of Phronesis Homeschool.*
+
+
+Download: Search for "Azure Data Studio Download" or go directly here: Download Azure Data Studio
+How to connect: Once installed, click "New Connection", enter (localdb)\mssqllocaldb as the server name, and set Authentication to "Windows Authentication".
+
+dotnet ef database drop --force --project src/Phronesis.Infrastructure --startup-project src/Phronesis.Api
+dotnet ef database update --project src/Phronesis.Infrastructure --startup-project src/Phronesis.Api

@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Legacy code is reference only and never built (see legacy/README.md).
+    "legacy/**",
+    // Local tooling worktrees (not part of this repository).
+    ".kilo/**",
   ]),
 ]);
 
