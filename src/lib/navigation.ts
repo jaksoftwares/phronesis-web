@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { can, type Session } from './session/permissions';
+import { can, type Session, type Surface } from './session/permissions';
 
 /**
  * A navigation entry. Each module adds its own entries when it is built; an entry appears only when
@@ -43,6 +43,41 @@ export function visibleSections(
       items: section.items.filter((item) => isVisible(item, enabledFeatures, session)),
     }))
     .filter((section) => section.items.length > 0);
+}
+
+/**
+ * Home page of each surface. Only surfaces that have been built are listed; a person whose surfaces
+ * are not built yet lands on their account page (which every signed-in person has).
+ */
+const SURFACE_HOMES: Partial<Record<Surface, string>> = {
+  account: '/account',
+};
+
+const LANDING_ORDER: readonly Surface[] = ['staff', 'teach', 'learn', 'family', 'account'];
+
+/** Where someone goes after signing in: the first built surface they may use. */
+export function landingFor(session: Session): string {
+  for (const surface of LANDING_ORDER) {
+    const home = SURFACE_HOMES[surface];
+    if (home && session.surfaces.includes(surface)) return home;
+  }
+  return '/account';
+}
+
+/**
+ * A `next` parameter is honoured only if it is a path on this site; anything else (another origin,
+ * a protocol-relative `//host`, a backslash trick) is ignored, so the sign-in page can't be used to
+ * send people to a look-alike site.
+ */
+export function safeNext(next: string | null | undefined): string | null {
+  if (!next || !next.startsWith('/') || next.startsWith('//') || next.includes('\\')) return null;
+  try {
+    const url = new URL(next, 'https://phronesis.invalid');
+    if (url.origin !== 'https://phronesis.invalid' || url.pathname === '/login') return null;
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return null;
+  }
 }
 
 /** Active when the path is the item itself or below it (but "/" only matches exactly). */

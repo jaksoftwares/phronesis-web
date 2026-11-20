@@ -105,7 +105,7 @@ export function AppShell({
 
   const brand = (
     <div className="flex flex-col gap-2">
-      <Logo size="sm" href="/" />
+      <Logo size="sm" href={accountHref} />
       <p className="text-caption text-ink-3 font-semibold tracking-wide uppercase">
         {surfaceLabel}
       </p>

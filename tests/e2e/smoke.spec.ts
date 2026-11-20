@@ -21,7 +21,9 @@ test.describe('a fresh deployment', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'This page could not be found' })
     ).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Phronesis Homeschool home' })).toBeVisible();
+    await expect(page.getByRole('img', { name: 'Phronesis Homeschool' })).toBeVisible();
+    // No home page exists yet, so nothing may link to one (it would be a dead end).
+    await expect(page.locator('a[href="/"]')).toHaveCount(0);
     await expect(page.getByText(/coming soon|under construction|lorem ipsum/i)).toHaveCount(0);
     expect(errors).toEqual([]);
     expect(failedAssets).toEqual([]);

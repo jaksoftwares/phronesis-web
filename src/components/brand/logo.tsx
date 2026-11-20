@@ -7,9 +7,11 @@ import { cn } from '@/lib/utils';
  * Interim: the emblem is the raster artwork (public/brand/web, from scripts/brand-assets.mjs) shown at ≥ 48 px
  * so its rays stay legible; the simplified mark replaces it when the vector files arrive (O-12).
  * Always on a white/parchment plate, never on photos or colour.
+ * Not a link unless given `href`: the public home page is not built yet, and a logo linking to the
+ * 404 page would be a dead end. Signed-in shells link it to the person's own landing page.
  */
 export function Logo({
-  href = '/',
+  href = null,
   size = 'md',
   showWordmark = true,
   className,

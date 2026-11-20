@@ -16,12 +16,8 @@ function correlationId(): string {
   return crypto.randomUUID();
 }
 
-const authAndTracing: Middleware = {
+const tracing: Middleware = {
   onRequest({ request }) {
-    const token = tokenStore.get();
-    if (token) {
-      request.headers.set('Authorization', `Bearer ${token}`);
-    }
     request.headers.set('X-Correlation-Id', correlationId());
     return request;
   },
@@ -40,13 +36,42 @@ const throwOnError: Middleware = {
   },
 };
 
-export function createApiClient(origin: string) {
+/**
+ * Sends the in-memory access token. If the API answers 401 (the token expired, e.g. after the laptop
+ * slept), renews it once from the session cookie and repeats the request; a second 401 is final.
+ */
+export function authenticatedFetch(
+  refresh: () => Promise<boolean>,
+  fetchImpl: (input: Request) => Promise<Response> = (input) => globalThis.fetch(input)
+) {
+  return async (input: Request): Promise<Response> => {
+    const retry = input.clone();
+    const send = (request: Request) => {
+      const token = tokenStore.get();
+      if (token) request.headers.set('Authorization', `Bearer ${token}`);
+      return fetchImpl(request);
+    };
+
+    const response = await send(input);
+    if (
+      response.status !== 401 ||
+      !tokenStore.get() ||
+      new URL(input.url).pathname.includes('/auth/')
+    ) {
+      return response;
+    }
+    return (await refresh()) ? send(retry) : response;
+  };
+}
+
+export function createApiClient(origin: string, refresh: () => Promise<boolean>) {
   const fetchClient = createFetchClient<ApiPaths>({
     baseUrl: origin.replace(/\/+$/, ''),
     // The refresh token is an HttpOnly cookie on the API origin (target architecture §4.4).
     credentials: 'include',
+    fetch: authenticatedFetch(refresh),
   });
-  fetchClient.use(authAndTracing, throwOnError);
+  fetchClient.use(tracing, throwOnError);
   return { fetch: fetchClient, query: createQueryHooks(fetchClient) };
 }
 

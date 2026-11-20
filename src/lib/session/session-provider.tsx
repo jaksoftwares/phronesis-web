@@ -1,25 +1,114 @@
 'use client';
 
-import { createContext, useContext, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { useSessionManager } from '@/lib/api/provider';
 import { can, canEnter, type Session, type Surface } from './permissions';
 
 export type SessionState =
   | { status: 'loading'; session: null }
-  | { status: 'anonymous'; session: null }
+  /** `signedOut`: the person just signed out on this device (so no "return to" path is kept). */
+  | { status: 'anonymous'; session: null; signedOut?: boolean }
   | { status: 'authenticated'; session: Session };
 
-const SessionContext = createContext<SessionState>({ status: 'anonymous', session: null });
+export interface SessionActions {
+  /** Restores the session from the cookie, once per page load. Safe to call repeatedly. */
+  restore(): void;
+  /** Signs in and loads the session. Throws the API's refusal as an ApiError. */
+  signIn(email: string, password: string): Promise<Session>;
+  signOut(): Promise<void>;
+}
 
-/**
- * Provides the current session. Phase 2 (identity) supplies `value` from the refresh → /auth/me flow;
- * everything below reads it through `useSession`, `<Can>` and `<SurfaceGuard>`.
- */
+const SessionContext = createContext<SessionState>({ status: 'anonymous', session: null });
+const ActionsContext = createContext<SessionActions | null>(null);
+
+/** Provides a fixed session (tests, Storybook). The app uses {@link SessionRoot}. */
 export function SessionProvider({ value, children }: { value: SessionState; children: ReactNode }) {
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
 
+/**
+ * The real session for the app. Pages that need it (signed-in surfaces, sign-in) ask for it with
+ * {@link useRestoredSession}; it is then restored from the HttpOnly cookie (refresh → /auth/me) once.
+ * Until that settles the state is `loading`, so guards never flash a sign-in page at someone signed in.
+ * Public pages never call the API for a session they don't use.
+ */
+export function SessionRoot({ children }: { children: ReactNode }) {
+  const manager = useSessionManager();
+  const queryClient = useQueryClient();
+  const [state, setState] = useState<SessionState>({ status: 'loading', session: null });
+  const started = useRef(false);
+
+  const restore = useCallback(() => {
+    if (started.current) return;
+    started.current = true;
+    void (async () => {
+      try {
+        const session = (await manager.refresh()) ? await manager.loadSession() : null;
+        setState(
+          session ? { status: 'authenticated', session } : { status: 'anonymous', session: null }
+        );
+      } catch {
+        setState({ status: 'anonymous', session: null });
+      }
+    })();
+  }, [manager]);
+
+  const signIn = useCallback(
+    async (email: string, password: string) => {
+      started.current = true;
+      await manager.signIn(email, password);
+      const session = await manager.loadSession();
+      setState({ status: 'authenticated', session });
+      return session;
+    },
+    [manager]
+  );
+
+  const signOut = useCallback(async () => {
+    await manager.signOut();
+    // Nothing fetched for this person may be shown to whoever uses the device next.
+    queryClient.clear();
+    setState({ status: 'anonymous', session: null, signedOut: true });
+  }, [manager, queryClient]);
+
+  const actions = useMemo(() => ({ restore, signIn, signOut }), [restore, signIn, signOut]);
+
+  return (
+    <ActionsContext.Provider value={actions}>
+      <SessionContext.Provider value={state}>{children}</SessionContext.Provider>
+    </ActionsContext.Provider>
+  );
+}
+
 export function useSession(): SessionState {
   return useContext(SessionContext);
+}
+
+/** The session, restoring it from the cookie first if this page load hasn't yet. */
+export function useRestoredSession(): SessionState {
+  const actions = useContext(ActionsContext);
+  useEffect(() => {
+    actions?.restore();
+  }, [actions]);
+  return useSession();
+}
+
+export function useSessionActions(): SessionActions {
+  const actions = useContext(ActionsContext);
+  if (!actions) {
+    throw new Error('useSessionActions must be used inside <SessionRoot>.');
+  }
+  return actions;
 }
 
 export function usePermission(permission: string): boolean {
@@ -57,7 +146,7 @@ export function SurfaceGuard({
   signIn: ReactNode;
   children: ReactNode;
 }) {
-  const state = useSession();
+  const state = useRestoredSession();
   if (state.status === 'loading') return loading;
   if (state.status === 'anonymous') return signIn;
   return canEnter(state.session, surface) ? children : denied;
