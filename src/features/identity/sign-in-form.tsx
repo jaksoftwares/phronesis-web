@@ -10,9 +10,13 @@ import { Alert } from '@/components/ui/display';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
+import { TextLink } from '@/components/ui/link';
+import { useEnabledFeatures } from '@/features/platform/use-enabled-features';
+import { isApiError } from '@/lib/api/errors';
 import { applyServerErrors } from '@/lib/api/forms';
 import { landingFor, safeNext } from '@/lib/navigation';
 import { useRestoredSession, useSessionActions } from '@/lib/session/session-provider';
+import { ResendVerification } from './resend-verification';
 
 const schema = z.object({
   email: z
@@ -36,6 +40,9 @@ export function SignInForm() {
   const state = useRestoredSession();
   const { signIn } = useSessionActions();
   const [formError, setFormError] = useState<string | null>(null);
+  // Set when the password was right but the address is not confirmed yet: offer a new link.
+  const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
+  const registrationOpen = useEnabledFeatures().has('registration');
 
   const {
     register,
@@ -54,11 +61,14 @@ export function SignInForm() {
 
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null);
+    setUnverifiedEmail(null);
     try {
       const session = await signIn(values.email, values.password);
       router.replace(next ?? landingFor(session));
     } catch (error) {
       setFormError(applyServerErrors(error, setError, ['email', 'password']));
+      if (isApiError(error) && error.code === 'auth.email_not_verified')
+        setUnverifiedEmail(values.email);
     }
   });
 
@@ -78,6 +88,7 @@ export function SignInForm() {
           {formError}
         </Alert>
       ) : null}
+      {unverifiedEmail ? <ResendVerification email={unverifiedEmail} /> : null}
       <Field label="Email address" error={errors.email?.message} required>
         <Input
           type="email"
@@ -93,6 +104,11 @@ export function SignInForm() {
       <Button type="submit" fullWidth loading={isSubmitting}>
         Sign in
       </Button>
+      {registrationOpen ? (
+        <p className="text-body-s text-ink-2 text-center">
+          New to Phronesis? <TextLink href="/register">Create an account</TextLink>
+        </p>
+      ) : null}
     </form>
   );
 }

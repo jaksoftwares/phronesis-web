@@ -1,0 +1,35 @@
+import 'server-only';
+import type { components } from '@/lib/api/schema';
+import { apiOrigin } from '@/lib/config';
+
+export type LegalDocument = components['schemas']['LegalDocumentResponse'];
+export type LegalSlug = 'terms' | 'privacy';
+
+/**
+ * Public, anonymous reads made by server components while rendering a page. Anything person-specific
+ * is fetched in the browser with the in-memory token instead; nothing here carries credentials.
+ * Never cached by Next.js: a withdrawn module or a newly published legal version must show at once
+ * (a time-based cache serves one stale answer after expiry). The API answers these in milliseconds.
+ */
+async function getPublic<T>(path: string): Promise<T | null> {
+  try {
+    const response = await fetch(`${apiOrigin()}/api/v1${path}`, {
+      cache: 'no-store',
+      headers: { Accept: 'application/json' },
+    });
+    return response.ok ? ((await response.json()) as T) : null;
+  } catch {
+    // API unreachable: the page treats the content as unavailable rather than failing to render.
+    return null;
+  }
+}
+
+/** Whether a module is released. Unreleased (or unknown, if the API is down) means hidden. */
+export async function isFeatureEnabled(key: string): Promise<boolean> {
+  return (await getPublic<string[]>('/features'))?.includes(key) ?? false;
+}
+
+/** The current version of a legal document, or null if none has been published. */
+export function currentLegalDocument(slug: LegalSlug): Promise<LegalDocument | null> {
+  return getPublic<LegalDocument>(`/legal/${slug}`);
+}

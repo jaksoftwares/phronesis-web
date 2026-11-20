@@ -8,6 +8,7 @@ import { NoPermission } from '@/components/ui/states';
 import { useEnabledFeatures } from '@/features/platform/use-enabled-features';
 import type { NavSection } from '@/lib/navigation';
 import type { Surface } from '@/lib/session/permissions';
+import { AgreementsGate } from './agreements-gate';
 import { SurfaceGuard, useSession, useSessionActions } from '@/lib/session/session-provider';
 
 function FullPageStatus({ label }: { label: string }) {
@@ -36,6 +37,16 @@ function RedirectToSignIn() {
     router.replace(signedOut ? '/login' : `/login?next=${encodeURIComponent(pathname)}`);
   }, [router, pathname, signedOut]);
   return <FullPageStatus label="Taking you to sign in" />;
+}
+
+/** Updated terms come before anything else (the API reports them in /auth/me). */
+function AgreementsOrContent({ children }: { children: ReactNode }) {
+  const { session } = useSession();
+  return session && session.pendingAgreements.length > 0 ? (
+    <AgreementsGate pending={session.pendingAgreements} />
+  ) : (
+    children
+  );
 }
 
 /**
@@ -75,7 +86,7 @@ export function SignedInSurface({
       signIn={<RedirectToSignIn />}
       denied={shell(<NoPermission />)}
     >
-      {shell(children)}
+      <AgreementsOrContent>{shell(children)}</AgreementsOrContent>
     </SurfaceGuard>
   );
 }

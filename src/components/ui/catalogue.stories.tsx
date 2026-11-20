@@ -527,6 +527,7 @@ export const StaffConsoleShell: Story = {
           roles: ['FinanceAdmin'],
           permissions: ['payments.view', 'payments.confirm'],
           surfaces: ['staff', 'account'],
+          pendingAgreements: [],
         },
       }}
     >

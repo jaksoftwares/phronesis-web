@@ -40,6 +40,7 @@ const me = {
   roles: ['learner'],
   permissions: [],
   surfaces: ['learn', 'account'],
+  pendingAgreements: [],
 };
 
 beforeEach(() => tokenStore.clear());
@@ -200,6 +201,7 @@ describe('sign-in redirects', () => {
       roles: [],
       permissions: [],
       surfaces,
+      pendingAgreements: [],
     });
     expect(landingFor(session(['staff', 'account']))).toBe('/account');
     expect(landingFor(session(['learn', 'account']))).toBe('/account');

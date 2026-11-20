@@ -50,6 +50,16 @@ test.describe('a fresh deployment', () => {
     expect(first.headers()['x-powered-by']).toBeUndefined();
   });
 
+  test('hides sign-up and legal pages until they are released and published', async ({ page }) => {
+    for (const path of ['/register', '/legal/terms', '/legal/privacy']) {
+      const response = await page.goto(path);
+      expect(response?.status(), path).toBe(404);
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'This page could not be found' })
+      ).toBeVisible();
+    }
+  });
+
   test('has no horizontal scroll at the minimum supported width', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto('/');

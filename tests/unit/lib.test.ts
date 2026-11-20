@@ -66,6 +66,7 @@ const session: Session = {
   roles: ['FinanceAdmin'],
   permissions: ['payments.confirm', 'payments.view'],
   surfaces: ['staff', 'account'],
+  pendingAgreements: [],
 };
 
 describe('permissions', () => {

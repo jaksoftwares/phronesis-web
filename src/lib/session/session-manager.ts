@@ -33,6 +33,12 @@ export function toSession(me: MeResponse): Session {
     roles: me.roles,
     permissions: me.permissions,
     surfaces: me.surfaces.filter((s): s is Surface => (KNOWN_SURFACES as string[]).includes(s)),
+    pendingAgreements: me.pendingAgreements.map((a) => ({
+      kind: a.kind,
+      version: Number(a.version),
+      title: a.title,
+      changeSummary: a.changeSummary,
+    })),
   };
 }
 

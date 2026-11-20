@@ -26,6 +26,8 @@ export interface SessionActions {
   /** Signs in and loads the session. Throws the API's refusal as an ApiError. */
   signIn(email: string, password: string): Promise<Session>;
   signOut(): Promise<void>;
+  /** Re-reads the session from /auth/me (e.g. after accepting updated terms). */
+  reload(): Promise<void>;
 }
 
 const SessionContext = createContext<SessionState>({ status: 'anonymous', session: null });
@@ -81,7 +83,15 @@ export function SessionRoot({ children }: { children: ReactNode }) {
     setState({ status: 'anonymous', session: null, signedOut: true });
   }, [manager, queryClient]);
 
-  const actions = useMemo(() => ({ restore, signIn, signOut }), [restore, signIn, signOut]);
+  const reload = useCallback(async () => {
+    const session = await manager.loadSession();
+    setState({ status: 'authenticated', session });
+  }, [manager]);
+
+  const actions = useMemo(
+    () => ({ restore, signIn, signOut, reload }),
+    [restore, signIn, signOut, reload]
+  );
 
   return (
     <ActionsContext.Provider value={actions}>

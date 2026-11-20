@@ -11,12 +11,22 @@ export interface SessionUser {
   email: string;
 }
 
+/** A current terms or privacy version the person has not accepted yet. */
+export interface PendingAgreement {
+  kind: 'Terms' | 'Privacy';
+  version: number;
+  title: string;
+  changeSummary: string | null;
+}
+
 export interface Session {
   user: SessionUser;
   roles: readonly string[];
   permissions: readonly string[];
   /** Surfaces this person may enter, derived by the API from their roles and profiles. */
   surfaces: readonly Surface[];
+  /** Asked for before anything else in a signed-in surface. */
+  pendingAgreements: readonly PendingAgreement[];
 }
 
 export function can(session: Session | null, permission: string): boolean {
