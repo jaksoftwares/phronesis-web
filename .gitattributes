@@ -1,0 +1,9 @@
+# LF everywhere (matches Prettier and .editorconfig-style tooling).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.woff2 binary

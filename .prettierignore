@@ -1,0 +1,16 @@
+node_modules
+.next
+legacy
+.kilo
+public
+docs/archive
+package-lock.json
+src/lib/api/schema.d.ts
+playwright-report
+test-results
+storybook-static
+coverage
+docs
+*.md
+*.code-workspace
+.husky

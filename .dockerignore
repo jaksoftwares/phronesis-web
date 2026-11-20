@@ -1,0 +1,17 @@
+# Keep the build context small and free of secrets.
+node_modules
+.next
+.git
+.github
+.husky
+.kilo
+legacy
+docs
+tests
+playwright-report
+test-results
+storybook-static
+coverage
+.env*
+!.env.example
+*.code-workspace
