@@ -89,6 +89,46 @@ async function fakeApi(page: Page, options: { signedIn?: boolean } = {}) {
       signedIn = false;
       return route.fulfill({ status: 204, headers: cors });
     }
+    const fixtures: Record<string, unknown> = {
+      '/me/mfa': { enabled: false, recoveryCodesLeft: 0, required: false },
+      '/me/sessions': [
+        {
+          id: '01900000-0000-7000-8000-0000000000a1',
+          device: 'Chrome on Windows',
+          ipAddress: '41.90.1.2',
+          startedAt: '2026-11-20T08:00:00Z',
+          lastActiveAt: '2026-11-21T08:00:00Z',
+          current: true,
+          twoStepVerified: false,
+        },
+        {
+          id: '01900000-0000-7000-8000-0000000000a2',
+          device: 'Chrome on Android',
+          ipAddress: null,
+          startedAt: '2026-11-18T08:00:00Z',
+          lastActiveAt: '2026-11-19T13:00:00Z',
+          current: false,
+          twoStepVerified: false,
+        },
+      ],
+      '/me/agreements': [
+        {
+          kind: 'Terms',
+          version: 1,
+          title: 'Terms of use',
+          acceptedAt: '2026-11-10T08:00:00Z',
+          isCurrent: true,
+        },
+      ],
+    };
+    if (signedIn && request.method() === 'GET' && path in fixtures) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(fixtures[path]),
+        headers: cors,
+      });
+    }
     if (path === '/features') {
       return route.fulfill({
         status: 200,
@@ -161,6 +201,40 @@ test('the sign-in and account pages meet WCAG 2.2 AA', async ({ page }) => {
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
   expect(account.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+});
+
+test('the security and agreements pages meet WCAG 2.2 AA', async ({ page, isMobile }) => {
+  await fakeApi(page, { signedIn: true });
+  const scan = async () =>
+    (
+      await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze()
+    ).violations.map((v) => `${v.id}: ${v.help}`);
+
+  await page.goto('/account/security');
+  await expect(page.getByRole('heading', { level: 1, name: 'Sign-in and security' })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Signed-in devices' })).toContainText(
+    'Chrome on Android'
+  );
+  if (!isMobile) {
+    // The sidebar (a drawer on phones) marks only the page you're on.
+    await expect(page.getByRole('link', { name: 'Sign-in and security' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+    await expect(page.getByRole('link', { name: 'Your account' })).not.toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+  }
+  expect(await scan()).toEqual([]);
+
+  await page.goto('/account/agreements');
+  await expect(page.getByRole('list', { name: 'Accepted agreements' })).toContainText(
+    'Terms of use, version 1'
+  );
+  expect(await scan()).toEqual([]);
 });
 
 test('the refresh token never reaches page storage', async ({ page }) => {

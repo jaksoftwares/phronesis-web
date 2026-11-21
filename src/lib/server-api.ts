@@ -33,3 +33,11 @@ export async function isFeatureEnabled(key: string): Promise<boolean> {
 export function currentLegalDocument(slug: LegalSlug): Promise<LegalDocument | null> {
   return getPublic<LegalDocument>(`/legal/${slug}`);
 }
+
+/** One published version (current or older), or null if there is no such version. */
+export function legalDocumentVersion(
+  slug: LegalSlug,
+  version: number
+): Promise<LegalDocument | null> {
+  return getPublic<LegalDocument>(`/legal/${slug}/versions/${version}`);
+}

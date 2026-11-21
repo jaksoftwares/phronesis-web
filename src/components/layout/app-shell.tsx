@@ -43,7 +43,7 @@ function SidebarNav({ sections, onNavigate }: { sections: NavSection[]; onNaviga
           {section.title ? <p className="eyebrow px-3 pb-1">{section.title}</p> : null}
           <ul className="flex flex-col gap-0.5">
             {section.items.map((item) => {
-              const active = isActive(item.href, pathname);
+              const active = isActive(item.href, pathname, item.exact);
               const Icon = item.icon;
               return (
                 <li key={item.href}>

@@ -14,6 +14,8 @@ export interface NavItem {
   feature?: string;
   /** Permission code, e.g. 'payments.confirm'. Omit when any member of the surface may see it. */
   permission?: string;
+  /** Active only on this exact address, not on pages under it (an area's overview page). */
+  exact?: boolean;
 }
 
 export interface NavSection {
@@ -81,7 +83,7 @@ export function safeNext(next: string | null | undefined): string | null {
 }
 
 /** Active when the path is the item itself or below it (but "/" only matches exactly). */
-export function isActive(href: string, pathname: string): boolean {
-  if (href === '/') return pathname === '/';
+export function isActive(href: string, pathname: string, exact = false): boolean {
+  if (href === '/' || exact) return pathname === href;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
