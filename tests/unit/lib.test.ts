@@ -67,6 +67,7 @@ const session: Session = {
   permissions: ['payments.confirm', 'payments.view'],
   surfaces: ['staff', 'account'],
   pendingAgreements: [],
+  mfa: { enabled: false, staffAccessNeedsSetUp: false },
 };
 
 describe('permissions', () => {

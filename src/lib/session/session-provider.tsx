@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useSessionManager } from '@/lib/api/provider';
+import type { MfaChallenge } from './session-manager';
 import { can, canEnter, type Session, type Surface } from './permissions';
 
 export type SessionState =
@@ -20,11 +21,17 @@ export type SessionState =
   | { status: 'anonymous'; session: null; signedOut?: boolean }
   | { status: 'authenticated'; session: Session };
 
+/** After the password: either signed in, or a second step (code, or staff set-up) is needed. */
+export type SignInResult =
+  { kind: 'signedIn'; session: Session } | { kind: 'secondStep'; challenge: MfaChallenge };
+
 export interface SessionActions {
   /** Restores the session from the cookie, once per page load. Safe to call repeatedly. */
   restore(): void;
-  /** Signs in and loads the session. Throws the API's refusal as an ApiError. */
-  signIn(email: string, password: string): Promise<Session>;
+  /** Checks the password. Throws the API's refusal as an ApiError. */
+  signIn(email: string, password: string): Promise<SignInResult>;
+  /** Finishes a two-step sign-in and loads the session. */
+  completeMfa(challenge: MfaChallenge, code: string): Promise<Session>;
   signOut(): Promise<void>;
   /** Re-reads the session from /auth/me (e.g. after accepting updated terms). */
   reload(): Promise<void>;
@@ -66,9 +73,20 @@ export function SessionRoot({ children }: { children: ReactNode }) {
   }, [manager]);
 
   const signIn = useCallback(
-    async (email: string, password: string) => {
+    async (email: string, password: string): Promise<SignInResult> => {
       started.current = true;
-      await manager.signIn(email, password);
+      const step = await manager.signIn(email, password);
+      if (step.kind === 'secondStep') return step;
+      const session = await manager.loadSession();
+      setState({ status: 'authenticated', session });
+      return { kind: 'signedIn', session };
+    },
+    [manager]
+  );
+
+  const completeMfa = useCallback(
+    async (challenge: MfaChallenge, code: string) => {
+      await manager.verifyMfa(challenge, code);
       const session = await manager.loadSession();
       setState({ status: 'authenticated', session });
       return session;
@@ -89,8 +107,8 @@ export function SessionRoot({ children }: { children: ReactNode }) {
   }, [manager]);
 
   const actions = useMemo(
-    () => ({ restore, signIn, signOut, reload }),
-    [restore, signIn, signOut, reload]
+    () => ({ restore, signIn, completeMfa, signOut, reload }),
+    [restore, signIn, completeMfa, signOut, reload]
   );
 
   return (

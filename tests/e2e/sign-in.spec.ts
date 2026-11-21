@@ -17,6 +17,7 @@ const me = {
   permissions: [],
   surfaces: ['learn', 'account'],
   pendingAgreements: [],
+  mfa: { enabled: false, staffAccessNeedsSetUp: false },
 };
 
 async function fakeApi(page: Page, options: { signedIn?: boolean } = {}) {

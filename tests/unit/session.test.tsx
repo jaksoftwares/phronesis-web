@@ -41,6 +41,7 @@ const me = {
   permissions: [],
   surfaces: ['learn', 'account'],
   pendingAgreements: [],
+  mfa: { enabled: false, staffAccessNeedsSetUp: false },
 };
 
 beforeEach(() => tokenStore.clear());
@@ -202,6 +203,7 @@ describe('sign-in redirects', () => {
       permissions: [],
       surfaces,
       pendingAgreements: [],
+      mfa: { enabled: false, staffAccessNeedsSetUp: false },
     });
     expect(landingFor(session(['staff', 'account']))).toBe('/account');
     expect(landingFor(session(['learn', 'account']))).toBe('/account');

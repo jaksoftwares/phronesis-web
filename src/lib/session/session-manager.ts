@@ -5,6 +5,17 @@ import { tokenStore } from './token-store';
 
 type AccessTokenResponse = components['schemas']['AccessTokenResponse'];
 type MeResponse = components['schemas']['MeResponse'];
+type EnrolledSignInResponse = components['schemas']['EnrolledSignInResponse'];
+export type MfaSetup = components['schemas']['MfaSetupResponse'];
+
+/** The password was right; a second step comes next (enter a code, or — staff — set up two-step first). */
+export interface MfaChallenge {
+  challengeToken: string;
+  purpose: 'Verify' | 'Enrol';
+  expiresAt: string;
+}
+
+export type SignInStep = { kind: 'signedIn' } | { kind: 'secondStep'; challenge: MfaChallenge };
 
 /** Refresh this long before the access token expires, so requests never meet an expired token. */
 const REFRESH_AHEAD_MS = 60_000;
@@ -18,7 +29,13 @@ export interface SessionManager {
    */
   refresh(): Promise<boolean>;
   /** Throws an ApiError carrying the API's refusal (wrong password, locked, unverified, suspended). */
-  signIn(email: string, password: string): Promise<void>;
+  signIn(email: string, password: string): Promise<SignInStep>;
+  /** Finishes sign-in with an authenticator or recovery code. Throws the API's refusal. */
+  verifyMfa(challenge: MfaChallenge, code: string): Promise<void>;
+  /** Staff: begins setting up an authenticator app as part of signing in. */
+  startMfaSetUp(challenge: MfaChallenge): Promise<MfaSetup>;
+  /** Staff: confirms the app with a code; signs in and returns the recovery codes (shown once). */
+  confirmMfaSetUp(challenge: MfaChallenge, code: string): Promise<string[]>;
   /** Ends this device's session. Never throws: the local token is cleared whatever the network does. */
   signOut(): Promise<void>;
   /** The signed-in person, from GET /auth/me (roles and permissions read fresh by the API). */
@@ -33,6 +50,7 @@ export function toSession(me: MeResponse): Session {
     roles: me.roles,
     permissions: me.permissions,
     surfaces: me.surfaces.filter((s): s is Surface => (KNOWN_SURFACES as string[]).includes(s)),
+    mfa: { enabled: me.mfa.enabled, staffAccessNeedsSetUp: me.mfa.staffAccessNeedsSetUp },
     pendingAgreements: me.pendingAgreements.map((a) => ({
       kind: a.kind,
       version: Number(a.version),
@@ -123,7 +141,46 @@ export function createSessionManager(
       if (!response.ok) {
         throw await apiErrorFromResponse(response);
       }
+      if (response.status === 202) {
+        return { kind: 'secondStep', challenge: (await response.json()) as MfaChallenge };
+      }
       await accept(response);
+      return { kind: 'signedIn' };
+    },
+
+    async verifyMfa(challenge, code) {
+      const response = await post('/api/v1/auth/mfa/verify', {
+        challengeToken: challenge.challengeToken,
+        code,
+      });
+      if (!response.ok) {
+        throw await apiErrorFromResponse(response);
+      }
+      await accept(response);
+    },
+
+    async startMfaSetUp(challenge) {
+      const response = await post('/api/v1/auth/mfa/setup', {
+        challengeToken: challenge.challengeToken,
+      });
+      if (!response.ok) {
+        throw await apiErrorFromResponse(response);
+      }
+      return (await response.json()) as MfaSetup;
+    },
+
+    async confirmMfaSetUp(challenge, code) {
+      const response = await post('/api/v1/auth/mfa/setup/confirm', {
+        challengeToken: challenge.challengeToken,
+        code,
+      });
+      if (!response.ok) {
+        throw await apiErrorFromResponse(response);
+      }
+      const body = (await response.json()) as EnrolledSignInResponse;
+      tokenStore.set(body.accessToken);
+      schedule(body.expiresAt);
+      return body.recoveryCodes;
     },
 
     async signOut() {

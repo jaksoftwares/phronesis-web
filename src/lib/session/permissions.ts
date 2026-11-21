@@ -27,6 +27,11 @@ export interface Session {
   surfaces: readonly Surface[];
   /** Asked for before anything else in a signed-in surface. */
   pendingAgreements: readonly PendingAgreement[];
+  mfa: {
+    enabled: boolean;
+    /** Holds a staff role, but this sign-in did not pass two-step verification, so staff access is withheld. */
+    staffAccessNeedsSetUp: boolean;
+  };
 }
 
 export function can(session: Session | null, permission: string): boolean {

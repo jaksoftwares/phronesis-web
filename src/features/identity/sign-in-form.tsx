@@ -16,7 +16,9 @@ import { isApiError } from '@/lib/api/errors';
 import { applyServerErrors } from '@/lib/api/forms';
 import { landingFor, safeNext } from '@/lib/navigation';
 import { useRestoredSession, useSessionActions } from '@/lib/session/session-provider';
+import type { MfaChallenge } from '@/lib/session/session-manager';
 import { ResendVerification } from './resend-verification';
+import { EnrolStep, VerifyStep } from './sign-in-second-step';
 
 const schema = z.object({
   email: z
@@ -43,6 +45,8 @@ export function SignInForm() {
   // Set when the password was right but the address is not confirmed yet: offer a new link.
   const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
   const registrationOpen = useEnabledFeatures().has('registration');
+  // Set when the password was right and a second step (code, or staff set-up) is needed.
+  const [challenge, setChallenge] = useState<MfaChallenge | null>(null);
 
   const {
     register,
@@ -63,14 +67,26 @@ export function SignInForm() {
     setFormError(null);
     setUnverifiedEmail(null);
     try {
-      const session = await signIn(values.email, values.password);
-      router.replace(next ?? landingFor(session));
+      const result = await signIn(values.email, values.password);
+      if (result.kind === 'secondStep') {
+        setChallenge(result.challenge);
+        return;
+      }
+      router.replace(next ?? landingFor(result.session));
     } catch (error) {
       setFormError(applyServerErrors(error, setError, ['email', 'password']));
       if (isApiError(error) && error.code === 'auth.email_not_verified')
         setUnverifiedEmail(values.email);
     }
   });
+
+  if (challenge && state.status === 'anonymous') {
+    return challenge.purpose === 'Enrol' ? (
+      <EnrolStep challenge={challenge} onRestart={() => setChallenge(null)} />
+    ) : (
+      <VerifyStep challenge={challenge} onRestart={() => setChallenge(null)} />
+    );
+  }
 
   if (state.status !== 'anonymous') {
     return (
