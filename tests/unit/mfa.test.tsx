@@ -113,7 +113,7 @@ describe('signing in with two-step verification', () => {
     await userEvent.type(screen.getByLabelText(/6-digit code/), '123456');
     await userEvent.click(screen.getByRole('button', { name: 'Verify' }));
 
-    await waitFor(() => expect(replace).toHaveBeenCalledWith('/account'));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/staff'));
     expect(calls.filter((c) => c.path === '/api/v1/auth/mfa/verify').at(-1)?.body).toEqual({
       challengeToken: 'challenge-1',
       code: '123456',
@@ -204,7 +204,7 @@ describe('staff setting up two-step verification at sign-in', () => {
     await userEvent.click(screen.getByRole('checkbox'));
     await userEvent.click(go);
 
-    await waitFor(() => expect(replace).toHaveBeenCalledWith('/account'));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/staff'));
     expect(calls.find((c) => c.path === '/api/v1/auth/mfa/setup')?.body).toEqual({
       challengeToken: 'challenge-1',
     });

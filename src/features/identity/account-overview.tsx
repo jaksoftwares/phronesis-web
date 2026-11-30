@@ -2,26 +2,9 @@
 
 import { PageHeader } from '@/components/layout/app-shell';
 import { Badge, Card, CardBody, CardHeader } from '@/components/ui/display';
+import { roleName } from '@/lib/roles';
 import { useSession } from '@/lib/session/session-provider';
 import { EmailCard, NameField } from './profile-cards';
-
-/** Names for role keys from /auth/me, as the Staff Console and permission matrix show them. */
-const ROLE_NAMES: Record<string, string> = {
-  super_admin: 'Super Admin',
-  admin: 'Admin',
-  finance_admin: 'Finance Admin',
-  academic_reviewer: 'Academic Reviewer',
-  content_manager: 'Content Manager',
-  support_agent: 'Support Agent',
-  safeguarding_lead: 'Safeguarding Lead',
-  teacher: 'Teacher',
-  learner: 'Learner',
-  guardian: 'Guardian',
-};
-
-export function roleName(key: string): string {
-  return ROLE_NAMES[key] ?? key;
-}
 
 /** The signed-in person's profile: name, email address and roles. */
 export function AccountOverview() {

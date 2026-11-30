@@ -1,0 +1,31 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { Spinner } from '@/components/ui/spinner';
+import { NoPermission } from '@/components/ui/states';
+import { useEnabledFeatures } from '@/features/platform/use-enabled-features';
+import { visibleSections } from '@/lib/navigation';
+import { useSession } from '@/lib/session/session-provider';
+import { STAFF_SECTIONS } from '@/lib/staff-sections';
+
+/** The console has no page of its own: it opens the first page the person may use. */
+export function StaffHome() {
+  const router = useRouter();
+  const { session } = useSession();
+  const features = useEnabledFeatures();
+  const first = visibleSections(STAFF_SECTIONS, features, session)[0]?.items[0]?.href;
+
+  useEffect(() => {
+    if (first) router.replace(first);
+  }, [first, router]);
+
+  return first ? (
+    <div className="flex justify-center py-10" role="status" aria-live="polite">
+      <Spinner />
+      <span className="sr-only">Opening the Staff Console</span>
+    </div>
+  ) : (
+    <NoPermission />
+  );
+}
