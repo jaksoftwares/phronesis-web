@@ -44,3 +44,6 @@ storybook-static/
 test-results/
 playwright-report/
 .data/
+
+# Live journey state (owner authenticator key for local runs)
+.live/

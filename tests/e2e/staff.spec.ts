@@ -11,7 +11,15 @@ const me = {
     email: 'njeri@phronesis.test',
   },
   roles: ['admin'],
-  permissions: ['roles.assign', 'roles.view', 'staff.manage', 'users.suspend', 'users.view'],
+  permissions: [
+    'legal.publish',
+    'roles.assign',
+    'roles.view',
+    'security.view_events',
+    'staff.manage',
+    'users.suspend',
+    'users.view',
+  ],
   surfaces: ['staff', 'account'],
   pendingAgreements: [],
   mfa: { enabled: true, staffAccessNeedsSetUp: false },
@@ -107,6 +115,40 @@ const fixtures: Record<string, unknown> = {
       roles: ['super_admin', 'admin'],
     },
   ],
+  '/admin/security-events/types': ['auth.sign_in_succeeded', 'access.role_granted'],
+  '/admin/security-events': {
+    data: [
+      {
+        id: '01900000-0000-7000-8000-0000000000e1',
+        type: 'access.role_granted',
+        occurredAt: '2026-11-30T08:00:00Z',
+        userId: '01900000-0000-7000-8000-0000000000b1',
+        userName: 'Otieno Ouma',
+        userEmail: 'otieno@phronesis.test',
+        ipAddress: '41.90.1.2',
+        device: 'Chrome on Windows',
+        detail: 'finance_admin',
+      },
+    ],
+    meta: { pagination: { page: 1, size: 25, totalItems: 1, totalPages: 1 } },
+  },
+  '/admin/legal-documents': [
+    {
+      kind: 'Terms',
+      version: 1,
+      title: 'Terms of use',
+      changeSummary: null,
+      publishedAt: '2026-11-20T08:00:00Z',
+    },
+  ],
+  '/legal/terms': {
+    kind: 'Terms',
+    version: 1,
+    title: 'Terms of use',
+    body: '## 1. Using Phronesis\n\nBe kind.',
+    changeSummary: null,
+    publishedAt: '2026-11-20T08:00:00Z',
+  },
   '/auth/invitation': {
     email: 'wanjiru@phronesis.test',
     displayName: 'Wanjiru Kamau',
@@ -190,6 +232,8 @@ test('the Staff Console opens on the first page the person may use, and its page
     ['/staff/team', 'Staff and invitations'],
     ['/staff/departments', 'Departments'],
     ['/staff/roles', 'Roles and permissions'],
+    ['/staff/security', 'Security events'],
+    ['/staff/legal', 'Legal documents'],
   ] as const) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();

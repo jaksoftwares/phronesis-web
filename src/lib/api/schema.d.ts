@@ -124,6 +124,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/security-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Security events, newest first; filter by person and event type */
+        get: operations["ListSecurityEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/security-events/types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every security event code */
+        get: operations["ListSecurityEventTypes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/staff": {
         parameters: {
             query?: never;
@@ -1079,6 +1113,10 @@ export interface components {
             startedAt: string;
             twoStepVerified: boolean;
         };
+        PageEnvelopeOfSecurityEventItem: {
+            data: components["schemas"]["SecurityEventItem"][];
+            meta: components["schemas"]["PageMeta"];
+        };
         PageEnvelopeOfUserListItem: {
             data: components["schemas"]["UserListItem"][];
             meta: components["schemas"]["PageMeta"];
@@ -1159,6 +1197,20 @@ export interface components {
             name: string;
             permissions: string[];
             requiresMfa: boolean;
+        };
+        SecurityEventItem: {
+            detail: null | string;
+            device: string;
+            /** Format: uuid */
+            id: string;
+            ipAddress: null | string;
+            /** Format: date-time */
+            occurredAt: string;
+            type: string;
+            userEmail: null | string;
+            /** Format: uuid */
+            userId: null | string;
+            userName: null | string;
         };
         SetFeatureFlagRequest: {
             enabled: boolean;
@@ -1499,6 +1551,51 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RoleResponse"][];
+                };
+            };
+        };
+    };
+    ListSecurityEvents: {
+        parameters: {
+            query?: {
+                page?: number | string;
+                size?: number | string;
+                type?: string;
+                userId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageEnvelopeOfSecurityEventItem"];
+                };
+            };
+        };
+    };
+    ListSecurityEventTypes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
                 };
             };
         };

@@ -1,6 +1,7 @@
 'use client';
 
 import { X } from 'lucide-react';
+import NextLink from 'next/link';
 import { useState } from 'react';
 import { PageHeader } from '@/components/layout/app-shell';
 import { Button } from '@/components/ui/button';
@@ -17,6 +18,8 @@ import { useApi } from '@/lib/api/provider';
 import type { components } from '@/lib/api/schema';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { roleName, STAFF_ROLES } from '@/lib/roles';
+import { can } from '@/lib/session/permissions';
+import { useSession } from '@/lib/session/session-provider';
 import { AccountStatusPill } from './staff-labels';
 
 type UserDetailResponse = components['schemas']['UserDetailResponse'];
@@ -55,6 +58,7 @@ export function UserDetail({ id }: { id: string }) {
 }
 
 function Details({ user, onChanged }: { user: UserDetailResponse; onChanged: () => void }) {
+  const { session } = useSession();
   const a = user.actions;
   const anyAction = a.canSuspend || a.canReactivate || a.canResetTwoStep;
 
@@ -99,6 +103,17 @@ function Details({ user, onChanged }: { user: UserDetailResponse; onChanged: () 
         </Card>
 
         <RolesCard user={user} onChanged={onChanged} />
+
+        {can(session, 'security.view_events') ? (
+          <p>
+            <NextLink
+              href={`/staff/security?user=${user.id}`}
+              className="text-crimson font-semibold hover:underline"
+            >
+              See {user.displayName}&apos;s security events
+            </NextLink>
+          </p>
+        ) : null}
 
         {anyAction ? (
           <Card>

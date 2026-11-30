@@ -1,4 +1,4 @@
-import { Building2, KeyRound, UserCog, Users } from 'lucide-react';
+import { Building2, FileText, KeyRound, ShieldAlert, UserCog, Users } from 'lucide-react';
 import type { NavSection } from './navigation';
 
 /** The Staff Console's pages. Each shows only to people holding its permission (D-009). */
@@ -29,6 +29,23 @@ export const STAFF_SECTIONS: readonly NavSection[] = [
         href: '/staff/roles',
         icon: KeyRound,
         permission: 'roles.view',
+      },
+      {
+        label: 'Security events',
+        href: '/staff/security',
+        icon: ShieldAlert,
+        permission: 'security.view_events',
+      },
+    ],
+  },
+  {
+    title: 'Platform',
+    items: [
+      {
+        label: 'Legal documents',
+        href: '/staff/legal',
+        icon: FileText,
+        permission: 'legal.publish',
       },
     ],
   },
