@@ -7,7 +7,11 @@ import { EmptyState, ErrorState } from '@/components/ui/states';
 import { useApi } from '@/lib/api/provider';
 import { formatDate } from '@/lib/format';
 
-const SLUGS = { Terms: 'terms', Privacy: 'privacy' } as const;
+const SLUGS = {
+  Terms: 'terms',
+  Privacy: 'privacy',
+  TeacherAgreement: 'teacher-agreement',
+} as const;
 
 /** The versions of the terms and privacy notice the person accepted, each readable as it was. */
 export function AgreementsCard() {

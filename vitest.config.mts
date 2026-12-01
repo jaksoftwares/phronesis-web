@@ -14,5 +14,7 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}', 'tests/unit/**/*.test.{ts,tsx}'],
     css: false,
     restoreMocks: true,
+    // Form journeys with accessibility scans take 2–4 s alone; parallel workers slow them further.
+    testTimeout: 20_000,
   },
 });

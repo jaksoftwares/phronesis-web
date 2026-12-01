@@ -3,7 +3,7 @@ import type { components } from '@/lib/api/schema';
 import { apiOrigin } from '@/lib/config';
 
 export type LegalDocument = components['schemas']['LegalDocumentResponse'];
-export type LegalSlug = 'terms' | 'privacy';
+export type LegalSlug = 'terms' | 'privacy' | 'teacher-agreement';
 
 /**
  * Public, anonymous reads made by server components while rendering a page. Anything person-specific

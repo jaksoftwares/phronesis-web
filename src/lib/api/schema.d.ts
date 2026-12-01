@@ -397,6 +397,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/teachers/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A teacher's standing: status, onboarding and the latest suspension or revocation */
+        get: operations["GetTeacherStanding"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/teachers/{userId}/standing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Suspend, reinstate or revoke a teacher, with the reason the teacher is told */
+        post: operations["ChangeTeacherStanding"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users": {
         parameters: {
             query?: never;
@@ -1251,6 +1285,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/teacher-application/agreement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Onboarding: accept the current teacher agreement (approved teachers only) */
+        post: operations["AcceptTeacherAgreement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/teacher-application/competences": {
         parameters: {
             query?: never;
@@ -1378,6 +1429,10 @@ export interface components {
             isPrimaryPayer: boolean;
             relationship: null | components["schemas"]["Relationship"];
             token: string;
+        };
+        AcceptTeacherAgreement: {
+            /** Format: int32 */
+            version: number | string;
         };
         AccessTokenResponse: {
             accessToken: string;
@@ -1593,7 +1648,7 @@ export interface components {
         /** @enum {unknown} */
         LearnerStatus: "Active" | "Withdrawn";
         /** @enum {unknown} */
-        LegalDocumentKind: "Terms" | "Privacy";
+        LegalDocumentKind: "Terms" | "Privacy" | "TeacherAgreement";
         LegalDocumentResponse: {
             body: string;
             changeSummary: null | string;
@@ -1919,6 +1974,12 @@ export interface components {
             /** Format: uuid */
             userId: string;
         };
+        /** @enum {unknown} */
+        StandingAction: "Suspend" | "Reinstate" | "Revoke";
+        StandingRequest: {
+            action: components["schemas"]["StandingAction"];
+            reason: string;
+        };
         SubjectResponse: {
             code: string;
             name: string;
@@ -1952,7 +2013,9 @@ export interface components {
             history: components["schemas"]["ApplicationHistoryItem"][];
             interview: null | components["schemas"]["InterviewResponse"];
             isEditable: boolean;
+            onboarding?: null | components["schemas"]["TeacherOnboardingResponse"];
             requiredDocuments: components["schemas"]["RequiredDocument"][];
+            standingReason?: null | string;
             started: boolean;
             status: components["schemas"]["ApplicationStatus"];
             /** Format: date-time */
@@ -2018,11 +2081,37 @@ export interface components {
         TeacherDocumentStatus: "Pending" | "Accepted" | "Rejected";
         /** @enum {unknown} */
         TeacherDocumentType: "NationalId" | "Certificate" | "TscCertificate" | "GoodConduct" | "Other";
+        TeacherOnboardingResponse: {
+            agreementAccepted: boolean;
+            /** Format: date-time */
+            agreementAcceptedAt: null | string;
+            agreementTitle: null | string;
+            /** Format: int32 */
+            agreementVersion: null | number | string;
+            feePaid: boolean;
+        };
         TeacherQualification: {
             institution: string;
             title: string;
             /** Format: int32 */
             yearCompleted: number | string;
+        };
+        TeacherStandingResponse: {
+            /** Format: date-time */
+            agreementAcceptedAt: null | string;
+            canReinstate: boolean;
+            canRevoke: boolean;
+            canSuspend: boolean;
+            canTeach: boolean;
+            /** Format: date-time */
+            changedAt: null | string;
+            changedBy: null | string;
+            /** Format: date-time */
+            onboardingFeePaidAt: null | string;
+            reason: null | string;
+            status: components["schemas"]["TeacherStatus"];
+            /** Format: uuid */
+            userId: string;
         };
         /** @enum {unknown} */
         TeacherStatus: "Applicant" | "Verified" | "Onboarding" | "Active" | "Suspended" | "Revoked";
@@ -2915,6 +3004,81 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    GetTeacherStanding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherStandingResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ChangeTeacherStanding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StandingRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherStandingResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -4856,6 +5020,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TeacherApplicationResponse"];
+                };
+            };
+        };
+    };
+    AcceptTeacherAgreement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptTeacherAgreement"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherApplicationResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };

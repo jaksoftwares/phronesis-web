@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GuardianDetailsForm, LearnerDetailsForm } from '@/features/people/details-forms';
+import { OnboardingGate } from '@/features/people/onboarding-gate';
 import { tokenStore } from '@/lib/session/token-store';
 import { expectNoA11yViolations } from '../axe';
 import { fakeApi, json, problem, withApi } from './fake-api';
@@ -137,5 +138,14 @@ describe('guardian details', () => {
       countyCode: 47,
       phoneNumber: '0712 345 678',
     });
+  });
+});
+
+describe('the onboarding gate', () => {
+  it('lets the person sign out instead of giving details', async () => {
+    fakeApi({ '/api/v1/reference': () => json(200, { counties: [], grades: [] }) });
+    withApi(<OnboardingGate needed={['guardian']} />);
+
+    expect(await screen.findByRole('button', { name: 'Sign out' })).toBeInTheDocument();
   });
 });

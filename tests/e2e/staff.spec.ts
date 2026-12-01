@@ -218,6 +218,8 @@ const scan = async (page: Page) =>
 test('the Staff Console opens on the first page the person may use, and its pages meet WCAG 2.2 AA', async ({
   page,
 }) => {
+  // Six pages, each with a full accessibility scan: well over the default limit on a phone-sized run.
+  test.setTimeout(90_000);
   await fakeApi(page);
   await page.goto('/staff');
   await expect(page).toHaveURL(/\/staff\/users$/);

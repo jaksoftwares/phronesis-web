@@ -20,7 +20,9 @@ import { formatDate, formatDateTime } from '@/lib/format';
 import { roleName, STAFF_ROLES } from '@/lib/roles';
 import { can } from '@/lib/session/permissions';
 import { useSession } from '@/lib/session/session-provider';
+import { useEnabledFeatures } from '@/features/platform/use-enabled-features';
 import { AccountStatusPill } from './staff-labels';
+import { TeacherStandingCard } from './teacher-standing';
 
 type UserDetailResponse = components['schemas']['UserDetailResponse'];
 
@@ -59,6 +61,7 @@ export function UserDetail({ id }: { id: string }) {
 
 function Details({ user, onChanged }: { user: UserDetailResponse; onChanged: () => void }) {
   const { session } = useSession();
+  const features = useEnabledFeatures();
   const a = user.actions;
   const anyAction = a.canSuspend || a.canReactivate || a.canResetTwoStep;
 
@@ -103,6 +106,12 @@ function Details({ user, onChanged }: { user: UserDetailResponse; onChanged: () 
         </Card>
 
         <RolesCard user={user} onChanged={onChanged} />
+
+        {user.roles.includes('teacher') &&
+        can(session, 'teachers.manage') &&
+        features.has('teacher-applications') ? (
+          <TeacherStandingCard userId={user.id} />
+        ) : null}
 
         {can(session, 'security.view_events') ? (
           <p>

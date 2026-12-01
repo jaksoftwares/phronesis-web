@@ -26,6 +26,7 @@ type Current = components['schemas']['LegalDocumentResponse'];
 const KINDS: Record<Kind, { label: string; slug: string }> = {
   Terms: { label: 'Terms of use', slug: 'terms' },
   Privacy: { label: 'Privacy notice', slug: 'privacy' },
+  TeacherAgreement: { label: 'Teacher agreement', slug: 'teacher-agreement' },
 };
 
 type Errors = Partial<Record<'title' | 'body' | 'changeSummary', string>>;
@@ -74,7 +75,7 @@ export function LegalPublishing() {
     <>
       <PageHeader
         title="Legal documents"
-        description="The terms of use and privacy notice everyone accepts. Publishing a new version asks everyone to accept it on their next visit."
+        description="The terms of use and privacy notice everyone accepts, and the teacher agreement approved teachers accept during onboarding."
       />
       <div className="flex flex-col gap-10">
         <PublishForm onPublished={() => void versions.refetch()} />
@@ -269,7 +270,11 @@ function Editor({
         open={confirming}
         onOpenChange={setConfirming}
         title={`Publish ${KINDS[kind].label} version ${nextVersion}?`}
-        description="Published versions can't be changed or withdrawn. Everyone will be asked to accept this version on their next visit, and the publication is recorded in the audit log."
+        description={
+          kind === 'TeacherAgreement'
+            ? "Published versions can't be changed or withdrawn. Approved teachers accept this version during onboarding, and the publication is recorded in the audit log."
+            : "Published versions can't be changed or withdrawn. Everyone will be asked to accept this version on their next visit, and the publication is recorded in the audit log."
+        }
         confirmLabel="Publish"
         onConfirm={publish}
       />

@@ -10,7 +10,9 @@ against staging before a release.
    (see the platform repository's `docs/runbooks/local-setup.md`).
 2. Build and start the web app on port 3318: `npm run build`, then `npx next start -p 3318` with
    `API_ORIGIN=http://localhost:5145`.
-3. Publish the terms of use and the privacy notice (Staff Console → Legal documents).
+3. Publish the terms of use and the privacy notice (Staff Console → Legal documents). For the Phase 3
+   check, publishing the teacher agreement is optional: without it the run stops at "Complete your
+   onboarding"; with it the teacher also accepts the agreement. The run never publishes legal text itself.
 4. Run:
 
    ```bash
@@ -24,7 +26,9 @@ against staging before a release.
 | `LIVE_OWNER_TOTP_SECRET` | That account's authenticator key. If the account has no two-step yet, the first run sets it up and writes the key to `.live/owner-totp.txt` (git-ignored). |
 | `LIVE_WEB_URL`, `LIVE_API_URL`, `LIVE_MAILPIT_URL` | Defaults: `http://localhost:3318`, `http://localhost:5145`, `http://localhost:8040`. |
 
-If sign-up is closed, the run opens it and closes it again at the end. Each run creates a learner
+If sign-up or teacher applications are closed, the run opens them and closes them again at the end.
+The Phase 3 check signs the owner in to the Staff Console with a fresh two-step code, so it waits up to
+30 seconds for an unused code window. Each run creates a learner
 and a member of staff with unique addresses. The run takes about two minutes, because it waits out
 the per-minute sign-in limit between journeys. Runs straight after one another share that limit
 (10 a minute per address); for repeated local runs, start the API with `RateLimits__AuthPerMinute=60`.

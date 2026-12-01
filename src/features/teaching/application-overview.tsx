@@ -17,6 +17,7 @@ import {
   type StepKey,
   type TeacherApplication,
 } from './application';
+import { OnboardingCard, StandingNotice } from './onboarding-card';
 
 /** Teacher Arena home for an applicant: where the application is, the steps, and its history. */
 export function ApplicationOverview() {
@@ -46,6 +47,8 @@ function Overview({ application }: { application: TeacherApplication }) {
 
   return (
     <div className="flex max-w-3xl flex-col gap-6">
+      <StandingNotice application={application} />
+      <OnboardingCard application={application} />
       <Card>
         <CardBody className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-3">

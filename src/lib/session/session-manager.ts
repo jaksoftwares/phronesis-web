@@ -54,12 +54,19 @@ export function toSession(me: MeResponse): Session {
     profilesToComplete: me.profilesToComplete.filter(
       (p): p is ProfileKind => p === 'learner' || p === 'guardian'
     ),
-    pendingAgreements: me.pendingAgreements.map((a) => ({
-      kind: a.kind,
-      version: Number(a.version),
-      title: a.title,
-      changeSummary: a.changeSummary,
-    })),
+    // Only the documents everyone accepts are ever pending; the teacher agreement is accepted in the Teacher Arena.
+    pendingAgreements: me.pendingAgreements.flatMap((a) =>
+      a.kind === 'Terms' || a.kind === 'Privacy'
+        ? [
+            {
+              kind: a.kind,
+              version: Number(a.version),
+              title: a.title,
+              changeSummary: a.changeSummary,
+            },
+          ]
+        : []
+    ),
   };
 }
 
