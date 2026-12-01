@@ -2323,6 +2323,8 @@ export interface components {
             grade: number | string;
             gradeName: string;
             isOffered: boolean;
+            /** Format: uuid */
+            offeringId: string;
             strands: components["schemas"]["StrandNode"][];
             subjectCode: string;
             subjectName: string;

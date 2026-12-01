@@ -1,5 +1,6 @@
 import {
   Building2,
+  BookOpen,
   ClipboardCheck,
   FileText,
   KeyRound,
@@ -38,6 +39,17 @@ export const STAFF_SECTIONS: readonly NavSection[] = [
         icon: ClipboardCheck,
         permission: 'teachers.review',
         feature: 'teacher-applications',
+      },
+    ],
+  },
+  {
+    title: 'Curriculum',
+    items: [
+      {
+        label: 'Curriculum',
+        href: '/staff/curriculum',
+        icon: BookOpen,
+        permission: 'curriculum.manage',
       },
     ],
   },

@@ -216,7 +216,9 @@ describe('Teacher Arena: details step', () => {
     await userEvent.click(await screen.findByRole('option', { name: 'Kisumu' }));
     await userEvent.type(screen.getByLabelText(/Mobile number/), '0712 345 678');
     await userEvent.type(screen.getByLabelText(/Years of teaching experience/), '8');
-    await userEvent.type(screen.getByLabelText(/Introduce yourself/), details.bio);
+    // Pasted, not typed: typing a long text key by key makes the test slow under a full parallel run.
+    await userEvent.click(screen.getByLabelText(/Introduce yourself/));
+    await userEvent.paste(details.bio);
     await userEvent.type(screen.getByRole('textbox', { name: /^Qualification/ }), 'BEd (Science)');
     await userEvent.type(screen.getByLabelText(/Where you studied/), 'Maseno University');
     await userEvent.type(screen.getByLabelText(/Year completed/), '2015');
@@ -262,7 +264,9 @@ describe('Teacher Arena: details step', () => {
     await userEvent.click(await screen.findByRole('option', { name: 'Kisumu' }));
     await userEvent.type(screen.getByLabelText(/Mobile number/), '0712 345 678');
     await userEvent.type(screen.getByLabelText(/Years of teaching experience/), '8');
-    await userEvent.type(screen.getByLabelText(/Introduce yourself/), details.bio);
+    // Pasted, not typed: typing a long text key by key makes the test slow under a full parallel run.
+    await userEvent.click(screen.getByLabelText(/Introduce yourself/));
+    await userEvent.paste(details.bio);
     await userEvent.type(screen.getByRole('textbox', { name: /^Qualification/ }), 'BEd');
     await userEvent.type(screen.getByLabelText(/Where you studied/), 'Maseno University');
     await userEvent.type(screen.getByLabelText(/Year completed/), '2015');
