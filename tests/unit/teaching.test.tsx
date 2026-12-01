@@ -54,11 +54,15 @@ const reference = {
     { code: 42, name: 'Kisumu' },
     { code: 47, name: 'Nairobi City' },
   ],
+  levels: [
+    { code: 'junior_school', name: 'Junior School' },
+    { code: 'senior_school', name: 'Senior School' },
+  ],
   grades: [
     {
       number: 7,
       name: 'Grade 7',
-      level: 'JuniorSchool',
+      level: 'junior_school',
       subjects: [
         { code: 'english', name: 'English' },
         { code: 'mathematics', name: 'Mathematics' },
@@ -67,13 +71,13 @@ const reference = {
     {
       number: 8,
       name: 'Grade 8',
-      level: 'JuniorSchool',
+      level: 'junior_school',
       subjects: [{ code: 'english', name: 'English' }],
     },
     {
       number: 10,
       name: 'Grade 10',
-      level: 'SeniorSchool',
+      level: 'senior_school',
       subjects: [
         { code: 'mathematics', name: 'Mathematics' },
         { code: 'chemistry', name: 'Chemistry' },

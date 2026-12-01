@@ -1538,7 +1538,7 @@ export interface components {
             email: string;
         };
         GradeResponse: {
-            level: components["schemas"]["SchoolLevel"];
+            level: string;
             name: string;
             /** Format: int32 */
             number: number | string;
@@ -1667,6 +1667,10 @@ export interface components {
             title: string;
             /** Format: int32 */
             version: number | string;
+        };
+        LevelResponse: {
+            code: string;
+            name: string;
         };
         LinkedGuardianItem: {
             /** Format: date-time */
@@ -1833,6 +1837,7 @@ export interface components {
         ReferenceDataResponse: {
             counties: components["schemas"]["County"][];
             grades: components["schemas"]["GradeResponse"][];
+            levels: components["schemas"]["LevelResponse"][];
         };
         Register: {
             accountType: components["schemas"]["AccountType"];
@@ -1928,8 +1933,6 @@ export interface components {
             /** Format: int32 */
             yearsOfExperience: number | string;
         };
-        /** @enum {unknown} */
-        SchoolLevel: "JuniorSchool" | "SeniorSchool";
         SecurityEventItem: {
             detail: null | string;
             device: string;

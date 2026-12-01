@@ -21,11 +21,15 @@ const reference = {
     { code: 22, name: 'Kiambu' },
     { code: 47, name: 'Nairobi City' },
   ],
+  levels: [
+    { code: 'junior_school', name: 'Junior School' },
+    { code: 'senior_school', name: 'Senior School' },
+  ],
   grades: [
     {
       number: 7,
       name: 'Grade 7',
-      level: 'JuniorSchool',
+      level: 'junior_school',
       subjects: [
         { code: 'english', name: 'English' },
         { code: 'integrated_science', name: 'Integrated Science' },
@@ -34,7 +38,7 @@ const reference = {
     {
       number: 10,
       name: 'Grade 10',
-      level: 'SeniorSchool',
+      level: 'senior_school',
       subjects: [
         { code: 'english', name: 'English' },
         { code: 'chemistry', name: 'Chemistry' },
@@ -143,7 +147,7 @@ describe('guardian details', () => {
 
 describe('the onboarding gate', () => {
   it('lets the person sign out instead of giving details', async () => {
-    fakeApi({ '/api/v1/reference': () => json(200, { counties: [], grades: [] }) });
+    fakeApi({ '/api/v1/reference': () => json(200, { counties: [], levels: [], grades: [] }) });
     withApi(<OnboardingGate needed={['guardian']} />);
 
     expect(await screen.findByRole('button', { name: 'Sign out' })).toBeInTheDocument();

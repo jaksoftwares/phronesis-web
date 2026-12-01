@@ -24,11 +24,6 @@ const MAX_COMPETENCES = 30;
 
 const key = (grade: number, subject: string) => `${grade}:${subject}`;
 
-const LEVELS = [
-  { level: 'JuniorSchool', title: 'Junior School' },
-  { level: 'SeniorSchool', title: 'Senior School' },
-] as const;
-
 /** Step 2 of the application: the grades and subjects the applicant can teach. */
 export function SubjectsStep() {
   const application = useMyApplication();
@@ -122,7 +117,7 @@ function SubjectFields({
           {error}
         </Alert>
       ) : null}
-      {LEVELS.map(({ level, title }) => (
+      {data.levels.map(({ code: level, name: title }) => (
         <LevelTable
           key={level}
           data={data}
@@ -155,12 +150,14 @@ function LevelTable({
   onToggle,
 }: {
   data: ReferenceData;
-  level: (typeof LEVELS)[number]['level'];
+  /** The school level's code, from the reference data. */
+  level: string;
   title: string;
   chosen: ReadonlySet<string>;
   onToggle: (grade: number, subject: string, on: boolean) => void;
 }) {
   const grades = data.grades.filter((g) => g.level === level);
+  if (grades.length === 0) return null;
   const subjects = new Map<string, string>();
   for (const g of grades) for (const s of g.subjects) subjects.set(s.code, s.name);
 

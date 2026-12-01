@@ -44,11 +44,15 @@ function withSession(ui: ReactNode) {
 
 const reference = {
   counties: [{ code: 39, name: 'Bungoma' }],
+  levels: [
+    { code: 'junior_school', name: 'Junior School' },
+    { code: 'senior_school', name: 'Senior School' },
+  ],
   grades: [
     {
       number: 10,
       name: 'Grade 10',
-      level: 'SeniorSchool',
+      level: 'senior_school',
       subjects: [{ code: 'chemistry', name: 'Chemistry' }],
     },
   ],
