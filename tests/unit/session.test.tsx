@@ -209,6 +209,7 @@ describe('sign-in redirects', () => {
     });
     expect(landingFor(session(['staff', 'account']))).toBe('/account');
     expect(landingFor(session(['learn', 'account']))).toBe('/account');
+    expect(landingFor(session(['teach', 'account']))).toBe('/teach');
   });
 });
 

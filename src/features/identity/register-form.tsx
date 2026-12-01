@@ -17,7 +17,9 @@ import { newPassword, PASSWORD_HINT } from './password-fields';
 import { ResendVerification } from './resend-verification';
 
 const schema = z.object({
-  accountType: z.enum(['Learner', 'Guardian'], { error: 'Choose who the account is for.' }),
+  accountType: z.enum(['Learner', 'Guardian', 'Teacher'], {
+    error: 'Choose who the account is for.',
+  }),
   displayName: z
     .string()
     .trim()
@@ -42,9 +44,14 @@ export interface PublishedVersion {
 export function RegisterForm({
   terms,
   privacy,
+  teachersOpen = false,
+  initialAccountType,
 }: {
   terms: PublishedVersion;
   privacy: PublishedVersion;
+  /** Teacher applications are released: offer the teacher account type. */
+  teachersOpen?: boolean;
+  initialAccountType?: RegisterValues['accountType'];
 }) {
   const api = useApi();
   const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
@@ -58,7 +65,13 @@ export function RegisterForm({
     formState: { errors, isSubmitting },
   } = useForm<RegisterValues>({
     resolver: zodResolver(schema),
-    defaultValues: { displayName: '', email: '', password: '', agree: false as unknown as true },
+    defaultValues: {
+      accountType: initialAccountType,
+      displayName: '',
+      email: '',
+      password: '',
+      agree: false as unknown as true,
+    },
   });
 
   const onSubmit = handleSubmit(async (values) => {
@@ -138,6 +151,16 @@ export function RegisterForm({
                   label: "I'm a parent or guardian",
                   description: "Follow and support a learner's progress.",
                 },
+                ...(teachersOpen
+                  ? [
+                      {
+                        value: 'Teacher',
+                        label: "I'm a teacher",
+                        description:
+                          'Apply to teach. We check every application before anyone teaches.',
+                      },
+                    ]
+                  : []),
               ]}
             />
           )}

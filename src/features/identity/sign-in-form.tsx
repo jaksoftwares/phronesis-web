@@ -44,7 +44,9 @@ export function SignInForm() {
   const [formError, setFormError] = useState<string | null>(null);
   // Set when the password was right but the address is not confirmed yet: offer a new link.
   const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
-  const registrationOpen = useEnabledFeatures().has('registration');
+  const features = useEnabledFeatures();
+  const registrationOpen = features.has('registration');
+  const teachersOpen = registrationOpen && features.has('teacher-applications');
   // Set when the password was right and a second step (code, or staff set-up) is needed.
   const [challenge, setChallenge] = useState<MfaChallenge | null>(null);
 
@@ -128,6 +130,11 @@ export function SignInForm() {
       {registrationOpen ? (
         <p className="text-body-s text-ink-2 text-center">
           New to Phronesis? <TextLink href="/register">Create an account</TextLink>
+        </p>
+      ) : null}
+      {teachersOpen ? (
+        <p className="text-body-s text-ink-2 text-center">
+          Want to teach with Phronesis? <TextLink href="/apply-to-teach">Apply to teach</TextLink>
         </p>
       ) : null}
     </form>

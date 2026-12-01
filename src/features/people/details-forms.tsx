@@ -18,33 +18,35 @@ import {
   type ReferenceData,
 } from './reference';
 
-type Errors = Record<string, string | undefined>;
+export type Errors = Record<string, string | undefined>;
 
 /** Field errors from the API, keyed as the form names them. */
-function serverErrors(error: unknown): { fields: Errors; message: string | null } {
+export function serverErrors(error: unknown): { fields: Errors; message: string | null } {
   if (!isApiError(error)) return { fields: {}, message: userMessage(error) };
   const fields: Errors = {};
   for (const [key, messages] of Object.entries(error.fieldErrors)) fields[key] = messages[0];
   return { fields, message: Object.keys(fields).length > 0 ? null : error.message };
 }
 
-function todayInKenya(): string {
+export function todayInKenya(): string {
   return new Date(Date.now() + 3 * 3_600_000).toISOString().slice(0, 10);
 }
 
-function CountyField({
+export function CountyField({
   data,
   value,
   onChange,
   error,
+  hint = 'Where you live.',
 }: {
   data: ReferenceData;
   value: string | null;
   onChange: (value: string | null) => void;
   error?: string;
+  hint?: string;
 }) {
   return (
-    <Field label="County" hint="Where you live." error={error} required>
+    <Field label="County" hint={hint} error={error} required>
       <Combobox
         options={data.counties.map((c) => ({ value: String(c.code), label: c.name }))}
         value={value}
@@ -57,7 +59,11 @@ function CountyField({
   );
 }
 
-function WithReference({ children }: { children: (data: ReferenceData) => React.ReactNode }) {
+export function WithReference({
+  children,
+}: {
+  children: (data: ReferenceData) => React.ReactNode;
+}) {
   const reference = useReferenceData();
   if (reference.isPending) return <Skeleton className="h-64 w-full" />;
   if (reference.isError)

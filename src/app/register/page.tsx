@@ -10,23 +10,41 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-/** Exists only once the learner and guardian module is released (feature "registration"). */
-export default async function RegisterPage() {
+/**
+ * Exists only once the learner and guardian module is released (feature "registration"). Teachers can
+ * sign up too once teacher applications are released; `?as=teacher` (from Apply to teach) preselects it.
+ */
+export default async function RegisterPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ as?: string | string[] }>;
+}) {
   if (!(await isFeatureEnabled('registration'))) notFound();
-  const [terms, privacy] = await Promise.all([
+  const [terms, privacy, teachersOpen, params] = await Promise.all([
     currentLegalDocument('terms'),
     currentLegalDocument('privacy'),
+    isFeatureEnabled('teacher-applications'),
+    searchParams,
   ]);
+  const asTeacher = teachersOpen && params.as === 'teacher';
 
   return (
     <AuthShell
-      title="Create your account"
-      description="For learners and for the parents and guardians who support them."
+      title={asTeacher ? 'Create your teacher account' : 'Create your account'}
+      description={
+        asTeacher
+          ? 'Then fill in your application to teach. Nothing is sent to our reviewers until you submit it.'
+          : teachersOpen
+            ? 'For learners, the parents and guardians who support them, and teachers applying to teach.'
+            : 'For learners and for the parents and guardians who support them.'
+      }
     >
       {terms && privacy ? (
         <RegisterForm
           terms={{ version: Number(terms.version), title: terms.title }}
           privacy={{ version: Number(privacy.version), title: privacy.title }}
+          teachersOpen={teachersOpen}
+          initialAccountType={asTeacher ? 'Teacher' : undefined}
         />
       ) : (
         <Alert tone="info" title="Sign-up is not open yet">

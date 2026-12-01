@@ -44,6 +44,16 @@ describe('register form', () => {
     expect(calls.filter((c) => c.path === '/api/v1/auth/register')).toEqual([]);
   });
 
+  it('offers the teacher account only once teacher applications are released', () => {
+    fakeApi({});
+    const { unmount } = withApi(<RegisterForm {...versions} />);
+    expect(screen.queryByRole('radio', { name: /I'm a teacher/ })).not.toBeInTheDocument();
+    unmount();
+
+    withApi(<RegisterForm {...versions} teachersOpen initialAccountType="Teacher" />);
+    expect(screen.getByRole('radio', { name: /I'm a teacher/ })).toBeChecked();
+  });
+
   it('links the documents being accepted, opening in a new tab', () => {
     fakeApi({});
     withApi(<RegisterForm {...versions} />);

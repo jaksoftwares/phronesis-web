@@ -29,6 +29,13 @@ test.describe('a fresh deployment', () => {
     expect(failedAssets).toEqual([]);
   });
 
+  test('keeps unreleased teacher applications out of sight', async ({ page }) => {
+    for (const path of ['/apply-to-teach', '/teach', '/teach/application/details']) {
+      const response = await page.goto(path);
+      expect(response?.status(), path).toBe(404);
+    }
+  });
+
   test('meets WCAG 2.2 AA, including colour contrast', async ({ page }) => {
     await page.goto('/learn');
     const results = await new AxeBuilder({ page })

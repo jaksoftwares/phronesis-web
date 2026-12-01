@@ -1081,6 +1081,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/teacher-application": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your application to teach: where it is, what you've filled in and its history */
+        get: operations["GetMyTeacherApplication"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/teacher-application/competences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Step 2: the grades and subjects you can teach */
+        put: operations["SaveMyTeacherCompetences"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/teacher-application/details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Step 1: your details, qualifications and experience. The first save starts your application */
+        put: operations["SaveMyTeacherDetails"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reference": {
         parameters: {
             query?: never;
@@ -1132,12 +1183,21 @@ export interface components {
         /** @enum {unknown} */
         AccountStatus: "PendingVerification" | "Active" | "Suspended" | "Deactivated";
         /** @enum {unknown} */
-        AccountType: "Learner" | "Guardian";
+        AccountType: "Learner" | "Guardian" | "Teacher";
         AgreementVersion: {
             kind: components["schemas"]["LegalDocumentKind"];
             /** Format: int32 */
             version: number | string;
         };
+        ApplicationHistoryItem: {
+            /** Format: date-time */
+            at: string;
+            byYou: boolean;
+            note: null | string;
+            status: components["schemas"]["ApplicationStatus"];
+        };
+        /** @enum {unknown} */
+        ApplicationStatus: "Draft" | "Submitted" | "UnderReview" | "InterviewScheduled" | "ChangesRequested" | "Approved" | "Rejected";
         AssignRoleRequest: {
             role: string;
         };
@@ -1527,6 +1587,21 @@ export interface components {
             grade: number | string;
             subjects: string[];
         };
+        SaveMyTeacherCompetences: {
+            competences: components["schemas"]["TeacherCompetence"][];
+        };
+        SaveMyTeacherDetails: {
+            bio: string;
+            /** Format: int32 */
+            countyCode: number | string;
+            /** Format: date */
+            dateOfBirth: string;
+            phoneNumber: string;
+            qualifications: components["schemas"]["TeacherQualification"][];
+            tscNumber: null | string;
+            /** Format: int32 */
+            yearsOfExperience: number | string;
+        };
         /** @enum {unknown} */
         SchoolLevel: "JuniorSchool" | "SeniorSchool";
         SecurityEventItem: {
@@ -1580,6 +1655,42 @@ export interface components {
         SuspendUserRequest: {
             reason: string;
         };
+        TeacherApplicationResponse: {
+            competences: components["schemas"]["TeacherCompetence"][];
+            details: null | components["schemas"]["TeacherDetailsResponse"];
+            history: components["schemas"]["ApplicationHistoryItem"][];
+            isEditable: boolean;
+            started: boolean;
+            status: components["schemas"]["ApplicationStatus"];
+            /** Format: date-time */
+            submittedAt: null | string;
+            teacherStatus: components["schemas"]["TeacherStatus"];
+        };
+        TeacherCompetence: {
+            /** Format: int32 */
+            grade: number | string;
+            subjectCode: string;
+        };
+        TeacherDetailsResponse: {
+            bio: string;
+            /** Format: int32 */
+            countyCode: number | string;
+            /** Format: date */
+            dateOfBirth: string;
+            phoneNumber: string;
+            qualifications: components["schemas"]["TeacherQualification"][];
+            tscNumber: null | string;
+            /** Format: int32 */
+            yearsOfExperience: number | string;
+        };
+        TeacherQualification: {
+            institution: string;
+            title: string;
+            /** Format: int32 */
+            yearCompleted: number | string;
+        };
+        /** @enum {unknown} */
+        TeacherStatus: "Applicant" | "Verified" | "Onboarding" | "Active" | "Suspended" | "Revoked";
         UpdateLearnerLinkRequest: {
             isPrimaryPayer: boolean;
             relationship: components["schemas"]["Relationship"];
@@ -4070,6 +4181,110 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EndedSessionsResponse"];
+                };
+            };
+        };
+    };
+    GetMyTeacherApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherApplicationResponse"];
+                };
+            };
+        };
+    };
+    SaveMyTeacherCompetences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveMyTeacherCompetences"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherApplicationResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SaveMyTeacherDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveMyTeacherDetails"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherApplicationResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };

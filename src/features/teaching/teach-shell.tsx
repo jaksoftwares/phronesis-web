@@ -1,0 +1,27 @@
+'use client';
+
+import { ClipboardCheck } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { SignedInSurface } from '@/features/identity/signed-in-surface';
+import type { NavSection } from '@/lib/navigation';
+
+const sections: readonly NavSection[] = [
+  {
+    items: [
+      {
+        label: 'Your application',
+        href: '/teach',
+        icon: ClipboardCheck,
+        feature: 'teacher-applications',
+      },
+    ],
+  },
+];
+
+export function TeachShell({ children }: { children: ReactNode }) {
+  return (
+    <SignedInSurface surface="teach" surfaceLabel="Teacher Arena" sections={sections}>
+      {children}
+    </SignedInSurface>
+  );
+}
