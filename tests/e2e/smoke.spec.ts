@@ -35,6 +35,7 @@ test.describe('a fresh deployment', () => {
       '/teach',
       '/teach/application/details',
       '/staff/teacher-applications',
+      '/learn/subjects',
     ]) {
       const response = await page.goto(path);
       expect(response?.status(), path).toBe(404);

@@ -28,7 +28,11 @@ against staging before a release.
 
 If sign-up or teacher applications are closed, the run opens them and closes them again at the end.
 The Phase 3 check signs the owner in to the Staff Console with a fresh two-step code, so it waits up to
-30 seconds for an unused code window. Each run creates a learner
+30 seconds for an unused code window.
+The Phase 4 check imports a small spreadsheet into its own subject, `live_check` (Grade 7), edits it,
+and archives the subject again at the end, so learners never see it. Each run records a curriculum
+version named as approved by "Live check (Phronesis academic lead)"; on staging, expect those in the
+version history. It opens the `subjects` module for the run and closes it again. Each run creates a learner
 and a member of staff with unique addresses. The run takes about two minutes, because it waits out
 the per-minute sign-in limit between journeys. Runs straight after one another share that limit
 (10 a minute per address); for repeated local runs, start the API with `RateLimits__AuthPerMinute=60`.

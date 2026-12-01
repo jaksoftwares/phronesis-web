@@ -14,6 +14,7 @@ const MODULE_ROUTES: readonly (readonly [prefix: string, feature: string])[] = [
   ['/apply-to-teach', 'teacher-applications'],
   ['/teach', 'teacher-applications'],
   ['/staff/teacher-applications', 'teacher-applications'],
+  ['/learn/subjects', 'subjects'],
 ];
 
 function moduleOf(pathname: string): string | null {
