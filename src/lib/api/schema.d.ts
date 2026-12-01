@@ -244,6 +244,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/teacher-applications/{applicationId}/documents/{documentId}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stream an applicant's document to a reviewer. Submitted applications only; every view is logged */
+        get: operations["OpenTeacherDocument"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users": {
         parameters: {
             query?: never;
@@ -1132,6 +1149,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/teacher-application/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Step 3: upload a document (PDF, PNG or JPEG, up to 10 MB). Its contents are checked, not just its name */
+        post: operations["UploadMyTeacherDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/teacher-application/documents/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Take a document off your application (not one already accepted); the file is deleted */
+        delete: operations["RemoveMyTeacherDocument"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/teacher-application/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Step 4: send your application to our reviewers (or send it again after changes) */
+        post: operations["SubmitMyTeacherApplication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reference": {
         parameters: {
             query?: never;
@@ -1291,6 +1359,8 @@ export interface components {
             title?: null | string;
             type?: null | string;
         };
+        /** Format: binary */
+        IFormFile: string;
         InvitationAccepted: {
             email: string;
         };
@@ -1552,6 +1622,10 @@ export interface components {
         };
         /** @enum {unknown} */
         Relationship: "Mother" | "Father" | "Guardian" | "Grandparent" | "OtherRelative" | null;
+        RequiredDocument: {
+            provided: boolean;
+            type: components["schemas"]["TeacherDocumentType"];
+        };
         ResendVerificationRequest: {
             email: string;
         };
@@ -1652,14 +1726,20 @@ export interface components {
             code: string;
             name: string;
         };
+        SubmitMyTeacherApplication: {
+            declaration: boolean;
+        };
         SuspendUserRequest: {
             reason: string;
         };
         TeacherApplicationResponse: {
+            canSubmit: boolean;
             competences: components["schemas"]["TeacherCompetence"][];
             details: null | components["schemas"]["TeacherDetailsResponse"];
+            documents: components["schemas"]["TeacherDocumentItem"][];
             history: components["schemas"]["ApplicationHistoryItem"][];
             isEditable: boolean;
+            requiredDocuments: components["schemas"]["RequiredDocument"][];
             started: boolean;
             status: components["schemas"]["ApplicationStatus"];
             /** Format: date-time */
@@ -1683,6 +1763,23 @@ export interface components {
             /** Format: int32 */
             yearsOfExperience: number | string;
         };
+        TeacherDocumentItem: {
+            contentType: string;
+            fileName: string;
+            /** Format: uuid */
+            id: string;
+            reviewNote: null | string;
+            /** Format: int64 */
+            sizeBytes: number | string;
+            status: components["schemas"]["TeacherDocumentStatus"];
+            type: components["schemas"]["TeacherDocumentType"];
+            /** Format: date-time */
+            uploadedAt: string;
+        };
+        /** @enum {unknown} */
+        TeacherDocumentStatus: "Pending" | "Accepted" | "Rejected";
+        /** @enum {unknown} */
+        TeacherDocumentType: "NationalId" | "Certificate" | "TscCertificate" | "GoodConduct" | "Other";
         TeacherQualification: {
             institution: string;
             title: string;
@@ -2255,6 +2352,36 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    OpenTeacherDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                applicationId: string;
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4257,6 +4384,134 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["SaveMyTeacherDetails"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherApplicationResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    UploadMyTeacherDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    type: components["schemas"]["TeacherDocumentType"];
+                } & {
+                    file: components["schemas"]["IFormFile"];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherApplicationResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RemoveMyTeacherDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherApplicationResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SubmitMyTeacherApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitMyTeacherApplication"];
             };
         };
         responses: {

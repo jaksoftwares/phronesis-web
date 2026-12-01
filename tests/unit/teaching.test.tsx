@@ -2,9 +2,12 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Toaster } from '@/components/ui/toast';
 import { ApplicationOverview } from '@/features/teaching/application-overview';
 import { DetailsStep } from '@/features/teaching/details-step';
+import { DocumentsStep } from '@/features/teaching/documents-step';
 import { SubjectsStep } from '@/features/teaching/subjects-step';
+import { SubmitStep } from '@/features/teaching/submit-step';
 import { ApiProvider } from '@/lib/api/provider';
 import type { Session } from '@/lib/session/permissions';
 import { SessionProvider } from '@/lib/session/session-provider';
@@ -38,7 +41,10 @@ const session: Session = {
 function withSession(ui: ReactNode) {
   return render(
     <ApiProvider apiOrigin={ORIGIN}>
-      <SessionProvider value={{ status: 'authenticated', session }}>{ui}</SessionProvider>
+      <SessionProvider value={{ status: 'authenticated', session }}>
+        {ui}
+        <Toaster />
+      </SessionProvider>
     </ApiProvider>
   );
 }
@@ -80,10 +86,13 @@ const notStarted = {
   started: false,
   status: 'Draft',
   isEditable: true,
+  canSubmit: false,
   submittedAt: null,
   teacherStatus: 'Applicant',
   details: null,
   competences: [],
+  documents: [] as unknown[],
+  requiredDocuments: [] as { type: string; provided: boolean }[],
   history: [],
 };
 
@@ -115,7 +124,7 @@ describe('Teacher Arena: application overview', () => {
     const steps = within(screen.getByRole('list', { name: 'Application steps' })).getAllByRole(
       'listitem'
     );
-    expect(steps).toHaveLength(2);
+    expect(steps).toHaveLength(4);
     expect(steps[0]).toHaveTextContent('Your details (to do)');
     await expectNoA11yViolations(container);
   });
@@ -299,7 +308,7 @@ describe('Teacher Arena: subjects step', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: 'Chemistry, Grade 10' }));
     await userEvent.click(screen.getByRole('checkbox', { name: 'Mathematics, Grade 7' }));
     await expectNoA11yViolations(container);
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save and continue' }));
 
     await waitFor(() =>
       expect(calls.find((c) => c.path.endsWith('/competences'))?.body).toEqual({
@@ -309,7 +318,7 @@ describe('Teacher Arena: subjects step', () => {
         ],
       })
     );
-    expect(push).toHaveBeenCalledWith('/teach');
+    expect(push).toHaveBeenCalledWith('/teach/application/documents');
   });
 
   it('asks for the details first', async () => {
@@ -320,5 +329,127 @@ describe('Teacher Arena: subjects step', () => {
     withSession(<SubjectsStep />);
 
     expect(await screen.findByText('Your details come first')).toBeInTheDocument();
+  });
+});
+
+const required = (provided: Record<string, boolean>) =>
+  ['NationalId', 'Certificate', 'GoodConduct'].map((type) => ({
+    type,
+    provided: provided[type] ?? false,
+  }));
+
+const ready = {
+  ...notStarted,
+  started: true,
+  details,
+  competences: [{ grade: 7, subjectCode: 'mathematics' }],
+};
+
+describe('Teacher Arena: documents step', () => {
+  it('lists what is needed, uploads a file as a form and shows why a document was turned down', async () => {
+    const calls = fakeApi({
+      '/api/v1/me/teacher-application': () =>
+        json(200, {
+          ...ready,
+          status: 'ChangesRequested',
+          requiredDocuments: required({ Certificate: true, GoodConduct: true }),
+          documents: [
+            {
+              id: 'd1',
+              type: 'NationalId',
+              fileName: 'blurry-id.jpg',
+              contentType: 'image/jpeg',
+              sizeBytes: 250_000,
+              uploadedAt: '2026-11-28T07:00:00Z',
+              status: 'Rejected',
+              reviewNote: 'The photo is unreadable.',
+            },
+          ],
+        }),
+      '/api/v1/me/teacher-application/documents': () =>
+        json(200, { ...ready, requiredDocuments: required({ NationalId: true }) }),
+    });
+    const { container } = withSession(<DocumentsStep />);
+
+    const needed = await screen.findByRole('list', { name: 'Required documents' });
+    expect(within(needed).getByText(/National ID or passport/)).toHaveTextContent('(still needed)');
+    expect(screen.getByText('Not accepted')).toBeInTheDocument();
+    expect(screen.getByText(/The photo is unreadable\./)).toBeInTheDocument();
+    await expectNoA11yViolations(container);
+
+    const file = new File(['%PDF-1.7'], 'national-id.pdf', { type: 'application/pdf' });
+    await userEvent.upload(container.querySelector('input[type="file"]')!, file);
+    await userEvent.click(screen.getByRole('button', { name: 'Upload' }));
+
+    await waitFor(() =>
+      expect(calls.find((c) => c.path.endsWith('/documents') && c.method === 'POST')).toBeDefined()
+    );
+    expect(calls.find((c) => c.path.endsWith('/documents'))!.body).toEqual({ multipart: true });
+    expect(await screen.findByText('national-id.pdf uploaded.')).toBeInTheDocument();
+  });
+
+  it("refuses a file type the server won't take before uploading", async () => {
+    const calls = fakeApi({
+      '/api/v1/me/teacher-application': () =>
+        json(200, { ...ready, requiredDocuments: required({}) }),
+    });
+    const { container } = withSession(<DocumentsStep />);
+    await screen.findByRole('list', { name: 'Required documents' });
+
+    const exe = new File(['MZ'], 'setup.exe', { type: 'application/octet-stream' });
+    await userEvent.upload(container.querySelector('input[type="file"]')!, exe, {
+      applyAccept: false,
+    });
+
+    expect(await screen.findByText(/Choose a PDF, JPG, JPEG, PNG file/)).toBeInTheDocument();
+    expect(calls.some((c) => c.method === 'POST')).toBe(false);
+  });
+});
+
+describe('Teacher Arena: review and submit', () => {
+  it('says what is missing and offers no submit button until the application is complete', async () => {
+    fakeApi({
+      '/api/v1/me/teacher-application': () =>
+        json(200, { ...ready, requiredDocuments: required({ NationalId: true }) }),
+      '/api/v1/reference': () => json(200, reference),
+    });
+    withSession(<SubmitStep />);
+
+    expect(await screen.findByText("Your application isn't complete yet")).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Certificate of good conduct' })).toHaveAttribute(
+      'href',
+      '/teach/application/documents'
+    );
+    expect(screen.queryByRole('button', { name: /Submit/ })).not.toBeInTheDocument();
+  });
+
+  it('needs the declaration, then sends the application', async () => {
+    const calls = fakeApi({
+      '/api/v1/me/teacher-application': () =>
+        json(200, {
+          ...ready,
+          canSubmit: true,
+          requiredDocuments: required({ NationalId: true, Certificate: true, GoodConduct: true }),
+        }),
+      '/api/v1/reference': () => json(200, reference),
+      '/api/v1/me/teacher-application/submit': () =>
+        json(200, { ...ready, status: 'Submitted', isEditable: false }),
+    });
+    const { container } = withSession(<SubmitStep />);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Submit your application' }));
+    expect(
+      screen.getByText('Tick the box to confirm your application is true and your own.')
+    ).toBeInTheDocument();
+    expect(calls.some((c) => c.path.endsWith('/submit'))).toBe(false);
+    await expectNoA11yViolations(container);
+
+    await userEvent.click(screen.getByRole('checkbox', { name: /I confirm that the information/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Submit your application' }));
+
+    await waitFor(() =>
+      expect(calls.find((c) => c.path.endsWith('/submit'))?.body).toEqual({ declaration: true })
+    );
+    expect(push).toHaveBeenCalledWith('/teach');
   });
 });

@@ -122,6 +122,7 @@ function StepRow({
   application: TeacherApplication;
 }) {
   const done = isStepDone(application, step.key);
+  const action = step.key === 'submit' ? 'Review' : done ? 'Change' : 'Fill in';
   return (
     <li className="flex flex-wrap items-start justify-between gap-3 py-4 first:pt-0 last:pb-0">
       <div className="flex min-w-0 gap-3">
@@ -141,18 +142,42 @@ function StepRow({
       {application.isEditable ? (
         <NextLink
           href={step.href}
-          className={buttonVariants({ variant: done ? 'secondary' : 'primary', size: 'sm' })}
-          aria-label={`${done ? 'Change' : 'Fill in'} ${step.label.toLowerCase()}`}
+          className={buttonVariants({
+            variant: done && step.key !== 'submit' ? 'secondary' : 'primary',
+            size: 'sm',
+          })}
+          aria-label={`${action} ${step.label.toLowerCase()}`}
         >
-          {done ? 'Change' : 'Fill in'}
+          {action}
         </NextLink>
       ) : null}
     </li>
   );
 }
 
-function StepSummary({ step, application }: { step: StepKey; application: TeacherApplication }) {
+export function StepSummary({
+  step,
+  application,
+}: {
+  step: StepKey;
+  application: TeacherApplication;
+}) {
   const reference = useReferenceData();
+  if (step === 'documents') {
+    const count = application.documents.length;
+    const turnedDown = application.documents.filter((d) => d.status === 'Rejected').length;
+    return (
+      <p className="text-body-s text-ink-2">
+        {count} {count === 1 ? 'document' : 'documents'} uploaded
+        {turnedDown > 0 ? ` · ${turnedDown} not accepted` : ''}
+      </p>
+    );
+  }
+  if (step === 'submit') {
+    return application.submittedAt ? (
+      <p className="text-body-s text-ink-2">Sent {formatDateTime(application.submittedAt)}</p>
+    ) : null;
+  }
   if (step === 'details' && application.details) {
     const d = application.details;
     const years = Number(d.yearsOfExperience);

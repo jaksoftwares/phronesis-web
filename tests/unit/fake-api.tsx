@@ -34,8 +34,10 @@ export function fakeApi(routes: Record<string, Handler>) {
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const request = input instanceof Request ? input : new Request(String(input), init);
       const path = new URL(request.url).pathname;
-      const text = await request.clone().text();
-      const body = text ? (JSON.parse(text) as unknown) : undefined;
+      // Multipart uploads are recorded by type only: jsdom's FormData can't be read back from a Request.
+      const multipart = request.headers.get('content-type')?.startsWith('multipart/form-data');
+      const text = multipart ? '' : await request.clone().text();
+      const body: unknown = multipart ? { multipart: true } : text ? JSON.parse(text) : undefined;
       calls.push({ path, method: request.method, body });
       const route = routes[path];
       return route ? route({ method: request.method, body }) : json(404);

@@ -106,7 +106,7 @@ function SubjectFields({
         },
       });
       if (saved) store(saved);
-      router.push('/teach');
+      router.push(STEPS[2].href);
     } catch (e) {
       const { fields, message } = serverErrors(e);
       setError(message ?? fields.competences ?? Object.values(fields)[0] ?? null);
@@ -137,7 +137,7 @@ function SubjectFields({
       </p>
       <div className="flex flex-wrap gap-3">
         <Button type="submit" loading={busy}>
-          Save
+          Save and continue
         </Button>
         <NextLink href={STEPS[0].href} className={buttonVariants({ variant: 'tertiary' })}>
           Back to your details

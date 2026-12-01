@@ -10,6 +10,42 @@ export type ApplicationStatus = components['schemas']['ApplicationStatus'];
 export type TeacherDetails = components['schemas']['TeacherDetailsResponse'];
 export type TeacherQualification = components['schemas']['TeacherQualification'];
 export type TeacherCompetence = components['schemas']['TeacherCompetence'];
+export type TeacherDocument = components['schemas']['TeacherDocumentItem'];
+export type DocumentType = components['schemas']['TeacherDocumentType'];
+export type DocumentStatus = components['schemas']['TeacherDocumentStatus'];
+
+/** What the server accepts (UploadPolicy.VerificationDocument). */
+export const DOCUMENT_ACCEPT = ['.pdf', '.jpg', '.jpeg', '.png'] as const;
+export const DOCUMENT_MAX_BYTES = 10 * 1024 * 1024;
+
+export const DOCUMENT_TYPES: Record<DocumentType, { label: string; hint: string }> = {
+  NationalId: {
+    label: 'National ID or passport',
+    hint: 'Both sides of your ID card, or the photo page of your passport.',
+  },
+  Certificate: {
+    label: 'Academic or professional certificate',
+    hint: 'One upload for each qualification you listed. Add transcripts if you have them.',
+  },
+  TscCertificate: {
+    label: 'TSC registration certificate',
+    hint: 'Needed because you gave a TSC number.',
+  },
+  GoodConduct: {
+    label: 'Certificate of good conduct',
+    hint: 'From the DCI, issued in the last 12 months. We need it to keep learners safe.',
+  },
+  Other: {
+    label: 'Other supporting document',
+    hint: 'Anything else that supports your application, e.g. a reference letter.',
+  },
+};
+
+export const DOCUMENT_STATUS: Record<DocumentStatus, { label: string; tone: Tone }> = {
+  Pending: { label: 'Waiting for review', tone: 'neutral' },
+  Accepted: { label: 'Accepted', tone: 'success' },
+  Rejected: { label: 'Not accepted', tone: 'danger' },
+};
 
 export const APPLICATION_PATH = '/api/v1/me/teacher-application';
 
@@ -72,13 +108,26 @@ export const STATUS: Record<ApplicationStatus, { label: string; tone: Tone; next
 export const STEPS = [
   { key: 'details', label: 'Your details', href: '/teach/application/details' },
   { key: 'subjects', label: 'What you teach', href: '/teach/application/subjects' },
+  { key: 'documents', label: 'Your documents', href: '/teach/application/documents' },
+  { key: 'submit', label: 'Review and submit', href: '/teach/application/submit' },
 ] as const;
 
 export type StepKey = (typeof STEPS)[number]['key'];
 
 export function isStepDone(application: TeacherApplication, step: StepKey): boolean {
-  if (step === 'details') return application.details !== null;
-  return application.competences.length > 0;
+  switch (step) {
+    case 'details':
+      return application.details !== null;
+    case 'subjects':
+      return application.competences.length > 0;
+    case 'documents':
+      return (
+        application.requiredDocuments.length > 0 &&
+        application.requiredDocuments.every((r) => r.provided)
+      );
+    case 'submit':
+      return !application.isEditable;
+  }
 }
 
 /** The first step still to do, or null when all are done. */
