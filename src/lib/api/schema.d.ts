@@ -3,6 +3,228 @@
  */
 
 export interface paths {
+    "/api/v1/admin/curriculum": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Levels, grades, subjects and what each grade offers, archived items included */
+        get: operations["GetCurriculumOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/curriculum/{kind}/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Rename, archive or restore a level (levels/{code}), grade (grades/{number}) or subject (subjects/{code}) */
+        patch: operations["UpdateCurriculumItem"];
+        trace?: never;
+    };
+    "/api/v1/admin/curriculum/grades": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a grade to a school level */
+        post: operations["CreateGrade"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/curriculum/grades/{grade}/subjects/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A subject's outline in a grade, archived items included */
+        get: operations["GetSubjectOutlineForEditing"];
+        /** Offer a subject in a grade, or stop offering it (kept, archived) */
+        put: operations["SetOffering"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/curriculum/grades/{grade}/subjects/{code}/strands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a strand */
+        post: operations["CreateStrand"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/curriculum/levels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a school level */
+        post: operations["CreateLevel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/curriculum/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put strands, sub-strands or outcomes in a new order (the list must name every one) */
+        put: operations["ReorderCurriculum"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/curriculum/outcomes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Reword, archive or restore a learning outcome */
+        patch: operations["UpdateOutcome"];
+        trace?: never;
+    };
+    "/api/v1/admin/curriculum/strands/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Renumber, rename, archive or restore a strand */
+        patch: operations["UpdateStrand"];
+        trace?: never;
+    };
+    "/api/v1/admin/curriculum/strands/{id}/sub-strands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a sub-strand */
+        post: operations["CreateSubStrand"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/curriculum/sub-strands/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change a sub-strand: number, name, lessons, prerequisites, archived */
+        patch: operations["UpdateSubStrand"];
+        trace?: never;
+    };
+    "/api/v1/admin/curriculum/sub-strands/{id}/outcomes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a learning outcome */
+        post: operations["CreateOutcome"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/curriculum/subjects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a subject (its code never changes) */
+        post: operations["CreateSubject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/departments": {
         parameters: {
             query?: never;
@@ -822,6 +1044,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/curriculum/grades/{grade}/subjects/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A subject as taught in a grade: strands, sub-strands and learning outcomes, in order */
+        get: operations["GetSubjectOutline"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/features": {
         parameters: {
             query?: never;
@@ -1480,11 +1719,44 @@ export interface components {
             code: number | string;
             name: string;
         };
+        CreateGradeRequest: {
+            levelCode: string;
+            name: string;
+            /** Format: int32 */
+            number: number | string;
+        };
+        CreateLevelRequest: {
+            code: string;
+            name: string;
+        };
+        CreateOutcomeRequest: {
+            text: string;
+        };
+        CreateStrandRequest: {
+            name: string;
+            number: string;
+        };
+        CreateSubjectRequest: {
+            code: string;
+            name: string;
+        };
+        CreateSubStrandRequest: {
+            /** Format: int32 */
+            lessons: null | number | string;
+            name: string;
+            number: string;
+        };
         CurrentUserResponse: {
             displayName: string;
             email: string;
             /** Format: uuid */
             id: string;
+        };
+        CurriculumOverview: {
+            grades: components["schemas"]["GradeItem"][];
+            levels: components["schemas"]["LevelItem"][];
+            name: string;
+            subjects: components["schemas"]["SubjectItem"][];
         };
         DecisionRequest: {
             decision: components["schemas"]["ReviewDecision"];
@@ -1536,6 +1808,16 @@ export interface components {
         };
         ForgotPasswordRequest: {
             email: string;
+        };
+        GradeItem: {
+            isArchived: boolean;
+            levelCode: string;
+            name: string;
+            /** Format: int32 */
+            number: number | string;
+            offerings: components["schemas"]["OfferingItem"][];
+            /** Format: int32 */
+            sortOrder: number | string;
         };
         GradeResponse: {
             level: string;
@@ -1668,6 +1950,13 @@ export interface components {
             /** Format: int32 */
             version: number | string;
         };
+        LevelItem: {
+            code: string;
+            isArchived: boolean;
+            name: string;
+            /** Format: int32 */
+            sortOrder: number | string;
+        };
         LevelResponse: {
             code: string;
             name: string;
@@ -1775,6 +2064,23 @@ export interface components {
         NoteRequest: {
             text: string;
         };
+        OfferingItem: {
+            isArchived: boolean;
+            /** Format: int32 */
+            strands: number | string;
+            subjectCode: string;
+        };
+        OfferingRequest: {
+            offered: boolean;
+        };
+        /** @enum {unknown} */
+        OrderedKind: "Strand" | "SubStrand" | "Outcome";
+        OutcomeNode: {
+            /** Format: uuid */
+            id: string;
+            isArchived: boolean;
+            text: string;
+        };
         PageEnvelopeOfSecurityEventItem: {
             data: components["schemas"]["SecurityEventItem"][];
             meta: components["schemas"]["PageMeta"];
@@ -1817,6 +2123,14 @@ export interface components {
             email: string;
             name: string;
         };
+        PrerequisiteRef: {
+            /** Format: int32 */
+            grade: number | string;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            number: string;
+        };
         ProblemDetails: {
             detail?: null | string;
             instance?: null | string;
@@ -1854,6 +2168,12 @@ export interface components {
         };
         /** @enum {unknown} */
         Relationship: "Mother" | "Father" | "Guardian" | "Grandparent" | "OtherRelative" | null;
+        ReorderRequest: {
+            ids: string[];
+            kind: components["schemas"]["OrderedKind"];
+            /** Format: uuid */
+            parentId: string;
+        };
         RequiredDocument: {
             provided: boolean;
             type: components["schemas"]["TeacherDocumentType"];
@@ -1983,12 +2303,47 @@ export interface components {
             action: components["schemas"]["StandingAction"];
             reason: string;
         };
+        StrandNode: {
+            /** Format: uuid */
+            id: string;
+            isArchived: boolean;
+            name: string;
+            number: string;
+            subStrands: components["schemas"]["SubStrandNode"][];
+        };
+        SubjectItem: {
+            code: string;
+            isArchived: boolean;
+            name: string;
+            /** Format: int32 */
+            sortOrder: number | string;
+        };
+        SubjectOutline: {
+            /** Format: int32 */
+            grade: number | string;
+            gradeName: string;
+            isOffered: boolean;
+            strands: components["schemas"]["StrandNode"][];
+            subjectCode: string;
+            subjectName: string;
+        };
         SubjectResponse: {
             code: string;
             name: string;
         };
         SubmitMyTeacherApplication: {
             declaration: boolean;
+        };
+        SubStrandNode: {
+            /** Format: uuid */
+            id: string;
+            isArchived: boolean;
+            /** Format: int32 */
+            lessons: null | number | string;
+            name: string;
+            number: string;
+            outcomes: components["schemas"]["OutcomeNode"][];
+            prerequisites: components["schemas"]["PrerequisiteRef"][];
         };
         SuspendUserRequest: {
             reason: string;
@@ -2118,9 +2473,17 @@ export interface components {
         };
         /** @enum {unknown} */
         TeacherStatus: "Applicant" | "Verified" | "Onboarding" | "Active" | "Suspended" | "Revoked";
+        UpdateItemRequest: {
+            archived: null | boolean;
+            name: null | string;
+        };
         UpdateLearnerLinkRequest: {
             isPrimaryPayer: boolean;
             relationship: components["schemas"]["Relationship"];
+        };
+        UpdateOutcomeRequest: {
+            archived: null | boolean;
+            text: null | string;
         };
         UpdateProfileRequest: {
             displayName: string;
@@ -2129,6 +2492,20 @@ export interface components {
             /** Format: uuid */
             departmentId: null | string;
             jobTitle: null | string;
+        };
+        UpdateStrandRequest: {
+            archived: null | boolean;
+            name: null | string;
+            number: null | string;
+        };
+        UpdateSubStrandRequest: {
+            archived: null | boolean;
+            /** Format: int32 */
+            lessons: null | number | string;
+            name: null | string;
+            number: null | string;
+            prerequisites: null | string[];
+            setLessons: boolean;
         };
         UserActions: {
             canReactivate: boolean;
@@ -2185,6 +2562,545 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    GetCurriculumOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumOverview"];
+                };
+            };
+        };
+    };
+    UpdateCurriculumItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateItemRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumOverview"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CreateGrade: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateGradeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumOverview"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetSubjectOutlineForEditing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+                grade: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubjectOutline"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SetOffering: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+                grade: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfferingRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumOverview"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CreateStrand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+                grade: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateStrandRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubjectOutline"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CreateLevel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateLevelRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumOverview"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ReorderCurriculum: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubjectOutline"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    UpdateOutcome: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateOutcomeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubjectOutline"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    UpdateStrand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateStrandRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubjectOutline"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CreateSubStrand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSubStrandRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubjectOutline"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    UpdateSubStrand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSubStrandRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubjectOutline"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CreateOutcome: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateOutcomeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubjectOutline"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    CreateSubject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSubjectRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumOverview"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     ListDepartments: {
         parameters: {
             query?: never;
@@ -4025,6 +4941,38 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    GetSubjectOutline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+                grade: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubjectOutline"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
             };
         };
     };
