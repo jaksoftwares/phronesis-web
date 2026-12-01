@@ -111,24 +111,32 @@ export function CurriculumOverview() {
         title="Curriculum"
         description="Grades, the subjects each grade offers, and their strands, sub-strands and learning outcomes. Nothing is deleted: archived items stay for the records that use them. Every change is recorded."
         actions={
-          <Button
-            variant="secondary"
-            onClick={() =>
-              setEditing({
-                title: 'Add a subject',
-                fields: [NAME, CODE],
-                submitLabel: 'Add subject',
-                run: async (v) =>
-                  (
-                    await api.fetch.POST('/api/v1/admin/curriculum/subjects', {
-                      body: { code: v.code!.trim(), name: v.name! },
-                    })
-                  ).data,
-              })
-            }
-          >
-            Add a subject
-          </Button>
+          <>
+            <NextLink
+              href="/staff/curriculum/import"
+              className={buttonVariants({ variant: 'secondary' })}
+            >
+              Import and export
+            </NextLink>
+            <Button
+              variant="secondary"
+              onClick={() =>
+                setEditing({
+                  title: 'Add a subject',
+                  fields: [NAME, CODE],
+                  submitLabel: 'Add subject',
+                  run: async (v) =>
+                    (
+                      await api.fetch.POST('/api/v1/admin/curriculum/subjects', {
+                        body: { code: v.code!.trim(), name: v.name! },
+                      })
+                    ).data,
+                })
+              }
+            >
+              Add a subject
+            </Button>
+          </>
         }
       />
 

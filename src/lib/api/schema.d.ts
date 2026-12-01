@@ -89,6 +89,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/curriculum/import/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply a previewed spreadsheet and record it as a new curriculum version, with who approved it */
+        post: operations["ApplyCurriculumImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/curriculum/import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check a spreadsheet and list every change it would make, without changing anything */
+        post: operations["PreviewCurriculumImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/curriculum/levels": {
         parameters: {
             query?: never;
@@ -138,6 +172,40 @@ export interface paths {
         head?: never;
         /** Reword, archive or restore a learning outcome */
         patch: operations["UpdateOutcome"];
+        trace?: never;
+    };
+    "/api/v1/admin/curriculum/spreadsheet/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The whole curriculum as it stands, in the import format (archived items left out) */
+        get: operations["ExportCurriculum"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/curriculum/spreadsheet/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The empty spreadsheet template, with a Read me sheet explaining every column */
+        get: operations["GetCurriculumTemplate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/admin/curriculum/strands/{id}": {
@@ -219,6 +287,23 @@ export interface paths {
         put?: never;
         /** Add a subject (its code never changes) */
         post: operations["CreateSubject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/curriculum/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Imported curriculum versions, newest first, with who approved each */
+        get: operations["ListCurriculumVersions"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1758,6 +1843,24 @@ export interface components {
             name: string;
             subjects: components["schemas"]["SubjectItem"][];
         };
+        CurriculumVersionItem: {
+            /** Format: int32 */
+            added: number | string;
+            approvedBy: string;
+            /** Format: date */
+            approvedOn: string;
+            /** Format: int32 */
+            archived: number | string;
+            /** Format: int32 */
+            changed: number | string;
+            fileName: string;
+            /** Format: date-time */
+            importedAt: string;
+            importedBy: string;
+            notes: null | string;
+            /** Format: int32 */
+            number: number | string;
+        };
         DecisionRequest: {
             decision: components["schemas"]["ReviewDecision"];
             note: string;
@@ -1849,6 +1952,31 @@ export interface components {
         };
         /** Format: binary */
         IFormFile: string;
+        ImportChange: {
+            action: string;
+            detail: null | string;
+            what: string;
+        };
+        ImportPreview: {
+            /** Format: int32 */
+            added: number | string;
+            /** Format: int32 */
+            archived: number | string;
+            /** Format: int32 */
+            changed: number | string;
+            changes: components["schemas"]["ImportChange"][];
+            fileName: string;
+            fingerprint: string;
+            problems: components["schemas"]["ImportProblem"][];
+            /** Format: int32 */
+            rows: number | string;
+        };
+        ImportProblem: {
+            column: string;
+            message: string;
+            /** Format: int32 */
+            row: number | string;
+        };
         InterviewRequest: {
             /** Format: date-time */
             at: string;
@@ -2325,6 +2453,7 @@ export interface components {
             isOffered: boolean;
             /** Format: uuid */
             offeringId: string;
+            source?: null | string;
             strands: components["schemas"]["StrandNode"][];
             subjectCode: string;
             subjectName: string;
@@ -2784,6 +2913,94 @@ export interface operations {
             };
         };
     };
+    ApplyCurriculumImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    file: components["schemas"]["IFormFile"];
+                } & {
+                    fingerprint: string;
+                } & {
+                    approvedBy: string;
+                } & {
+                    /** Format: date */
+                    approvedOn: string;
+                } & {
+                    notes?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumVersionItem"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    PreviewCurriculumImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    file: components["schemas"]["IFormFile"];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportPreview"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
     CreateLevel: {
         parameters: {
             query?: never;
@@ -2891,6 +3108,42 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
+            };
+        };
+    };
+    ExportCurriculum: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetCurriculumTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -3099,6 +3352,26 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListCurriculumVersions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumVersionItem"][];
                 };
             };
         };
