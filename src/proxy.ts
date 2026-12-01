@@ -5,7 +5,39 @@ import { NextResponse, type NextRequest } from 'next/server';
  * security headers (target architecture §4.4). Authentication redirects are optimistic only and arrive with
  * identity (Phase 2); the API remains the authority for every permission check.
  */
-export function proxy(request: NextRequest) {
+/**
+ * Pages that belong to a releasable module. Until the module is released they answer with the real
+ * 404 page and status. Checked here, before rendering starts: a check inside a nested layout comes after
+ * the response has begun streaming, so it could only show the 404 page with a 200 status.
+ */
+const MODULE_ROUTES: readonly (readonly [prefix: string, feature: string])[] = [
+  ['/apply-to-teach', 'teacher-applications'],
+  ['/teach', 'teacher-applications'],
+  ['/staff/teacher-applications', 'teacher-applications'],
+];
+
+function moduleOf(pathname: string): string | null {
+  const match = MODULE_ROUTES.find(
+    ([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+  return match ? match[1] : null;
+}
+
+/** Released modules, read fresh from the API; unreleased (or unknown, if the API is down) means hidden. */
+async function isReleased(api: string, feature: string): Promise<boolean> {
+  try {
+    const response = await fetch(`${api}/api/v1/features`, {
+      cache: 'no-store',
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(3000),
+    });
+    return response.ok && ((await response.json()) as string[]).includes(feature);
+  } catch {
+    return false;
+  }
+}
+
+export async function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const isDev = process.env.NODE_ENV === 'development';
   const api = (process.env.API_ORIGIN ?? 'http://localhost:5145').replace(/\/+$/, '');
@@ -18,6 +50,8 @@ export function proxy(request: NextRequest) {
     // Style injection is far lower risk than script injection, which stays nonce-only.
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data:",
+    // Reviewers view private documents fetched with their token as in-memory blob: URLs (Staff Console).
+    "frame-src 'self' blob:",
     "font-src 'self'",
     `connect-src 'self' ${api}${isDev ? ' ws:' : ''}`,
     "object-src 'none'",
@@ -31,7 +65,14 @@ export function proxy(request: NextRequest) {
   requestHeaders.set('x-nonce', nonce);
   requestHeaders.set('Content-Security-Policy', csp);
 
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  const feature = moduleOf(request.nextUrl.pathname);
+  const hidden = feature !== null && !(await isReleased(api, feature));
+  // A path that doesn't exist, so Next.js renders the branded 404 page with a 404 status.
+  const response = hidden
+    ? NextResponse.rewrite(new URL('/_unreleased', request.url), {
+        request: { headers: requestHeaders },
+      })
+    : NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set('Content-Security-Policy', csp);
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');

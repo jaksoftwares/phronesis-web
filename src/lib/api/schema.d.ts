@@ -244,6 +244,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/teacher-applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The review queue: waiting (oldest first), in review, changes requested or decided; optionally only yours */
+        get: operations["ListTeacherApplications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/teacher-applications/{applicationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Everything a reviewer needs: details, subjects, documents, checklist, notes, interview, history and what blocks approval */
+        get: operations["GetTeacherApplicationForReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/teacher-applications/{applicationId}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take the application: starts the review, or takes it over from another reviewer */
+        post: operations["AssignTeacherApplication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/teacher-applications/{applicationId}/checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** The checklist items confirmed so far */
+        put: operations["SetTeacherApplicationChecklist"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/teacher-applications/{applicationId}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request changes, approve or reject, with the reason the applicant will read */
+        post: operations["DecideTeacherApplication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/teacher-applications/{applicationId}/documents/{documentId}/file": {
         parameters: {
             query?: never;
@@ -255,6 +340,57 @@ export interface paths {
         get: operations["OpenTeacherDocument"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/teacher-applications/{applicationId}/documents/{documentId}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Accept a document, or say why it isn't accepted (the applicant sees the reason) */
+        put: operations["ReviewTeacherDocument"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/teacher-applications/{applicationId}/interview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Invite the applicant to an interview with a Google Meet link, or move it; the applicant is emailed */
+        put: operations["ScheduleTeacherInterview"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/teacher-applications/{applicationId}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add an internal note (never shown to the applicant) */
+        post: operations["AddTeacherApplicationNote"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1277,6 +1413,13 @@ export interface components {
             currentPassword: string;
             newPassword: string;
         };
+        ChecklistItem: {
+            check: components["schemas"]["ReviewCheck"];
+            done: boolean;
+        };
+        ChecklistRequest: {
+            checks: components["schemas"]["ReviewCheck"][];
+        };
         County: {
             /** Format: int32 */
             code: number | string;
@@ -1288,6 +1431,10 @@ export interface components {
             /** Format: uuid */
             id: string;
         };
+        DecisionRequest: {
+            decision: components["schemas"]["ReviewDecision"];
+            note: string;
+        };
         DepartmentItem: {
             /** Format: uuid */
             id: string;
@@ -1297,6 +1444,10 @@ export interface components {
         };
         DepartmentRequest: {
             name: string;
+        };
+        DocumentReviewRequest: {
+            accepted: boolean;
+            note: null | string;
         };
         EmailChangeConfirmed: {
             email: string;
@@ -1361,6 +1512,16 @@ export interface components {
         };
         /** Format: binary */
         IFormFile: string;
+        InterviewRequest: {
+            /** Format: date-time */
+            at: string;
+            meetLink: string;
+        };
+        InterviewResponse: {
+            /** Format: date-time */
+            at: string;
+            meetLink: string;
+        };
         InvitationAccepted: {
             email: string;
         };
@@ -1552,8 +1713,15 @@ export interface components {
             startedAt: string;
             twoStepVerified: boolean;
         };
+        NoteRequest: {
+            text: string;
+        };
         PageEnvelopeOfSecurityEventItem: {
             data: components["schemas"]["SecurityEventItem"][];
+            meta: components["schemas"]["PageMeta"];
+        };
+        PageEnvelopeOfTeacherApplicationListItem: {
+            data: components["schemas"]["TeacherApplicationListItem"][];
             meta: components["schemas"]["PageMeta"];
         };
         PageEnvelopeOfUserListItem: {
@@ -1585,6 +1753,10 @@ export interface components {
             description: string;
             module: string;
             roles: string[];
+        };
+        PersonName: {
+            email: string;
+            name: string;
         };
         ProblemDetails: {
             detail?: null | string;
@@ -1633,6 +1805,31 @@ export interface components {
             password: string;
             token: string;
         };
+        /** @enum {unknown} */
+        ReviewCheck: "IdentityConfirmed" | "QualificationsConfirmed" | "TscConfirmed" | "GoodConductConfirmed" | "CompetencesFit";
+        /** @enum {unknown} */
+        ReviewDecision: "RequestChanges" | "Approve" | "Reject";
+        ReviewerRef: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        ReviewHistoryItem: {
+            actor: string;
+            /** Format: date-time */
+            at: string;
+            byApplicant: boolean;
+            note: null | string;
+            status: components["schemas"]["ApplicationStatus"];
+        };
+        ReviewNoteItem: {
+            /** Format: date-time */
+            at: string;
+            author: string;
+            text: string;
+        };
+        /** @enum {unknown} */
+        ReviewStage: "Waiting" | "InReview" | "ChangesRequested" | "Decided" | null;
         /** @enum {unknown} */
         RoleKind: "Staff" | "Member";
         RoleResponse: {
@@ -1732,16 +1929,57 @@ export interface components {
         SuspendUserRequest: {
             reason: string;
         };
+        TeacherApplicationListItem: {
+            applicantEmail: string;
+            applicantName: string;
+            assignedToYou: boolean;
+            /** Format: int32 */
+            countyCode: number | string;
+            /** Format: uuid */
+            id: string;
+            reviewerName: null | string;
+            status: components["schemas"]["ApplicationStatus"];
+            /** Format: int32 */
+            submissions: number | string;
+            /** Format: date-time */
+            submittedAt: null | string;
+        };
         TeacherApplicationResponse: {
             canSubmit: boolean;
             competences: components["schemas"]["TeacherCompetence"][];
             details: null | components["schemas"]["TeacherDetailsResponse"];
             documents: components["schemas"]["TeacherDocumentItem"][];
             history: components["schemas"]["ApplicationHistoryItem"][];
+            interview: null | components["schemas"]["InterviewResponse"];
             isEditable: boolean;
             requiredDocuments: components["schemas"]["RequiredDocument"][];
             started: boolean;
             status: components["schemas"]["ApplicationStatus"];
+            /** Format: date-time */
+            submittedAt: null | string;
+            teacherStatus: components["schemas"]["TeacherStatus"];
+        };
+        TeacherApplicationReview: {
+            applicant: components["schemas"]["PersonName"];
+            approvalBlockers: string[];
+            assignedToYou: boolean;
+            checklist: components["schemas"]["ChecklistItem"][];
+            competences: components["schemas"]["TeacherCompetence"][];
+            /** Format: date-time */
+            decidedAt: null | string;
+            details: null | components["schemas"]["TeacherDetailsResponse"];
+            documents: components["schemas"]["TeacherDocumentItem"][];
+            history: components["schemas"]["ReviewHistoryItem"][];
+            /** Format: uuid */
+            id: string;
+            interview: null | components["schemas"]["InterviewResponse"];
+            isYourOwn: boolean;
+            notes: components["schemas"]["ReviewNoteItem"][];
+            requiredDocuments: components["schemas"]["RequiredDocument"][];
+            reviewer: null | components["schemas"]["ReviewerRef"];
+            status: components["schemas"]["ApplicationStatus"];
+            /** Format: int32 */
+            submissions: number | string;
             /** Format: date-time */
             submittedAt: null | string;
             teacherStatus: components["schemas"]["TeacherStatus"];
@@ -2361,6 +2599,172 @@ export interface operations {
             };
         };
     };
+    ListTeacherApplications: {
+        parameters: {
+            query?: {
+                mine?: boolean;
+                page?: number | string;
+                size?: number | string;
+                stage?: components["schemas"]["ReviewStage"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageEnvelopeOfTeacherApplicationListItem"];
+                };
+            };
+        };
+    };
+    GetTeacherApplicationForReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                applicationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherApplicationReview"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AssignTeacherApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                applicationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherApplicationReview"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SetTeacherApplicationChecklist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                applicationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChecklistRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherApplicationReview"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    DecideTeacherApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                applicationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherApplicationReview"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     OpenTeacherDocument: {
         parameters: {
             query?: never;
@@ -2387,6 +2791,130 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ReviewTeacherDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                applicationId: string;
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherApplicationReview"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ScheduleTeacherInterview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                applicationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InterviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherApplicationReview"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AddTeacherApplicationNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                applicationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherApplicationReview"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
             };
         };

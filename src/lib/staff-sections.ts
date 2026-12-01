@@ -1,4 +1,12 @@
-import { Building2, FileText, KeyRound, ShieldAlert, UserCog, Users } from 'lucide-react';
+import {
+  Building2,
+  ClipboardCheck,
+  FileText,
+  KeyRound,
+  ShieldAlert,
+  UserCog,
+  Users,
+} from 'lucide-react';
 import type { NavSection } from './navigation';
 
 /** The Staff Console's pages. Each shows only to people holding its permission (D-009). */
@@ -18,6 +26,18 @@ export const STAFF_SECTIONS: readonly NavSection[] = [
         href: '/staff/departments',
         icon: Building2,
         permission: 'staff.manage',
+      },
+    ],
+  },
+  {
+    title: 'Academic review',
+    items: [
+      {
+        label: 'Teacher applications',
+        href: '/staff/teacher-applications',
+        icon: ClipboardCheck,
+        permission: 'teachers.review',
+        feature: 'teacher-applications',
       },
     ],
   },

@@ -30,7 +30,12 @@ test.describe('a fresh deployment', () => {
   });
 
   test('keeps unreleased teacher applications out of sight', async ({ page }) => {
-    for (const path of ['/apply-to-teach', '/teach', '/teach/application/details']) {
+    for (const path of [
+      '/apply-to-teach',
+      '/teach',
+      '/teach/application/details',
+      '/staff/teacher-applications',
+    ]) {
       const response = await page.goto(path);
       expect(response?.status(), path).toBe(404);
     }
@@ -51,6 +56,8 @@ test.describe('a fresh deployment', () => {
     expect(csp).toContain("script-src 'self' 'nonce-");
     expect(csp).toContain("'strict-dynamic'");
     expect(csp).toContain("frame-ancestors 'none'");
+    // Only same-origin and in-memory documents may be framed; never another site.
+    expect(csp).toContain("frame-src 'self' blob:");
     expect(csp).toContain('connect-src');
     expect(csp).not.toEqual(second.headers()['content-security-policy']);
     expect(first.headers()['x-content-type-options']).toBe('nosniff');

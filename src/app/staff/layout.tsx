@@ -1,13 +1,7 @@
-'use client';
-
 import type { ReactNode } from 'react';
-import { SignedInSurface } from '@/features/identity/signed-in-surface';
-import { STAFF_SECTIONS } from '@/lib/staff-sections';
+import { StaffShell } from '@/features/staff/staff-shell';
 
+/** A server layout, so a released-module check below it can answer with a real 404. */
 export default function StaffLayout({ children }: { children: ReactNode }) {
-  return (
-    <SignedInSurface surface="staff" surfaceLabel="Staff Console" sections={STAFF_SECTIONS}>
-      {children}
-    </SignedInSurface>
-  );
+  return <StaffShell>{children}</StaffShell>;
 }

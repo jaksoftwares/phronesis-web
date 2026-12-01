@@ -66,6 +66,24 @@ function Overview({ application }: { application: TeacherApplication }) {
               {latestNote}
             </Alert>
           ) : null}
+          {application.interview ? (
+            <Alert tone="info" title="Your interview">
+              <p>
+                {formatDateTime(application.interview.at)}, on Google Meet:{' '}
+                <a
+                  href={application.interview.meetLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-crimson font-semibold break-all underline"
+                >
+                  {application.interview.meetLink}
+                </a>
+              </p>
+              <p className="mt-1">
+                Join from a quiet place with your camera on, and have your ID with you.
+              </p>
+            </Alert>
+          ) : null}
           {next ? (
             <div>
               <NextLink href={next.href} className={buttonVariants()}>
