@@ -528,6 +528,7 @@ export const StaffConsoleShell: Story = {
           permissions: ['payments.view', 'payments.confirm'],
           surfaces: ['staff', 'account'],
           pendingAgreements: [],
+          profilesToComplete: [],
           mfa: { enabled: false, staffAccessNeedsSetUp: false },
         },
       }}

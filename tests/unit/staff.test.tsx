@@ -34,6 +34,7 @@ const session = (roles: string[], permissions: string[]): Session => ({
   permissions,
   surfaces: ['staff', 'account'],
   pendingAgreements: [],
+  profilesToComplete: [],
   mfa: { enabled: true, staffAccessNeedsSetUp: false },
 });
 

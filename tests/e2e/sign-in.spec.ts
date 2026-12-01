@@ -17,6 +17,7 @@ const me = {
   permissions: [],
   surfaces: ['learn', 'account'],
   pendingAgreements: [],
+  profilesToComplete: [],
   mfa: { enabled: false, staffAccessNeedsSetUp: false },
 };
 

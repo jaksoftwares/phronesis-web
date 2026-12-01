@@ -721,6 +721,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/guardian-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your parent or guardian details */
+        get: operations["GetMyGuardianProfile"];
+        /** Give or update your county and phone number */
+        put: operations["SaveMyGuardianProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/learner-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your learner details, with your admission number */
+        get: operations["GetMyLearnerProfile"];
+        /** Give or update your learner details; the first save issues your admission number */
+        put: operations["SaveMyLearnerProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/mfa": {
         parameters: {
             query?: never;
@@ -891,6 +927,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reference": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Counties, grades and each grade's subjects */
+        get: operations["GetReferenceData"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -935,6 +988,11 @@ export interface components {
         ChangePasswordRequest: {
             currentPassword: string;
             newPassword: string;
+        };
+        County: {
+            /** Format: int32 */
+            code: number | string;
+            name: string;
         };
         CurrentUserResponse: {
             displayName: string;
@@ -984,6 +1042,18 @@ export interface components {
         };
         ForgotPasswordRequest: {
             email: string;
+        };
+        GradeResponse: {
+            level: components["schemas"]["SchoolLevel"];
+            name: string;
+            /** Format: int32 */
+            number: number | string;
+            subjects: components["schemas"]["SubjectResponse"][];
+        };
+        GuardianProfileResponse: {
+            /** Format: int32 */
+            countyCode: number | string;
+            phoneNumber: string;
         };
         HttpValidationProblemDetails: {
             detail?: null | string;
@@ -1040,6 +1110,22 @@ export interface components {
             jobTitle: null | string;
             roles: string[];
         };
+        LearnerProfileResponse: {
+            admissionNumber: string;
+            /** Format: int32 */
+            countyCode: number | string;
+            /** Format: date */
+            dateOfBirth: string;
+            /** Format: int32 */
+            grade: number | string;
+            /** Format: uuid */
+            id: string;
+            isMinor: boolean;
+            status: components["schemas"]["LearnerStatus"];
+            subjects: string[];
+        };
+        /** @enum {unknown} */
+        LearnerStatus: "Active" | "Withdrawn";
         /** @enum {unknown} */
         LegalDocumentKind: "Terms" | "Privacy";
         LegalDocumentResponse: {
@@ -1065,6 +1151,7 @@ export interface components {
             mfa: components["schemas"]["MfaSummary"];
             pendingAgreements: components["schemas"]["PendingAgreement"][];
             permissions: string[];
+            profilesToComplete: string[];
             roles: string[];
             surfaces: string[];
             user: components["schemas"]["CurrentUserResponse"];
@@ -1164,6 +1251,10 @@ export interface components {
         RecoveryCodesResponse: {
             recoveryCodes: string[];
         };
+        ReferenceDataResponse: {
+            counties: components["schemas"]["County"][];
+            grades: components["schemas"]["GradeResponse"][];
+        };
         Register: {
             accountType: components["schemas"]["AccountType"];
             displayName: string;
@@ -1198,6 +1289,22 @@ export interface components {
             permissions: string[];
             requiresMfa: boolean;
         };
+        SaveMyGuardianProfile: {
+            /** Format: int32 */
+            countyCode: number | string;
+            phoneNumber: string;
+        };
+        SaveMyLearnerProfile: {
+            /** Format: int32 */
+            countyCode: number | string;
+            /** Format: date */
+            dateOfBirth: string;
+            /** Format: int32 */
+            grade: number | string;
+            subjects: string[];
+        };
+        /** @enum {unknown} */
+        SchoolLevel: "JuniorSchool" | "SeniorSchool";
         SecurityEventItem: {
             detail: null | string;
             device: string;
@@ -1241,6 +1348,10 @@ export interface components {
             twoStepEnabled: boolean;
             /** Format: uuid */
             userId: string;
+        };
+        SubjectResponse: {
+            code: string;
+            name: string;
         };
         SuspendUserRequest: {
             reason: string;
@@ -2927,6 +3038,130 @@ export interface operations {
             };
         };
     };
+    GetMyGuardianProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuardianProfileResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SaveMyGuardianProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveMyGuardianProfile"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuardianProfileResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    GetMyLearnerProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearnerProfileResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SaveMyLearnerProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveMyLearnerProfile"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearnerProfileResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
     GetMfaStatus: {
         parameters: {
             query?: never;
@@ -3240,6 +3475,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EndedSessionsResponse"];
+                };
+            };
+        };
+    };
+    GetReferenceData: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferenceDataResponse"];
                 };
             };
         };

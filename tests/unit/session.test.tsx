@@ -41,6 +41,7 @@ const me = {
   permissions: [],
   surfaces: ['learn', 'account'],
   pendingAgreements: [],
+  profilesToComplete: [],
   mfa: { enabled: false, staffAccessNeedsSetUp: false },
 };
 
@@ -203,6 +204,7 @@ describe('sign-in redirects', () => {
       permissions: [],
       surfaces,
       pendingAgreements: [],
+      profilesToComplete: [],
       mfa: { enabled: false, staffAccessNeedsSetUp: false },
     });
     expect(landingFor(session(['staff', 'account']))).toBe('/account');

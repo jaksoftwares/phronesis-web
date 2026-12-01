@@ -8,6 +8,7 @@ import { NoPermission } from '@/components/ui/states';
 import { useEnabledFeatures } from '@/features/platform/use-enabled-features';
 import type { NavSection } from '@/lib/navigation';
 import type { Surface } from '@/lib/session/permissions';
+import { OnboardingGate } from '@/features/people/onboarding-gate';
 import { AgreementsGate } from './agreements-gate';
 import { SurfaceGuard, useSession, useSessionActions } from '@/lib/session/session-provider';
 
@@ -39,14 +40,16 @@ function RedirectToSignIn() {
   return <FullPageStatus label="Taking you to sign in" />;
 }
 
-/** Updated terms come before anything else (the API reports them in /auth/me). */
+/** Updated terms come before anything else, then any missing onboarding details (both from /auth/me). */
 function AgreementsOrContent({ children }: { children: ReactNode }) {
   const { session } = useSession();
-  return session && session.pendingAgreements.length > 0 ? (
-    <AgreementsGate pending={session.pendingAgreements} />
-  ) : (
-    children
-  );
+  if (session && session.pendingAgreements.length > 0) {
+    return <AgreementsGate pending={session.pendingAgreements} />;
+  }
+  if (session && session.profilesToComplete.length > 0) {
+    return <OnboardingGate needed={session.profilesToComplete} />;
+  }
+  return children;
 }
 
 /**

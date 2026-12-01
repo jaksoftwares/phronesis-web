@@ -31,6 +31,7 @@ const owner: Session = {
   permissions: ['legal.publish', 'security.view_events'],
   surfaces: ['staff', 'account'],
   pendingAgreements: [],
+  profilesToComplete: [],
   mfa: { enabled: true, staffAccessNeedsSetUp: false },
 };
 

@@ -26,6 +26,7 @@ const me = (overrides: Record<string, unknown> = {}) => ({
   permissions: ['roles.view'],
   surfaces: ['staff', 'account'],
   pendingAgreements: [],
+  profilesToComplete: [],
   mfa: { enabled: true, staffAccessNeedsSetUp: false },
   ...overrides,
 });

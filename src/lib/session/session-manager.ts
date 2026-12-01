@@ -1,6 +1,6 @@
 import { apiErrorFromResponse, networkError } from '@/lib/api/errors';
 import type { components } from '@/lib/api/schema';
-import type { Session, Surface } from './permissions';
+import type { Session, Surface, ProfileKind } from './permissions';
 import { tokenStore } from './token-store';
 
 type AccessTokenResponse = components['schemas']['AccessTokenResponse'];
@@ -51,6 +51,9 @@ export function toSession(me: MeResponse): Session {
     permissions: me.permissions,
     surfaces: me.surfaces.filter((s): s is Surface => (KNOWN_SURFACES as string[]).includes(s)),
     mfa: { enabled: me.mfa.enabled, staffAccessNeedsSetUp: me.mfa.staffAccessNeedsSetUp },
+    profilesToComplete: me.profilesToComplete.filter(
+      (p): p is ProfileKind => p === 'learner' || p === 'guardian'
+    ),
     pendingAgreements: me.pendingAgreements.map((a) => ({
       kind: a.kind,
       version: Number(a.version),

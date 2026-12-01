@@ -19,6 +19,8 @@ export interface PendingAgreement {
   changeSummary: string | null;
 }
 
+export type ProfileKind = 'learner' | 'guardian';
+
 export interface Session {
   user: SessionUser;
   roles: readonly string[];
@@ -27,6 +29,8 @@ export interface Session {
   surfaces: readonly Surface[];
   /** Asked for before anything else in a signed-in surface. */
   pendingAgreements: readonly PendingAgreement[];
+  /** Onboarding details still missing, asked for straight after the agreements. */
+  profilesToComplete: readonly ProfileKind[];
   mfa: {
     enabled: boolean;
     /** Holds a staff role, but this sign-in did not pass two-step verification, so staff access is withheld. */

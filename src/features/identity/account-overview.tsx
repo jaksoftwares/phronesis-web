@@ -2,6 +2,7 @@
 
 import { PageHeader } from '@/components/layout/app-shell';
 import { Badge, Card, CardBody, CardHeader } from '@/components/ui/display';
+import { GuardianDetailsCard, LearnerDetailsCard } from '@/features/people/details-cards';
 import { roleName } from '@/lib/roles';
 import { useSession } from '@/lib/session/session-provider';
 import { EmailCard, NameField } from './profile-cards';
@@ -13,7 +14,7 @@ export function AccountOverview() {
 
   return (
     <>
-      <PageHeader title="Your account" description="Your name, email address and roles." />
+      <PageHeader title="Your account" description="Your name, email address, roles and details." />
       <div className="flex flex-col gap-6">
         <Card className="max-w-2xl">
           <CardHeader title="Profile" />
@@ -41,6 +42,8 @@ export function AccountOverview() {
           </CardBody>
         </Card>
         <EmailCard email={session.user.email} />
+        {session.roles.includes('learner') ? <LearnerDetailsCard /> : null}
+        {session.roles.includes('guardian') ? <GuardianDetailsCard /> : null}
       </div>
     </>
   );

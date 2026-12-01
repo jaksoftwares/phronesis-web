@@ -22,6 +22,7 @@ const me = {
   ],
   surfaces: ['staff', 'account'],
   pendingAgreements: [],
+  profilesToComplete: [],
   mfa: { enabled: true, staffAccessNeedsSetUp: false },
 };
 

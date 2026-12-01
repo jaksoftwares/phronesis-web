@@ -30,6 +30,7 @@ const me = (displayName = 'Achieng Odhiambo') => ({
   permissions: [],
   surfaces: ['learn', 'account'],
   pendingAgreements: [],
+  profilesToComplete: [],
   mfa: { enabled: false, staffAccessNeedsSetUp: false },
 });
 

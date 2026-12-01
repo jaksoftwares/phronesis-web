@@ -160,6 +160,7 @@ describe('updated agreements', () => {
     permissions: [],
     surfaces: ['learn', 'account'],
     pendingAgreements: pending,
+    profilesToComplete: [],
     mfa: { enabled: false, staffAccessNeedsSetUp: false },
   });
 
