@@ -686,6 +686,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/links/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept a link invitation; a guardian gives consent and their relationship */
+        post: operations["AcceptLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/links/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Who sent a link invitation, and whether it was sent to you */
+        post: operations["PreviewLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/agreements": {
         parameters: {
             query?: never;
@@ -739,6 +773,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/guardians": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your linked parents and guardians, and invitations still open */
+        get: operations["ListMyGuardians"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/guardians/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Withdraw an invitation, or (from 18) end a link */
+        delete: operations["EndGuardianLink"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/guardians/{id}/visibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** From 18, choose what a linked guardian can see */
+        put: operations["ChangeGuardianVisibility"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/guardians/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Invite a parent or guardian by email; they accept and give consent */
+        post: operations["InviteGuardian"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/learner-profile": {
         parameters: {
             query?: never;
@@ -751,6 +853,58 @@ export interface paths {
         /** Give or update your learner details; the first save issues your admission number */
         put: operations["SaveMyLearnerProfile"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/linked-learners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your linked learners and invitations still open */
+        get: operations["ListLinkedLearners"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/linked-learners/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** End a link, or withdraw an invitation */
+        delete: operations["EndLearnerLink"];
+        options?: never;
+        head?: never;
+        /** Change your relationship, or whether you're the learner's main payer */
+        patch: operations["UpdateLearnerLink"];
+        trace?: never;
+    };
+    "/api/v1/me/linked-learners/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Invite a learner by email, giving your consent; they accept to link */
+        post: operations["InviteLearner"];
         delete?: never;
         options?: never;
         head?: never;
@@ -964,6 +1118,12 @@ export interface components {
             password: string;
             token: string;
         };
+        AcceptLinkRequest: {
+            consent: boolean;
+            isPrimaryPayer: boolean;
+            relationship: null | components["schemas"]["Relationship"];
+            token: string;
+        };
         AccessTokenResponse: {
             accessToken: string;
             /** Format: date-time */
@@ -1055,6 +1215,11 @@ export interface components {
             countyCode: number | string;
             phoneNumber: string;
         };
+        GuardianVisibility: {
+            attendance: boolean;
+            payments: boolean;
+            progress: boolean;
+        };
         HttpValidationProblemDetails: {
             detail?: null | string;
             errors?: {
@@ -1102,6 +1267,15 @@ export interface components {
         InvitationTokenRequest: {
             token: string;
         };
+        InviteGuardianRequest: {
+            email: string;
+        };
+        InviteLearnerRequest: {
+            consent: boolean;
+            email: string;
+            isPrimaryPayer: boolean;
+            relationship: components["schemas"]["Relationship"];
+        };
         InviteStaff: {
             /** Format: uuid */
             departmentId: null | string;
@@ -1121,6 +1295,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             isMinor: boolean;
+            needsGuardianConsent: boolean;
             status: components["schemas"]["LearnerStatus"];
             subjects: string[];
         };
@@ -1146,6 +1321,53 @@ export interface components {
             title: string;
             /** Format: int32 */
             version: number | string;
+        };
+        LinkedGuardianItem: {
+            /** Format: date-time */
+            consentGivenAt: null | string;
+            email: null | string;
+            /** Format: date-time */
+            expiresAt: null | string;
+            invitedEmail: null | string;
+            isPrimaryPayer: boolean;
+            /** Format: uuid */
+            linkId: string;
+            name: null | string;
+            relationship: null | components["schemas"]["Relationship"];
+            status: components["schemas"]["LinkStatus"];
+            visibility: components["schemas"]["GuardianVisibility"];
+        };
+        LinkedLearnerItem: {
+            admissionNumber: null | string;
+            /** Format: date-time */
+            expiresAt: null | string;
+            /** Format: int32 */
+            grade: null | number | string;
+            invitedEmail: null | string;
+            isMinor: null | boolean;
+            isPrimaryPayer: boolean;
+            /** Format: uuid */
+            learnerId: null | string;
+            /** Format: uuid */
+            linkId: string;
+            name: null | string;
+            relationship: null | components["schemas"]["Relationship"];
+            status: components["schemas"]["LinkStatus"];
+            visibility: components["schemas"]["GuardianVisibility"];
+        };
+        /** @enum {unknown} */
+        LinkInitiator: "Guardian" | "Learner";
+        LinkPreview: {
+            /** Format: date-time */
+            expiresAt: string;
+            forThisAccount: boolean;
+            initiator: components["schemas"]["LinkInitiator"];
+            invitedBy: string;
+        };
+        /** @enum {unknown} */
+        LinkStatus: "Invited" | "Active" | "Ended";
+        LinkTokenRequest: {
+            token: string;
         };
         MeResponse: {
             mfa: components["schemas"]["MfaSummary"];
@@ -1268,6 +1490,8 @@ export interface components {
         RegistrationResponse: {
             email: string;
         };
+        /** @enum {unknown} */
+        Relationship: "Mother" | "Father" | "Guardian" | "Grandparent" | "OtherRelative" | null;
         ResendVerificationRequest: {
             email: string;
         };
@@ -1356,6 +1580,10 @@ export interface components {
         SuspendUserRequest: {
             reason: string;
         };
+        UpdateLearnerLinkRequest: {
+            isPrimaryPayer: boolean;
+            relationship: components["schemas"]["Relationship"];
+        };
         UpdateProfileRequest: {
             displayName: string;
         };
@@ -1404,6 +1632,11 @@ export interface components {
         };
         VerifyEmailRequest: {
             token: string;
+        };
+        VisibilityRequest: {
+            attendance: boolean;
+            payments: boolean;
+            progress: boolean;
         };
     };
     responses: never;
@@ -2945,6 +3178,97 @@ export interface operations {
             };
         };
     };
+    AcceptLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptLinkRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    PreviewLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkPreview"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     ListMyAgreements: {
         parameters: {
             query?: never;
@@ -3100,6 +3424,155 @@ export interface operations {
             };
         };
     };
+    ListMyGuardians: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkedGuardianItem"][];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    EndGuardianLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ChangeGuardianVisibility: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisibilityRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    InviteGuardian: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteGuardianRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     GetMyLearnerProfile: {
         parameters: {
             query?: never;
@@ -3158,6 +3631,128 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    ListLinkedLearners: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkedLearnerItem"][];
+                };
+            };
+        };
+    };
+    EndLearnerLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    UpdateLearnerLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateLearnerLinkRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    InviteLearner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteLearnerRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };

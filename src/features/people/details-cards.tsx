@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardBody, CardHeader, Skeleton } from '@/components/ui/display';
+import NextLink from 'next/link';
+import { Alert, Card, CardBody, CardHeader, Skeleton } from '@/components/ui/display';
 import { ErrorState } from '@/components/ui/states';
 import { toast } from '@/components/ui/toast';
 import { useApi } from '@/lib/api/provider';
@@ -47,6 +48,18 @@ export function LearnerDetailsCard() {
     }
     return (
       <div className="flex flex-col gap-5">
+        {p.needsGuardianConsent ? (
+          <Alert tone="warning" title="A parent or guardian needs to be linked">
+            Because you&apos;re under 18, a parent or guardian needs to link to your account and
+            give consent before you can buy a plan or join live classes.{' '}
+            <NextLink
+              href="/account/guardians"
+              className="text-crimson font-semibold hover:underline"
+            >
+              Invite them
+            </NextLink>
+          </Alert>
+        ) : null}
         <dl className="grid gap-4 sm:grid-cols-[11rem_1fr]">
           <Row label="Admission number">
             <span className="font-mono">{p.admissionNumber}</span>

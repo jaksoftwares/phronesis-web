@@ -54,6 +54,7 @@ export function visibleSections(
  */
 const SURFACE_HOMES: Partial<Record<Surface, string>> = {
   staff: '/staff',
+  family: '/family',
   account: '/account',
 };
 
