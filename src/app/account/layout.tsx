@@ -1,6 +1,6 @@
 'use client';
 
-import { BookOpen, FileText, ShieldCheck, UserRound, Users } from 'lucide-react';
+import { BookOpen, FileText, Library, ShieldCheck, UserRound, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { SignedInSurface } from '@/features/identity/signed-in-surface';
 import type { NavSection } from '@/lib/navigation';
@@ -22,6 +22,13 @@ const sections: readonly NavSection[] = [
         href: '/learn/subjects',
         icon: BookOpen,
         feature: 'subjects',
+        permission: 'learner.profile',
+      },
+      {
+        label: 'Library',
+        href: '/learn/library',
+        icon: Library,
+        feature: 'library',
         permission: 'learner.profile',
       },
     ],

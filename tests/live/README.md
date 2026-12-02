@@ -36,3 +36,8 @@ version history. It opens the `subjects` module for the run and closes it again.
 and a member of staff with unique addresses. The run takes about two minutes, because it waits out
 the per-minute sign-in limit between journeys. Runs straight after one another share that limit
 (10 a minute per address); for repeated local runs, start the API with `RateLimits__AuthPerMinute=60`.
+The Phase 5 check opens `registration` and `library` for the run and closes them again. The owner writes a
+resource (teachers contribute only once their onboarding fee is paid, D-030), an Academic Reviewer invited for
+the run reviews it and schedules it two minutes ahead, and the run waits for the scheduler to publish it
+(about three minutes). The resource is withdrawn at the end; on staging, expect withdrawn "Live check notes"
+resources in Staff Console › Content.
