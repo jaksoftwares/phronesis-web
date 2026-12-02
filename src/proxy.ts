@@ -12,10 +12,16 @@ import { NextResponse, type NextRequest } from 'next/server';
  */
 const MODULE_ROUTES: readonly (readonly [prefix: string, feature: string])[] = [
   ['/apply-to-teach', 'teacher-applications'],
+  // More specific prefixes first: the first match decides.
+  ['/teach/resources', 'contributions'],
   ['/teach', 'teacher-applications'],
   ['/staff/teacher-applications', 'teacher-applications'],
   ['/learn/subjects', 'subjects'],
 ];
+
+/** Bunny Stream (D-028): its player, framed for playback, and its upload endpoint. */
+const BUNNY_PLAYER = 'https://iframe.mediadelivery.net';
+const BUNNY_UPLOADS = 'https://video.bunnycdn.com';
 
 function moduleOf(pathname: string): string | null {
   const match = MODULE_ROUTES.find(
@@ -52,9 +58,11 @@ export async function proxy(request: NextRequest) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data:",
     // Reviewers view private documents fetched with their token as in-memory blob: URLs (Staff Console).
-    "frame-src 'self' blob:",
+    // Lesson videos play in Bunny Stream's player, through links the API signs (D-028).
+    `frame-src 'self' blob: ${BUNNY_PLAYER}`,
     "font-src 'self'",
-    `connect-src 'self' ${api}${isDev ? ' ws:' : ''}`,
+    // Authors' browsers upload videos straight to Bunny Stream (resumable uploads, signed per video).
+    `connect-src 'self' ${api} ${BUNNY_UPLOADS}${isDev ? ' ws:' : ''}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

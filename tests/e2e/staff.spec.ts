@@ -12,6 +12,7 @@ const me = {
   },
   roles: ['admin'],
   permissions: [
+    'content.manage',
     'legal.publish',
     'roles.assign',
     'roles.view',
@@ -36,8 +37,112 @@ const person = {
   lastSignInAt: '2026-11-20T08:00:00Z',
 };
 
+const resource = {
+  id: '01900000-0000-7000-8000-0000000000f1',
+  reference: 'R000042',
+  type: 'Notes',
+  title: 'Adding fractions',
+  description: 'Worked examples with diagrams.',
+  status: 'ChangesRequested',
+  author: { id: me.user.id, name: 'Njeri Mwangi' },
+  licence: {
+    type: 'PhronesisOriginal',
+    rightsHolder: 'Phronesis',
+    reference: null,
+    expiresOn: null,
+  },
+  access: { level: 'Premium', previewPages: 2 },
+  featuredAt: null,
+  exam: null,
+  markingScheme: null,
+  rightsEvidence: null,
+  classification: {
+    grades: [7],
+    subjects: [{ code: 'mathematics', name: 'Mathematics' }],
+    topics: [],
+    objectives: [],
+    tags: ['revision'],
+  },
+  publishedVersion: null,
+  versions: [
+    {
+      number: 1,
+      status: 'ChangesRequested',
+      changeNote: 'First version',
+      createdAt: '2026-12-01T08:00:00Z',
+      submittedAt: '2026-12-01T09:00:00Z',
+      reviewer: { id: '01900000-0000-7000-8000-0000000000a9', name: 'Achieng Odera' },
+      reviewStartedAt: '2026-12-01T10:00:00Z',
+      checks: ['Accuracy'],
+      decidedAt: null,
+      scheduledFor: null,
+      publishedAt: null,
+      file: {
+        name: 'fractions.pdf',
+        sizeBytes: 204800,
+        pages: 6,
+        uploadedAt: '2026-12-01T08:05:00Z',
+      },
+      video: null,
+      previewVideo: null,
+    },
+  ],
+  comments: [
+    {
+      id: '01900000-0000-7000-8000-0000000000f2',
+      version: 1,
+      author: { id: '01900000-0000-7000-8000-0000000000a9', name: 'Achieng Odera' },
+      kind: 'ChangesRequested',
+      body: 'Add a worked example for 3/4 + 1/8.',
+      replyToId: null,
+      createdAt: '2026-12-01T11:00:00Z',
+    },
+  ],
+  createdAt: '2026-12-01T08:00:00Z',
+  updatedAt: '2026-12-01T11:00:00Z',
+};
+
 const fixtures: Record<string, unknown> = {
   '/auth/me': me,
+  '/reference': {
+    counties: [],
+    levels: [{ code: 'junior_school', name: 'Junior School' }],
+    grades: [
+      {
+        number: 7,
+        name: 'Grade 7',
+        level: 'junior_school',
+        subjects: [{ code: 'mathematics', name: 'Mathematics' }],
+      },
+    ],
+  },
+  '/curriculum/grades/7/subjects/mathematics': {
+    offeringId: '01900000-0000-7000-8000-0000000000f3',
+    grade: 7,
+    gradeName: 'Grade 7',
+    subjectCode: 'mathematics',
+    subjectName: 'Mathematics',
+    isOffered: true,
+    source: null,
+    strands: [],
+  },
+  '/admin/resources': {
+    data: [
+      {
+        id: resource.id,
+        reference: resource.reference,
+        type: 'Notes',
+        title: resource.title,
+        status: 'ChangesRequested',
+        author: resource.author,
+        grades: [7],
+        subjectCodes: ['mathematics'],
+        updatedAt: resource.updatedAt,
+      },
+    ],
+    meta: { pagination: { page: 1, size: 20, totalItems: 1, totalPages: 1 } },
+  },
+  [`/admin/resources/${resource.id}`]: resource,
   '/features': [],
   '/admin/users': {
     data: [person],
@@ -237,6 +342,7 @@ test('the Staff Console opens on the first page the person may use, and its page
     ['/staff/roles', 'Roles and permissions'],
     ['/staff/security', 'Security events'],
     ['/staff/legal', 'Legal documents'],
+    ['/staff/content', 'Content'],
   ] as const) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
@@ -249,5 +355,18 @@ test('the invitation page meets WCAG 2.2 AA', async ({ page }) => {
   await fakeApi(page, false);
   await page.goto('/accept-invitation?token=abc');
   await expect(page.getByText(/You're joining Phronesis Homeschool as/)).toBeVisible();
+  expect(await scan(page)).toEqual([]);
+});
+
+test('the content studio shows a resource sent back for changes and meets WCAG 2.2 AA', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await fakeApi(page);
+  await page.goto(`/staff/content/${resource.id}`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Adding fractions' })).toBeVisible();
+  await expect(page.getByText('Add a worked example for 3/4 + 1/8.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Send for review' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Publishing' })).toBeVisible();
   expect(await scan(page)).toEqual([]);
 });

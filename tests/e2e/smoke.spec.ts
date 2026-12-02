@@ -36,6 +36,7 @@ test.describe('a fresh deployment', () => {
       '/teach/application/details',
       '/staff/teacher-applications',
       '/learn/subjects',
+      '/teach/resources',
     ]) {
       const response = await page.goto(path);
       expect(response?.status(), path).toBe(404);
@@ -57,8 +58,9 @@ test.describe('a fresh deployment', () => {
     expect(csp).toContain("script-src 'self' 'nonce-");
     expect(csp).toContain("'strict-dynamic'");
     expect(csp).toContain("frame-ancestors 'none'");
-    // Only same-origin and in-memory documents may be framed; never another site.
-    expect(csp).toContain("frame-src 'self' blob:");
+    // Only same-origin and in-memory documents, and the video service's player (D-028), may be framed.
+    expect(csp).toContain("frame-src 'self' blob: https://iframe.mediadelivery.net");
+    expect(csp).toContain('https://video.bunnycdn.com');
     expect(csp).toContain('connect-src');
     expect(csp).not.toEqual(second.headers()['content-security-policy']);
     expect(first.headers()['x-content-type-options']).toBe('nosniff');

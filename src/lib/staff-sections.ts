@@ -4,6 +4,7 @@ import {
   ClipboardCheck,
   FileText,
   KeyRound,
+  Library,
   ShieldAlert,
   UserCog,
   Users,
@@ -43,13 +44,19 @@ export const STAFF_SECTIONS: readonly NavSection[] = [
     ],
   },
   {
-    title: 'Curriculum',
+    title: 'Curriculum and content',
     items: [
       {
         label: 'Curriculum',
         href: '/staff/curriculum',
         icon: BookOpen,
         permission: 'curriculum.manage',
+      },
+      {
+        label: 'Content',
+        href: '/staff/content',
+        icon: Library,
+        permission: 'content.manage',
       },
     ],
   },

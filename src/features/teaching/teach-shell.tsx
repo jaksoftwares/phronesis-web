@@ -1,6 +1,6 @@
 'use client';
 
-import { ClipboardCheck } from 'lucide-react';
+import { ClipboardCheck, Library } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { SignedInSurface } from '@/features/identity/signed-in-surface';
 import type { NavSection } from '@/lib/navigation';
@@ -13,6 +13,13 @@ const sections: readonly NavSection[] = [
         href: '/teach',
         icon: ClipboardCheck,
         feature: 'teacher-applications',
+      },
+      {
+        label: 'My resources',
+        href: '/teach/resources',
+        icon: Library,
+        feature: 'contributions',
+        permission: 'content.contribute',
       },
     ],
   },
