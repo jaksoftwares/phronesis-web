@@ -1,14 +1,17 @@
 'use client';
 
+import NextLink from 'next/link';
 import { PageHeader } from '@/components/layout/app-shell';
 import { Card, CardBody, CardHeader, Skeleton } from '@/components/ui/display';
 import { Breadcrumbs } from '@/components/ui/navigation';
 import { EmptyState, ErrorState } from '@/components/ui/states';
+import { useEnabledFeatures } from '@/features/platform/use-enabled-features';
 import { useApi } from '@/lib/api/provider';
 
 /** Learn → Subjects → one subject in one grade: its strands, sub-strands and what learners should be able to do. */
 export function SubjectOutlineView({ grade, code }: { grade: number; code: string }) {
   const api = useApi();
+  const library = useEnabledFeatures().has('library');
   const outline = api.query.useQuery('get', '/api/v1/curriculum/grades/{grade}/subjects/{code}', {
     params: { path: { grade, code } },
   });
@@ -79,6 +82,14 @@ export function SubjectOutlineView({ grade, code }: { grade: number; code: strin
                                 ))}
                               </ul>
                             </div>
+                          ) : null}
+                          {library ? (
+                            <NextLink
+                              href={`/learn/library?grade=${Number(data.grade)}&subject=${data.subjectCode}&topic=${sub.id}`}
+                              className="text-body-s text-crimson font-semibold hover:underline"
+                            >
+                              Resources for {sub.number} {sub.name}
+                            </NextLink>
                           ) : null}
                         </li>
                       ))}

@@ -17,6 +17,7 @@ const MODULE_ROUTES: readonly (readonly [prefix: string, feature: string])[] = [
   ['/teach', 'teacher-applications'],
   ['/staff/teacher-applications', 'teacher-applications'],
   ['/learn/subjects', 'subjects'],
+  ['/learn/library', 'library'],
 ];
 
 /** Bunny Stream (D-028): its player, framed for playback, and its upload endpoint. */
