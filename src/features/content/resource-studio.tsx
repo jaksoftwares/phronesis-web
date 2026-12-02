@@ -21,11 +21,10 @@ import { ErrorState } from '@/components/ui/states';
 import { toast } from '@/components/ui/toast';
 import { userMessage } from '@/lib/api/errors';
 import { useApi } from '@/lib/api/provider';
-import { formatDate, formatDateTime } from '@/lib/format';
+import { formatDateTime } from '@/lib/format';
 import {
   RESOURCE_TYPES,
   STATUS,
-  VERSION_STATUS,
   isEditable,
   studioHref,
   studioPath,
@@ -33,6 +32,7 @@ import {
   type Resource,
   type StudioMode,
 } from './content';
+import { Conversation, VersionsList } from './shared';
 import { ContentCard } from './studio-content';
 import { ClassificationCard, DetailsCard, ExamCard, PublishingCard } from './studio-sections';
 
@@ -363,147 +363,25 @@ function ReviewCard({
   onSaved: (r: Resource | undefined) => void;
 }) {
   const api = useApi();
-  const [body, setBody] = useState('');
-  const [replyTo, setReplyTo] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const byId = new Map(r.comments.map((c) => [c.id, c]));
-
-  async function send() {
-    if (!body.trim()) return;
-    setBusy(true);
-    try {
-      const { data } = await api.fetch.POST(
-        studioPath(mode, '/api/v1/admin/resources/{id}/comments'),
-        {
-          params: { path: { id: r.id } },
-          body: { body: body.trim(), replyTo },
-        }
-      );
-      onSaved(data);
-      setBody('');
-      setReplyTo(null);
-    } catch (e) {
-      toast.error(userMessage(e));
-    } finally {
-      setBusy(false);
-    }
-  }
-
   return (
     <Card>
       <CardHeader title="Review" />
       <CardBody className="flex flex-col gap-5">
-        <ol className="flex flex-col gap-2" aria-label="Versions">
-          {[...r.versions].reverse().map((v) => (
-            <li
-              key={String(v.number)}
-              className="text-body-s flex flex-wrap items-baseline gap-x-3 gap-y-1"
-            >
-              <span className="text-ink font-semibold">Version {Number(v.number)}</span>
-              <Badge>{VERSION_STATUS[v.status]}</Badge>
-              {v.changeNote ? <span className="text-ink-2">{v.changeNote}</span> : null}
-              <span className="text-ink-3">
-                {v.publishedAt
-                  ? `Published ${formatDate(v.publishedAt)}`
-                  : v.decidedAt
-                    ? `Decided ${formatDate(v.decidedAt)}`
-                    : v.submittedAt
-                      ? `Sent ${formatDate(v.submittedAt)}`
-                      : `Started ${formatDate(v.createdAt)}`}
-                {v.reviewer ? ` · reviewer ${v.reviewer.name}` : ''}
-              </span>
-            </li>
-          ))}
-        </ol>
-        <div className="flex flex-col gap-3">
-          <h3 className="text-body text-ink font-semibold">Conversation</h3>
-          {r.comments.length === 0 ? (
-            <p className="text-body-s text-ink-3">
-              No messages yet. Reviewers write here when they ask for changes or decide.
-            </p>
-          ) : (
-            <ol className="flex flex-col gap-3" aria-label="Conversation">
-              {r.comments.map((c) => (
-                <li key={c.id} className={c.replyToId ? 'border-line ml-6 border-l-2 pl-4' : ''}>
-                  <div className="text-body-s text-ink-3">
-                    <span className="text-ink font-semibold">{c.author.name}</span> · version{' '}
-                    {Number(c.version)} · {formatDateTime(c.createdAt)}
-                    {c.kind !== 'Comment' ? (
-                      <>
-                        {' '}
-                        <Badge
-                          tone={
-                            c.kind === 'Approved'
-                              ? 'success'
-                              : c.kind === 'Rejected'
-                                ? 'danger'
-                                : 'warning'
-                          }
-                        >
-                          {c.kind === 'Approved'
-                            ? 'Approved'
-                            : c.kind === 'Rejected'
-                              ? 'Not approved'
-                              : 'Changes requested'}
-                        </Badge>
-                      </>
-                    ) : null}
-                  </div>
-                  {c.replyToId && byId.get(c.replyToId) ? (
-                    <p className="text-body-s text-ink-3 italic">
-                      Replying to {byId.get(c.replyToId)!.author.name}
-                    </p>
-                  ) : null}
-                  <p className="text-body text-ink whitespace-pre-line">{c.body}</p>
-                  {r.status !== 'Archived' ? (
-                    <Button
-                      variant="tertiary"
-                      size="sm"
-                      onClick={() => setReplyTo(c.id)}
-                      aria-label={`Reply to ${c.author.name}`}
-                    >
-                      Reply
-                    </Button>
-                  ) : null}
-                </li>
-              ))}
-            </ol>
-          )}
-          {r.status !== 'Archived' ? (
-            <div className="flex flex-col gap-2">
-              <Field
-                label={
-                  replyTo
-                    ? `Reply to ${byId.get(replyTo)?.author.name ?? 'message'}`
-                    : 'Write a message'
-                }
-                hint="Reviewers and content staff see it."
-              >
-                <Textarea
-                  rows={3}
-                  maxLength={4000}
-                  value={body}
-                  onChange={(e) => setBody(e.target.value)}
-                />
-              </Field>
-              <div className="flex gap-2">
-                <Button
-                  size="sm"
-                  loading={busy}
-                  disabled={!body.trim()}
-                  onClick={() => void send()}
-                >
-                  Send
-                </Button>
-                {replyTo ? (
-                  <Button size="sm" variant="tertiary" onClick={() => setReplyTo(null)}>
-                    Not a reply
-                  </Button>
-                ) : null}
-              </div>
-            </div>
-          ) : null}
-        </div>
+        <VersionsList resource={r} />
+        <Conversation
+          resource={r}
+          send={async (body, replyTo) => {
+            const result = await api.fetch.POST(
+              studioPath(mode, '/api/v1/admin/resources/{id}/comments'),
+              {
+                params: { path: { id: r.id } },
+                body: { body, replyTo },
+              }
+            );
+            onSaved(result.data);
+            return result;
+          }}
+        />
       </CardBody>
     </Card>
   );

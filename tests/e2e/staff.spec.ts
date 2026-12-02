@@ -13,6 +13,7 @@ const me = {
   roles: ['admin'],
   permissions: [
     'content.manage',
+    'content.review',
     'legal.publish',
     'roles.assign',
     'roles.view',
@@ -102,8 +103,43 @@ const resource = {
   updatedAt: '2026-12-01T11:00:00Z',
 };
 
+/** The same resource as a reviewer sees it while reviewing it (no file, so nothing is framed). */
+const inReview = {
+  ...resource,
+  author: { id: '01900000-0000-7000-8000-0000000000a8', name: 'Amina Otieno' },
+  status: 'InReview',
+  comments: [],
+  versions: [
+    {
+      ...resource.versions[0],
+      status: 'InReview',
+      file: null,
+      reviewer: { id: me.user.id, name: 'Njeri Mwangi' },
+    },
+  ],
+};
+
 const fixtures: Record<string, unknown> = {
   '/auth/me': me,
+  '/admin/content-review': {
+    data: [
+      {
+        id: resource.id,
+        reference: resource.reference,
+        type: 'Notes',
+        title: resource.title,
+        status: 'InReview',
+        author: inReview.author,
+        version: 1,
+        grades: [7],
+        subjectCodes: ['mathematics'],
+        submittedAt: '2026-12-01T09:00:00Z',
+        reviewer: { id: me.user.id, name: 'Njeri Mwangi' },
+      },
+    ],
+    meta: { pagination: { page: 1, size: 20, totalItems: 1, totalPages: 1 } },
+  },
+  [`/admin/content-review/${resource.id}`]: inReview,
   '/reference': {
     counties: [],
     levels: [{ code: 'junior_school', name: 'Junior School' }],
@@ -343,6 +379,7 @@ test('the Staff Console opens on the first page the person may use, and its page
     ['/staff/security', 'Security events'],
     ['/staff/legal', 'Legal documents'],
     ['/staff/content', 'Content'],
+    ['/staff/content-review', 'Content review'],
   ] as const) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
@@ -368,5 +405,18 @@ test('the content studio shows a resource sent back for changes and meets WCAG 2
   await expect(page.getByText('Add a worked example for 3/4 + 1/8.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Send for review' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Publishing' })).toBeVisible();
+  expect(await scan(page)).toEqual([]);
+});
+
+test('reviewing a resource shows the checklist and decisions, and meets WCAG 2.2 AA', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await fakeApi(page);
+  await page.goto(`/staff/content-review/${resource.id}`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Adding fractions' })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: /Safe for children/ })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Request changes' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Approve' })).toBeDisabled();
   expect(await scan(page)).toEqual([]);
 });

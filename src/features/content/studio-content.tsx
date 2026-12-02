@@ -4,21 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 import { Upload } from 'tus-js-client';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import {
-  Alert,
-  Card,
-  CardBody,
-  CardHeader,
-  ProgressBar,
-  StatusPill,
-} from '@/components/ui/display';
+import { Card, CardBody, CardHeader, ProgressBar, StatusPill } from '@/components/ui/display';
 import { FileUpload } from '@/components/ui/file-upload';
 import { Field } from '@/components/ui/field';
-import { Spinner } from '@/components/ui/spinner';
 import { toast } from '@/components/ui/toast';
 import { userMessage } from '@/lib/api/errors';
 import { useApi } from '@/lib/api/provider';
 import type { components } from '@/lib/api/schema';
+import { FileView } from './shared';
 import {
   VIDEO_STATE,
   isVideoType,
@@ -26,7 +19,6 @@ import {
   sizeLabel,
   studioPath,
   workingVersion,
-  type FileLink,
   type Resource,
   type StudioMode,
 } from './content';
@@ -35,7 +27,6 @@ type Saved = (r: Resource | undefined) => void;
 type VideoKind = NonNullable<components['schemas']['VideoKind']>;
 
 const MAX_PDF_BYTES = 50 * 1024 * 1024;
-const FILE_ROUTE = '/api/v1/files/resources/';
 
 /** The working version's document or video: upload it, check it, and see it as a reviewer would. */
 export function ContentCard({
@@ -329,48 +320,6 @@ function FilePreview({
   onClose: () => void;
 }) {
   const api = useApi();
-  const [shown, setShown] = useState<{
-    for: string;
-    link?: FileLink;
-    url?: string;
-    error?: string;
-  } | null>(null);
-  const key = what ? `${r.id}:${what}` : null;
-  const current = key && shown?.for === key ? shown : null;
-
-  useEffect(() => {
-    if (!what || !key) return;
-    let objectUrl: string | null = null;
-    let cancelled = false;
-    void (async () => {
-      const { data: link } = await api.fetch.GET(
-        studioPath(mode, '/api/v1/admin/resources/{id}/file-link'),
-        {
-          params: { path: { id: r.id }, query: { video: what === 'document' ? undefined : what } },
-        }
-      );
-      if (!link || cancelled) return;
-      if (link.format === 'Video') {
-        setShown({ for: key, link, url: link.url });
-        return;
-      }
-
-      const { data } = await api.fetch.GET('/api/v1/files/resources/{token}', {
-        params: { path: { token: link.url.slice(FILE_ROUTE.length) } },
-        parseAs: 'blob',
-      });
-      if (cancelled) return;
-      objectUrl = URL.createObjectURL(data as Blob);
-      setShown({ for: key, link, url: objectUrl });
-    })().catch((e: unknown) => {
-      if (!cancelled) setShown({ for: key, error: userMessage(e) });
-    });
-    return () => {
-      cancelled = true;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [api, key, mode, r.id, what]);
-
   const title =
     what === 'document' ? r.title : `${r.title}: ${what === 'Preview' ? 'preview clip' : 'video'}`;
   return (
@@ -381,43 +330,20 @@ function FilePreview({
           title={title}
           description="As reviewers see it. This opening is recorded."
         >
-          {current?.error ? (
-            <Alert tone="danger" title="It couldn't be opened">
-              {current.error}
-            </Alert>
-          ) : !current?.url ? (
-            <div className="flex justify-center py-16" role="status" aria-live="polite">
-              <Spinner />
-              <span className="sr-only">Opening</span>
-            </div>
-          ) : current.link?.format === 'Video' ? (
-            <div className="relative aspect-video w-full">
-              <iframe
-                src={current.url}
-                title={title}
-                className="absolute inset-0 h-full w-full rounded-md"
-                allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture"
-                allowFullScreen
-              />
-            </div>
-          ) : (
-            <div className="flex flex-col gap-3">
-              <iframe
-                src={current.url}
-                title={title}
-                className="border-line h-[70vh] w-full rounded-md border"
-              />
-              {current.link?.mode === 'Download' ? (
-                <a
-                  href={current.url}
-                  download={`${r.title}.pdf`}
-                  className="text-body text-crimson font-semibold hover:underline"
-                >
-                  Download the worksheet
-                </a>
-              ) : null}
-            </div>
-          )}
+          <FileView
+            viewKey={`${r.id}:${what}`}
+            title={title}
+            load={async () =>
+              (
+                await api.fetch.GET(studioPath(mode, '/api/v1/admin/resources/{id}/file-link'), {
+                  params: {
+                    path: { id: r.id },
+                    query: { video: what === 'document' ? undefined : what },
+                  },
+                })
+              ).data
+            }
+          />
         </DialogContent>
       ) : null}
     </Dialog>
