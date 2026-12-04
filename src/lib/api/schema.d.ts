@@ -3,6 +3,74 @@
  */
 
 export interface paths {
+    "/api/v1/admin/assessments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start a topical exercise, timed test or mock exam, and the resource it will be published as */
+        post: operations["CreateAssessment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/assessments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An assessment: its questions, settings and the versions frozen for review */
+        get: operations["GetAssessment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/assessments/{id}/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Choose the questions from the bank, in order */
+        put: operations["SetAssessmentQuestions"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/assessments/{id}/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the time limit, attempts, availability window, when answers are shown, shuffling and instructions */
+        put: operations["ConfigureAssessment"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/content-review": {
         parameters: {
             query?: never;
@@ -48,6 +116,23 @@ export interface paths {
         put?: never;
         /** Approve the version once every checklist item is confirmed; content staff then publish or schedule it */
         post: operations["ApproveResource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/content-review/{id}/assessment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The online assessment a version of this resource was sent for review with: every question as learners take it, with its answer key */
+        get: operations["GetForReviewResourceAssessment"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -532,6 +617,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/grading": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Written answers waiting for a grade, oldest first. Learners aren't named */
+        get: operations["ListAnswersToGrade"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/grading/{attemptId}/{questionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An answer to grade, with its question, marks and grading guide */
+        get: operations["GetAnswerToGrade"];
+        /** Give marks (in half marks) and feedback. Grading the last answer completes the attempt */
+        put: operations["GradeAnswer"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/learners/{learnerId}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A learner's progress, in full */
+        get: operations["GetLearnerProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/legal-documents": {
         parameters: {
             query?: never;
@@ -560,6 +697,76 @@ export interface paths {
         /** The permission catalogue with the roles that grant each permission */
         get: operations["ListPermissions"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The question bank: filter by type, difficulty, grade, subject or sub-strand, or search the wording and references */
+        get: operations["ListQuestions"];
+        put?: never;
+        /** Add a question: its wording, marks, difficulty and answer key */
+        post: operations["CreateQuestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/questions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A question with its answer key, classification and versions */
+        get: operations["GetQuestion"];
+        /** Change a question. If an assessment uses its current version, a new version is made and the old one stays as it was */
+        put: operations["UpdateQuestion"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/questions/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw a question from new assessments. It is kept, so past attempts still show it */
+        post: operations["ArchiveQuestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/questions/{id}/classification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Place a question in the curriculum (grades, subjects, sub-strands, learning outcomes) and tag it */
+        put: operations["ClassifyQuestion"];
         post?: never;
         delete?: never;
         options?: never;
@@ -631,6 +838,23 @@ export interface paths {
         put?: never;
         /** Withdraw a resource. Authors can until it is first published; after that, content staff. Kept, never deleted */
         post: operations["ArchiveResource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/resources/{id}/assessment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The online assessment a version of this resource was sent for review with: every question as learners take it, with its answer key */
+        get: operations["GetResourceAssessment"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1183,6 +1407,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/teacher-assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active teacher assignments, for a learner or a teacher */
+        get: operations["ListTeacherAssignments"];
+        put?: never;
+        /** Assign an active teacher who teaches the subject in the learner's grade (D-033) */
+        post: operations["AssignTeacher"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/teacher-assignments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** End an assignment. The teacher stops seeing the learner's progress; the record is kept */
+        delete: operations["EndTeacherAssignment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/teachers/{userId}": {
         parameters: {
             query?: never;
@@ -1659,6 +1918,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/guardian/learners/{learnerId}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The progress of a learner you are linked to, when the link allows it */
+        get: operations["GetLinkedLearnerProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/legal/{kind}": {
         parameters: {
             query?: never;
@@ -1721,6 +1997,24 @@ export interface paths {
         get: operations["GetLibraryResource"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/library/resources/{id}/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your attempts at this assessment, newest first */
+        get: operations["ListMyAttempts"];
+        put?: never;
+        /** Start an attempt at this assessment, or resume the one in progress. The clock starts now */
+        post: operations["StartAttempt"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1807,6 +2101,125 @@ export interface paths {
         put?: never;
         /** Accept the current versions of the terms and privacy notice */
         post: operations["AcceptAgreements"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/assessments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start a topical exercise, timed test or mock exam, and the resource it will be published as */
+        post: operations["CreateMyAssessment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/assessments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An assessment: its questions, settings and the versions frozen for review */
+        get: operations["GetMyAssessment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/assessments/{id}/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Choose the questions from the bank, in order */
+        put: operations["SetMyAssessmentQuestions"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/assessments/{id}/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the time limit, attempts, availability window, when answers are shown, shuffling and instructions */
+        put: operations["ConfigureMyAssessment"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/attempts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An attempt: its questions in your order, your saved answers, the deadline, and results once released. Past its deadline, it is submitted first */
+        get: operations["OpenAttempt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/attempts/{id}/answers/{questionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save your answer to one question (autosave). Refused once time is up */
+        put: operations["SaveAttemptAnswer"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/attempts/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit the attempt: objective answers are marked now, written ones go to a grader */
+        post: operations["SubmitAttempt"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1927,6 +2340,126 @@ export interface paths {
         get: operations["GetMyLearnerProfile"];
         /** Give or update your learner details; the first save issues your admission number */
         put: operations["SaveMyLearnerProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/learning": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your dashboard: continue learning, recently viewed, recent attempts and your subjects */
+        get: operations["GetWorkspace"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/learning/bookmarks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resources you saved, most recent first */
+        get: operations["GetBookmarks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/learning/bookmarks/{resourceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save a resource to come back to */
+        put: operations["SaveBookmark"];
+        post?: never;
+        /** Remove a saved resource */
+        delete: operations["RemoveBookmark"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/learning/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Everything you have opened, most recent first */
+        get: operations["GetLearningHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/learning/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your progress: mastery by subject and sub-strand, assessment results and your timeline */
+        get: operations["GetMyProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/learning/resources/{resourceId}/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report that you opened a resource, spent time with it (up to 5 minutes per report) or finished it */
+        post: operations["RecordActivity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/learning/subjects/{code}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your progress in a subject in your grade, sub-strand by sub-strand: resources finished and best assessment score */
+        get: operations["GetMySubjectProgress"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -2105,6 +2638,76 @@ export interface paths {
         patch: operations["UpdateProfile"];
         trace?: never;
     };
+    "/api/v1/me/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your questions, most recently changed first */
+        get: operations["ListMyQuestions"];
+        put?: never;
+        /** Add a question: its wording, marks, difficulty and answer key */
+        post: operations["CreateMyQuestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/questions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A question with its answer key, classification and versions */
+        get: operations["GetMyQuestion"];
+        /** Change a question. If an assessment uses its current version, a new version is made and the old one stays as it was */
+        put: operations["UpdateMyQuestion"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/questions/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw a question from new assessments. It is kept, so past attempts still show it */
+        post: operations["ArchiveMyQuestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/questions/{id}/classification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Place a question in the curriculum (grades, subjects, sub-strands, learning outcomes) and tag it */
+        put: operations["ClassifyMyQuestion"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/resources": {
         parameters: {
             query?: never;
@@ -2152,6 +2755,23 @@ export interface paths {
         put?: never;
         /** Withdraw a resource. Authors can until it is first published; after that, content staff. Kept, never deleted */
         post: operations["ArchiveMyResource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/resources/{id}/assessment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The online assessment a version of this resource was sent for review with: every question as learners take it, with its answer key */
+        get: operations["GetMyResourceAssessment"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2498,6 +3118,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/teacher/learners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The learners you are assigned to, with the subjects */
+        get: operations["ListMyLearners"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teacher/learners/{learnerId}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An assigned learner's progress in the subjects you are assigned for */
+        get: operations["GetAssignedLearnerProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2552,10 +3206,67 @@ export interface components {
         AccountStatus: "PendingVerification" | "Active" | "Suspended" | "Deactivated";
         /** @enum {unknown} */
         AccountType: "Learner" | "Guardian" | "Teacher";
+        /** @enum {unknown} */
+        ActivityKind: "Opened" | "TimeSpent" | "Completed";
+        ActivityRequest: {
+            kind: components["schemas"]["ActivityKind"];
+            /** Format: int32 */
+            seconds: null | number | string;
+        };
         AgreementVersion: {
             kind: components["schemas"]["LegalDocumentKind"];
             /** Format: int32 */
             version: number | string;
+        };
+        AnswerKey: {
+            acceptedAnswers: string[];
+            options: components["schemas"]["QuestionOption"][];
+            order: components["schemas"]["OrderItem"][];
+            pairs: components["schemas"]["MatchPair"][];
+            trueAnswer: null | boolean;
+        };
+        /** @enum {unknown} */
+        AnswerRelease: "AfterSubmit" | "AfterClose" | "Never";
+        AnswerSaved: {
+            /** Format: date-time */
+            deadline: null | string;
+            /** Format: uuid */
+            questionId: string;
+            /** Format: date-time */
+            savedAt: string;
+        };
+        AnswerToGrade: {
+            assessment: string;
+            /** Format: uuid */
+            attemptId: string;
+            attemptReference: string;
+            /** Format: int32 */
+            marks: number | string;
+            question: string;
+            /** Format: uuid */
+            questionId: string;
+            /** Format: date-time */
+            submittedAt: string;
+        };
+        AnswerToGradeDetail: {
+            assessment: string;
+            /** Format: uuid */
+            attemptId: string;
+            attemptReference: string;
+            explanation: null | string;
+            feedback: null | string;
+            graded: boolean;
+            gradingGuide: null | string;
+            key: components["schemas"]["AnswerKey"];
+            /** Format: int32 */
+            marks: number | string;
+            /** Format: uuid */
+            questionId: string;
+            response: null | components["schemas"]["QuestionResponse"];
+            /** Format: double */
+            score: null | number | string;
+            stem: string;
+            type: components["schemas"]["QuestionType"];
         };
         ApplicationHistoryItem: {
             /** Format: date-time */
@@ -2573,8 +3284,196 @@ export interface components {
             /** Format: date-time */
             publishAt?: null | string;
         };
+        AssessmentDetail: {
+            author: components["schemas"]["ResourceAuthor"];
+            /** Format: uuid */
+            id: string;
+            instructions: null | string;
+            kind: components["schemas"]["AssessmentKind"];
+            questions: components["schemas"]["AssessmentQuestionView"][];
+            reference: string;
+            /** Format: uuid */
+            resourceId: string;
+            resourceReference: string;
+            resourceStatus: components["schemas"]["ResourceStatus"];
+            settings: components["schemas"]["AssessmentSettings"];
+            title: string;
+            /** Format: int32 */
+            totalMarks: number | string;
+            versions: components["schemas"]["AssessmentVersionSummary"][];
+        };
+        /** @enum {unknown} */
+        AssessmentKind: "TopicalExercise" | "TimedTest" | "MockExam";
+        AssessmentQuestionsRequest: {
+            questions: string[];
+        };
+        AssessmentQuestionView: {
+            /** Format: int32 */
+            currentVersion: number | string;
+            difficulty: components["schemas"]["Difficulty"];
+            /** Format: int32 */
+            marks: number | string;
+            /** Format: uuid */
+            questionId: string;
+            reference: string;
+            status: components["schemas"]["QuestionStatus"];
+            stem: string;
+            type: components["schemas"]["QuestionType"];
+        };
+        AssessmentResult: {
+            /** Format: uuid */
+            attemptId: string;
+            /** Format: date-time */
+            completedAt: string;
+            /** Format: uuid */
+            resourceId: string;
+            /** Format: double */
+            scorePercent: number | string;
+            subjectCodes: string[];
+            title: string;
+        };
+        AssessmentSettings: {
+            answerRelease: components["schemas"]["AnswerRelease"];
+            /** Format: date-time */
+            closesAt: null | string;
+            /** Format: int32 */
+            maxAttempts: null | number | string;
+            /** Format: date-time */
+            opensAt: null | string;
+            shuffleOptions: boolean;
+            shuffleQuestions: boolean;
+            /** Format: int32 */
+            timeLimitMinutes: null | number | string;
+        };
+        AssessmentSettingsRequest: {
+            answerRelease: components["schemas"]["AnswerRelease"];
+            /** Format: date-time */
+            closesAt: null | string;
+            instructions: null | string;
+            /** Format: int32 */
+            maxAttempts: null | number | string;
+            /** Format: date-time */
+            opensAt: null | string;
+            shuffleOptions: boolean;
+            shuffleQuestions: boolean;
+            /** Format: int32 */
+            timeLimitMinutes: null | number | string;
+        };
+        AssessmentVersionSummary: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int32 */
+            number: number | string;
+            /** Format: int32 */
+            questions: number | string;
+            /** Format: int32 */
+            totalMarks: number | string;
+        };
+        AssessmentVersionView: {
+            /** Format: uuid */
+            assessmentId: string;
+            instructions: null | string;
+            kind: components["schemas"]["AssessmentKind"];
+            /** Format: int32 */
+            number: number | string;
+            questions: components["schemas"]["FrozenQuestionView"][];
+            settings: components["schemas"]["AssessmentSettings"];
+            /** Format: int32 */
+            totalMarks: number | string;
+        };
+        AssignmentView: {
+            /** Format: date-time */
+            assignedAt: string;
+            /** Format: int32 */
+            grade: number | string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            learnerId: string;
+            learnerName: string;
+            subjectCode: string;
+            subjectName: string;
+            teacherName: string;
+            /** Format: uuid */
+            teacherUserId: string;
+        };
         AssignRoleRequest: {
             role: string;
+        };
+        AssignTeacherRequest: {
+            /** Format: uuid */
+            learnerId: string;
+            subjectCode: string;
+            /** Format: uuid */
+            teacherUserId: string;
+        };
+        AttemptItemOutcome: {
+            awaitingGrading: boolean;
+            explanation: null | string;
+            feedback: null | string;
+            key: components["schemas"]["AnswerKey"];
+            /** Format: double */
+            score: null | number | string;
+        };
+        AttemptQuestionView: {
+            answers: null | components["schemas"]["ChoiceView"][];
+            items: null | components["schemas"]["ChoiceView"][];
+            /** Format: int32 */
+            marks: number | string;
+            options: null | components["schemas"]["ChoiceView"][];
+            outcome: null | components["schemas"]["AttemptItemOutcome"];
+            /** Format: int32 */
+            position: number | string;
+            prompts: null | components["schemas"]["ChoiceView"][];
+            /** Format: uuid */
+            questionId: string;
+            response: null | components["schemas"]["QuestionResponse"];
+            stem: string;
+            type: components["schemas"]["QuestionType"];
+        };
+        /** @enum {unknown} */
+        AttemptStatus: "InProgress" | "AwaitingGrading" | "Completed";
+        AttemptSummary: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            number: number | string;
+            /** Format: double */
+            score: null | number | string;
+            /** Format: date-time */
+            startedAt: string;
+            status: components["schemas"]["AttemptStatus"];
+            /** Format: date-time */
+            submittedAt: null | string;
+            /** Format: int32 */
+            totalMarks: number | string;
+        };
+        AttemptView: {
+            /** Format: date-time */
+            answersReleaseAt: null | string;
+            answersReleased: boolean;
+            /** Format: date-time */
+            deadline: null | string;
+            /** Format: uuid */
+            id: string;
+            instructions: null | string;
+            kind: components["schemas"]["AssessmentKind"];
+            /** Format: int32 */
+            number: number | string;
+            questions: components["schemas"]["AttemptQuestionView"][];
+            /** Format: uuid */
+            resourceId: string;
+            /** Format: double */
+            score: null | number | string;
+            /** Format: date-time */
+            startedAt: string;
+            status: components["schemas"]["AttemptStatus"];
+            /** Format: date-time */
+            submittedAt: null | string;
+            submittedAutomatically: boolean;
+            title: string;
+            /** Format: int32 */
+            totalMarks: number | string;
         };
         ChangeEmailRequest: {
             currentPassword: string;
@@ -2593,6 +3492,10 @@ export interface components {
         };
         ChecksRequest: {
             checks: components["schemas"]["ContentCheck"][];
+        };
+        ChoiceView: {
+            id: string;
+            text: string;
         };
         ClassifiedObjective: {
             /** Format: uuid */
@@ -2614,6 +3517,13 @@ export interface components {
             number: string;
             subjectCode: string;
         };
+        ClassifyQuestionRequest: {
+            grades: null | (number | string)[];
+            objectives: null | string[];
+            subjects: null | string[];
+            tags: null | string[];
+            topics: null | string[];
+        };
         ClassifyResourceRequest: {
             grades: null | (number | string)[];
             objectives: null | string[];
@@ -2634,6 +3544,11 @@ export interface components {
             /** Format: int32 */
             code: number | string;
             name: string;
+        };
+        CreateAssessmentRequest: {
+            description: null | string;
+            kind: components["schemas"]["AssessmentKind"];
+            title: string;
         };
         CreateGradeRequest: {
             levelCode: string;
@@ -2711,6 +3626,8 @@ export interface components {
         DepartmentRequest: {
             name: string;
         };
+        /** @enum {unknown} */
+        Difficulty: "Easy" | "Medium" | "Hard";
         DocumentReviewRequest: {
             accepted: boolean;
             note: null | string;
@@ -2796,6 +3713,19 @@ export interface components {
         };
         ForgotPasswordRequest: {
             email: string;
+        };
+        FrozenQuestionView: {
+            content: components["schemas"]["QuestionContentView"];
+            /** Format: int32 */
+            marks: number | string;
+            /** Format: uuid */
+            questionId: string;
+            reference: string;
+        };
+        GradeAnswerRequest: {
+            feedback: null | string;
+            /** Format: double */
+            score: number | string;
         };
         GradeItem: {
             isArchived: boolean;
@@ -2940,6 +3870,16 @@ export interface components {
             status: components["schemas"]["LearnerStatus"];
             subjects: string[];
         };
+        LearnerProgressReport: {
+            assessments: components["schemas"]["AssessmentResult"][];
+            /** Format: int32 */
+            grade: number | string;
+            /** Format: uuid */
+            learnerId: string;
+            name: string;
+            subjects: components["schemas"]["SubjectMastery"][];
+            timeline: components["schemas"]["TimelineEntry"][];
+        };
         /** @enum {unknown} */
         LearnerStatus: "Active" | "Withdrawn";
         /** @enum {unknown} */
@@ -2974,6 +3914,23 @@ export interface components {
             code: string;
             name: string;
         };
+        LibraryAssessment: {
+            answerRelease: components["schemas"]["AnswerRelease"];
+            /** Format: date-time */
+            closesAt: null | string;
+            instructions: null | string;
+            kind: components["schemas"]["AssessmentKind"];
+            /** Format: int32 */
+            maxAttempts: null | number | string;
+            /** Format: date-time */
+            opensAt: null | string;
+            /** Format: int32 */
+            questions: number | string;
+            /** Format: int32 */
+            timeLimitMinutes: null | number | string;
+            /** Format: int32 */
+            totalMarks: number | string;
+        };
         LibraryCard: {
             access: components["schemas"]["AccessDecision"];
             author: components["schemas"]["ResourceAuthor"];
@@ -2999,6 +3956,7 @@ export interface components {
         LibraryList: "Featured" | "Recent" | "Popular";
         LibraryResource: {
             access: components["schemas"]["AccessDecision"];
+            assessment?: null | components["schemas"]["LibraryAssessment"];
             author: components["schemas"]["ResourceAuthor"];
             classification: components["schemas"]["ResourceClassification"];
             description: null | string;
@@ -3090,6 +4048,11 @@ export interface components {
             /** Format: uuid */
             markingSchemeId: null | string;
         };
+        MatchPair: {
+            answer: string;
+            id: string;
+            prompt: string;
+        };
         MeResponse: {
             mfa: components["schemas"]["MfaSummary"];
             pendingAgreements: components["schemas"]["PendingAgreement"][];
@@ -3155,13 +4118,29 @@ export interface components {
         OfferingRequest: {
             offered: boolean;
         };
+        OptionInput: {
+            correct: boolean;
+            text: string;
+        };
         /** @enum {unknown} */
         OrderedKind: "Strand" | "SubStrand" | "Outcome";
+        OrderItem: {
+            id: string;
+            text: string;
+        };
         OutcomeNode: {
             /** Format: uuid */
             id: string;
             isArchived: boolean;
             text: string;
+        };
+        PageEnvelopeOfAnswerToGrade: {
+            data: components["schemas"]["AnswerToGrade"][];
+            meta: components["schemas"]["PageMeta"];
+        };
+        PageEnvelopeOfQuestionSummary: {
+            data: components["schemas"]["QuestionSummary"][];
+            meta: components["schemas"]["PageMeta"];
         };
         PageEnvelopeOfResourceSummary: {
             data: components["schemas"]["ResourceSummary"][];
@@ -3183,6 +4162,10 @@ export interface components {
             data: components["schemas"]["UserListItem"][];
             meta: components["schemas"]["PageMeta"];
         };
+        PageEnvelopeOfWorkspaceResource: {
+            data: components["schemas"]["WorkspaceResource"][];
+            meta: components["schemas"]["PageMeta"];
+        };
         PageMeta: {
             pagination: components["schemas"]["Pagination"];
         };
@@ -3195,6 +4178,10 @@ export interface components {
             totalItems: number | string;
             /** Format: int32 */
             totalPages: number | string;
+        };
+        PairInput: {
+            answer: string;
+            prompt: string;
         };
         PendingAgreement: {
             changeSummary: null | string;
@@ -3238,6 +4225,102 @@ export interface components {
         PublishResourceRequest: {
             /** Format: date-time */
             publishAt: null | string;
+        };
+        QuestionContentView: {
+            difficulty: components["schemas"]["Difficulty"];
+            explanation: null | string;
+            gradingGuide: null | string;
+            isLocked: boolean;
+            key: components["schemas"]["AnswerKey"];
+            /** Format: int32 */
+            marks: number | string;
+            stem: string;
+            type: components["schemas"]["QuestionType"];
+            /** Format: int32 */
+            version: number | string;
+        };
+        QuestionDetail: {
+            author: components["schemas"]["ResourceAuthor"];
+            classification: components["schemas"]["ResourceClassification"];
+            /** Format: date-time */
+            createdAt: string;
+            current: components["schemas"]["QuestionContentView"];
+            /** Format: uuid */
+            id: string;
+            reference: string;
+            status: components["schemas"]["QuestionStatus"];
+            /** Format: date-time */
+            updatedAt: string;
+            versions: components["schemas"]["QuestionVersionSummary"][];
+        };
+        QuestionOption: {
+            correct: boolean;
+            id: string;
+            text: string;
+        };
+        QuestionRequest: {
+            acceptedAnswers: null | string[];
+            difficulty: components["schemas"]["Difficulty"];
+            explanation: null | string;
+            gradingGuide: null | string;
+            /** Format: int32 */
+            marks: number | string;
+            options: null | components["schemas"]["OptionInput"][];
+            order: null | string[];
+            pairs: null | components["schemas"]["PairInput"][];
+            stem: string;
+            trueAnswer: null | boolean;
+            type: components["schemas"]["QuestionType"];
+        };
+        QuestionResponse: {
+            matches?: null | {
+                [key: string]: string;
+            };
+            order?: null | string[];
+            selectedOptions?: null | string[];
+            text?: null | string;
+            trueFalse?: null | boolean;
+        };
+        /** @enum {unknown} */
+        QuestionStatus: "Active" | "Archived";
+        QuestionSummary: {
+            author: components["schemas"]["ResourceAuthor"];
+            difficulty: components["schemas"]["Difficulty"];
+            grades: (number | string)[];
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            marks: number | string;
+            reference: string;
+            status: components["schemas"]["QuestionStatus"];
+            stem: string;
+            subjectCodes: string[];
+            type: components["schemas"]["QuestionType"];
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** @enum {unknown} */
+        QuestionType: "MultipleChoice" | "MultipleSelect" | "TrueFalse" | "ShortAnswer" | "LongAnswer" | "Matching" | "Ordering";
+        QuestionVersionSummary: {
+            /** Format: date-time */
+            createdAt: string;
+            isLocked: boolean;
+            /** Format: int32 */
+            number: number | string;
+        };
+        RecentAttempt: {
+            /** Format: uuid */
+            attemptId: string;
+            /** Format: uuid */
+            resourceId: string;
+            /** Format: double */
+            score: null | number | string;
+            /** Format: date-time */
+            startedAt: string;
+            status: components["schemas"]["AttemptStatus"];
+            title: string;
+            /** Format: int32 */
+            totalMarks: number | string;
         };
         RecoveryCodesResponse: {
             recoveryCodes: string[];
@@ -3317,6 +4400,8 @@ export interface components {
         };
         ResourceDetail: {
             access: components["schemas"]["ResourceAccessSettings"];
+            /** Format: uuid */
+            assessmentId?: null | string;
             author: components["schemas"]["ResourceAuthor"];
             classification: components["schemas"]["ResourceClassification"];
             comments: components["schemas"]["ResourceCommentView"][];
@@ -3380,6 +4465,8 @@ export interface components {
         /** @enum {unknown} */
         ResourceType: "Notes" | "PastPaper" | "TopicalQuestions" | "Exercise" | "Exam" | "MarkingScheme" | "Video" | "Animation" | "ClassMaterial" | "TeacherResource";
         ResourceVersionView: {
+            /** Format: int32 */
+            assessmentVersion?: null | number | string;
             changeNote: null | string;
             checks: components["schemas"]["ContentCheck"][];
             /** Format: date-time */
@@ -3576,6 +4663,22 @@ export interface components {
             /** Format: int32 */
             sortOrder: number | string;
         };
+        SubjectMastery: {
+            /** Format: int32 */
+            assessmentsCompleted: number | string;
+            /** Format: double */
+            averageScorePercent: null | number | string;
+            code: string;
+            /** Format: double */
+            masteryPercent: null | number | string;
+            name: string;
+            /** Format: int32 */
+            resourcesAvailable: number | string;
+            /** Format: int32 */
+            resourcesCompleted: number | string;
+            /** Format: int32 */
+            topicsAssessed: number | string;
+        };
         SubjectOutline: {
             /** Format: int32 */
             grade: number | string;
@@ -3588,9 +4691,24 @@ export interface components {
             subjectCode: string;
             subjectName: string;
         };
+        SubjectProgress: {
+            /** Format: int32 */
+            grade: number | string;
+            subjectCode: string;
+            subjectName: string;
+            topics: components["schemas"]["TopicProgress"][];
+        };
         SubjectResponse: {
             code: string;
             name: string;
+        };
+        SubjectSummary: {
+            code: string;
+            name: string;
+            /** Format: int32 */
+            resourcesAvailable: number | string;
+            /** Format: int32 */
+            resourcesCompleted: number | string;
         };
         SubmitMyTeacherApplication: {
             declaration: boolean;
@@ -3737,6 +4855,30 @@ export interface components {
         };
         /** @enum {unknown} */
         TeacherStatus: "Applicant" | "Verified" | "Onboarding" | "Active" | "Suspended" | "Revoked";
+        TimelineEntry: {
+            /** Format: date-time */
+            at: string;
+            kind: components["schemas"]["TimelineKind"];
+            /** Format: uuid */
+            resourceId: string;
+            /** Format: double */
+            scorePercent: null | number | string;
+            title: string;
+        };
+        /** @enum {unknown} */
+        TimelineKind: "ResourceCompleted" | "AssessmentCompleted";
+        TopicProgress: {
+            /** Format: double */
+            bestScorePercent: null | number | string;
+            name: string;
+            number: string;
+            /** Format: int32 */
+            resourcesAvailable: number | string;
+            /** Format: int32 */
+            resourcesCompleted: number | string;
+            /** Format: uuid */
+            subStrandId: string;
+        };
         UpdateItemRequest: {
             archived: null | boolean;
             name: null | string;
@@ -3837,6 +4979,28 @@ export interface components {
             payments: boolean;
             progress: boolean;
         };
+        WorkspaceDashboard: {
+            /** Format: int32 */
+            bookmarks: number | string;
+            continueLearning: components["schemas"]["WorkspaceResource"][];
+            recentAttempts: components["schemas"]["RecentAttempt"][];
+            recentlyViewed: components["schemas"]["WorkspaceResource"][];
+            subjects: components["schemas"]["SubjectSummary"][];
+        };
+        WorkspaceResource: {
+            bookmarked: boolean;
+            /** Format: date-time */
+            completedAt: null | string;
+            /** Format: date-time */
+            lastOpenedAt: null | string;
+            reference: string;
+            /** Format: uuid */
+            resourceId: string;
+            /** Format: int32 */
+            secondsSpent: number | string;
+            title: string;
+            type: components["schemas"]["ResourceType"];
+        };
     };
     responses: never;
     parameters: never;
@@ -3846,6 +5010,185 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    CreateAssessment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAssessmentRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentDetail"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetAssessment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SetAssessmentQuestions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssessmentQuestionsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentDetail"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ConfigureAssessment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssessmentSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentDetail"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     ListResourcesForReview: {
         parameters: {
             query?: {
@@ -3936,6 +5279,39 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetForReviewResourceAssessment: {
+        parameters: {
+            query?: {
+                version?: number | string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentVersionView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5064,6 +6440,146 @@ export interface operations {
             };
         };
     };
+    ListAnswersToGrade: {
+        parameters: {
+            query?: {
+                page?: number | string;
+                size?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageEnvelopeOfAnswerToGrade"];
+                };
+            };
+        };
+    };
+    GetAnswerToGrade: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attemptId: string;
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnswerToGradeDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GradeAnswer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attemptId: string;
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradeAnswerRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnswerToGradeDetail"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetLearnerProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                learnerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearnerProgressReport"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     ListLegalDocuments: {
         parameters: {
             query?: never;
@@ -5133,6 +6649,255 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PermissionResponse"][];
+                };
+            };
+        };
+    };
+    ListQuestions: {
+        parameters: {
+            query?: {
+                archived?: boolean;
+                difficulty?: components["schemas"]["Difficulty"];
+                grade?: number | string;
+                page?: number | string;
+                search?: string;
+                size?: number | string;
+                subject?: string;
+                topic?: string;
+                type?: components["schemas"]["QuestionType"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageEnvelopeOfQuestionSummary"];
+                };
+            };
+        };
+    };
+    CreateQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionDetail"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    UpdateQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionDetail"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ArchiveQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ClassifyQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClassifyQuestionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionDetail"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -5375,6 +7140,39 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetResourceAssessment: {
+        parameters: {
+            query?: {
+                version?: number | string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentVersionView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6714,6 +8512,111 @@ export interface operations {
             };
         };
     };
+    ListTeacherAssignments: {
+        parameters: {
+            query?: {
+                learner?: string;
+                teacher?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentView"][];
+                };
+            };
+        };
+    };
+    AssignTeacher: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignTeacherRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    EndTeacherAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": boolean;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     GetTeacherStanding: {
         parameters: {
             query?: never;
@@ -7812,6 +9715,37 @@ export interface operations {
             };
         };
     };
+    GetLinkedLearnerProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                learnerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearnerProgressReport"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     GetLegalDocument: {
         parameters: {
             query?: never;
@@ -7923,6 +9857,86 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListMyAttempts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttemptSummary"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    StartAttempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttemptView"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8149,6 +10163,310 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    CreateMyAssessment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAssessmentRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentDetail"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetMyAssessment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SetMyAssessmentQuestions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssessmentQuestionsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentDetail"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ConfigureMyAssessment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssessmentSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentDetail"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    OpenAttempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttemptView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SaveAttemptAnswer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionResponse"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnswerSaved"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SubmitAttempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttemptView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -8464,6 +10782,238 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    GetWorkspace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceDashboard"];
+                };
+            };
+        };
+    };
+    GetBookmarks: {
+        parameters: {
+            query?: {
+                page?: number | string;
+                size?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageEnvelopeOfWorkspaceResource"];
+                };
+            };
+        };
+    };
+    SaveBookmark: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": boolean;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RemoveBookmark: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": boolean;
+                };
+            };
+        };
+    };
+    GetLearningHistory: {
+        parameters: {
+            query?: {
+                page?: number | string;
+                size?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageEnvelopeOfWorkspaceResource"];
+                };
+            };
+        };
+    };
+    GetMyProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearnerProgressReport"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RecordActivity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActivityRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceResource"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetMySubjectProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubjectProgress"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -8829,6 +11379,250 @@ export interface operations {
             };
         };
     };
+    ListMyQuestions: {
+        parameters: {
+            query?: {
+                archived?: boolean;
+                page?: number | string;
+                search?: string;
+                size?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageEnvelopeOfQuestionSummary"];
+                };
+            };
+        };
+    };
+    CreateMyQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionDetail"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetMyQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    UpdateMyQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionDetail"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ArchiveMyQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ClassifyMyQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClassifyQuestionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionDetail"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     ListMyResources: {
         parameters: {
             query?: {
@@ -9010,6 +11804,39 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetMyResourceAssessment: {
+        parameters: {
+            query?: {
+                version?: number | string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentVersionView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9821,6 +12648,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReferenceDataResponse"];
+                };
+            };
+        };
+    };
+    ListMyLearners: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentView"][];
+                };
+            };
+        };
+    };
+    GetAssignedLearnerProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                learnerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearnerProgressReport"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };

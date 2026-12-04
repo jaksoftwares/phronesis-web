@@ -3,7 +3,7 @@
 import { Lock } from 'lucide-react';
 import NextLink from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PageHeader } from '@/components/layout/app-shell';
 import { Button } from '@/components/ui/button';
 import { Alert, Badge, Card, CardBody, CardHeader, Skeleton } from '@/components/ui/display';
@@ -24,6 +24,8 @@ import { useReferenceData } from '@/features/people/reference';
 import { useApi } from '@/lib/api/provider';
 import type { components } from '@/lib/api/schema';
 import { formatDate } from '@/lib/format';
+import { usePermission } from '@/lib/session/session-provider';
+import { AssessmentPanel } from './attempt-player';
 
 type Card = components['schemas']['LibraryCard'];
 type Access = components['schemas']['AccessDecision'];
@@ -328,6 +330,39 @@ export function LibraryResourceView({ id }: { id: string }) {
   const resource = api.query.useQuery('get', '/api/v1/library/resources/{id}', {
     params: { path: { id } },
   });
+  const tracks = usePermission('learning.workspace');
+  const opened =
+    resource.data != null && resource.data.access.mode !== 'Locked' && !resource.data.assessment;
+  const [finished, setFinished] = useState(false);
+
+  // Learners' activity (P6.2): an opening, then time in one-minute chunks while the page is visible.
+  useEffect(() => {
+    if (!tracks || !opened) return;
+    const report = (kind: 'Opened' | 'TimeSpent' | 'Completed', seconds?: number) =>
+      api.fetch
+        .POST('/api/v1/me/learning/resources/{resourceId}/activity', {
+          params: { path: { resourceId: id } },
+          body: { kind, seconds: seconds ?? null },
+        })
+        .catch(() => undefined);
+    void report('Opened');
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void report('TimeSpent', 60);
+    }, 60000);
+    return () => window.clearInterval(timer);
+  }, [api, id, tracks, opened]);
+
+  async function markFinished() {
+    try {
+      await api.fetch.POST('/api/v1/me/learning/resources/{resourceId}/activity', {
+        params: { path: { resourceId: id } },
+        body: { kind: 'Completed', seconds: null },
+      });
+      setFinished(true);
+    } catch {
+      setFinished(false);
+    }
+  }
 
   if (resource.isPending) return <Skeleton className="h-96 w-full max-w-5xl" />;
   if (resource.isError)
@@ -352,50 +387,80 @@ export function LibraryResourceView({ id }: { id: string }) {
       </div>
 
       <div className="grid max-w-6xl gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
-        <Card>
-          <CardHeader title={isVideoType(r.type) ? 'Watch' : 'Read'} />
-          <CardBody className="flex flex-col gap-3">
-            {r.access.mode === 'Locked' ? (
-              <div className="flex flex-col items-start gap-2 py-8" role="status">
+        {r.assessment ? (
+          r.access.mode === 'Full' ? (
+            <AssessmentPanel resourceId={r.id} assessment={r.assessment} />
+          ) : (
+            <Card>
+              <CardBody className="flex flex-col items-start gap-2 py-8" role="status">
                 <Lock aria-hidden className="text-ink-3 size-8" />
-                <p className="text-body text-ink font-semibold">This is a premium resource</p>
+                <p className="text-body text-ink font-semibold">This is a premium assessment</p>
                 <p className="text-body-s text-ink-2">
                   {r.access.reason === 'SignInRequired'
-                    ? 'Sign in to see it with a plan that includes it.'
-                    : 'It opens with a Phronesis plan that includes premium resources.'}
+                    ? 'Sign in to take it with a plan that includes it.'
+                    : 'You can take it with a Phronesis plan that includes premium resources.'}
                 </p>
-              </div>
-            ) : (
-              <>
-                {r.access.mode === 'Preview' ? (
-                  <Alert tone="info" title="You're seeing a preview">
-                    {r.access.previewPages != null
-                      ? `The first ${Number(r.access.previewPages)} ${Number(r.access.previewPages) === 1 ? 'page' : 'pages'}. The whole resource opens with a plan that includes premium resources.`
-                      : `A ${minutesLabel(Number(r.access.previewSeconds ?? 0))} clip. The whole video plays with a plan that includes premium resources.`}
-                  </Alert>
-                ) : null}
-                <FileView
-                  viewKey={`${r.id}:${Number(r.version)}:${r.access.mode}`}
-                  title={r.title}
-                  load={async () =>
-                    (
-                      await api.fetch.GET('/api/v1/library/resources/{id}/file-link', {
-                        params: { path: { id } },
-                      })
-                    ).data
-                  }
-                />
-                {!isVideoType(r.type) ? (
-                  <p className="text-body-s text-ink-3">
-                    {r.access.mode === 'Full' && r.type === 'Exercise'
-                      ? 'Your copy carries your name. Download it to work on.'
-                      : 'Your copy carries your name and is for you only.'}
+              </CardBody>
+            </Card>
+          )
+        ) : (
+          <Card>
+            <CardHeader title={isVideoType(r.type) ? 'Watch' : 'Read'} />
+            <CardBody className="flex flex-col gap-3">
+              {r.access.mode === 'Locked' ? (
+                <div className="flex flex-col items-start gap-2 py-8" role="status">
+                  <Lock aria-hidden className="text-ink-3 size-8" />
+                  <p className="text-body text-ink font-semibold">This is a premium resource</p>
+                  <p className="text-body-s text-ink-2">
+                    {r.access.reason === 'SignInRequired'
+                      ? 'Sign in to see it with a plan that includes it.'
+                      : 'It opens with a Phronesis plan that includes premium resources.'}
                   </p>
-                ) : null}
-              </>
-            )}
-          </CardBody>
-        </Card>
+                </div>
+              ) : (
+                <>
+                  {r.access.mode === 'Preview' ? (
+                    <Alert tone="info" title="You're seeing a preview">
+                      {r.access.previewPages != null
+                        ? `The first ${Number(r.access.previewPages)} ${Number(r.access.previewPages) === 1 ? 'page' : 'pages'}. The whole resource opens with a plan that includes premium resources.`
+                        : `A ${minutesLabel(Number(r.access.previewSeconds ?? 0))} clip. The whole video plays with a plan that includes premium resources.`}
+                    </Alert>
+                  ) : null}
+                  <FileView
+                    viewKey={`${r.id}:${Number(r.version)}:${r.access.mode}`}
+                    title={r.title}
+                    load={async () =>
+                      (
+                        await api.fetch.GET('/api/v1/library/resources/{id}/file-link', {
+                          params: { path: { id } },
+                        })
+                      ).data
+                    }
+                  />
+                  {!isVideoType(r.type) ? (
+                    <p className="text-body-s text-ink-3">
+                      {r.access.mode === 'Full' && r.type === 'Exercise'
+                        ? 'Your copy carries your name. Download it to work on.'
+                        : 'Your copy carries your name and is for you only.'}
+                    </p>
+                  ) : null}
+                  {tracks && r.access.mode === 'Full' ? (
+                    <div>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={finished}
+                        onClick={() => void markFinished()}
+                      >
+                        {finished ? 'Marked as finished' : "I've finished this"}
+                      </Button>
+                    </div>
+                  ) : null}
+                </>
+              )}
+            </CardBody>
+          </Card>
+        )}
 
         <Card>
           <CardHeader title="About it" />
