@@ -31,8 +31,8 @@ import { formatDateTime } from '@/lib/format';
 import { ATTEMPT_STATUS } from './workspace';
 
 type Attempt = components['schemas']['AttemptView'];
-type Question = components['schemas']['AttemptQuestionView'];
-type Response = components['schemas']['QuestionResponse'];
+export type Question = components['schemas']['AttemptQuestionView'];
+export type Response = components['schemas']['QuestionResponse'];
 type Library = components['schemas']['LibraryAssessment'];
 
 const KIND_LABEL: Record<Library['kind'], string> = {
@@ -292,7 +292,8 @@ function answered(q: Question, r: Response | undefined): boolean {
   }
 }
 
-function AnswerInput({
+/** One question's answer control, as learners use it. Also the authors' preview in the question editor. */
+export function AnswerInput({
   q,
   value,
   onChange,

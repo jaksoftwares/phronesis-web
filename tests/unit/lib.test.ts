@@ -115,6 +115,24 @@ describe('navigation', () => {
     ).toEqual(['Payments']);
   });
 
+  it('shows an entry needing several modules only once all of them are released', () => {
+    const questions: NavSection[] = [
+      {
+        items: [
+          {
+            label: 'My questions',
+            href: '/teach/questions',
+            feature: ['contributions', 'assessments'],
+          },
+        ],
+      },
+    ];
+    expect(visibleSections(questions, new Set(['contributions']), session)).toEqual([]);
+    expect(
+      visibleSections(questions, new Set(['contributions', 'assessments']), session)[0]?.items
+    ).toHaveLength(1);
+  });
+
   it('marks parents active but not the root for every path', () => {
     expect(isActive('/staff/payments', '/staff/payments/123')).toBe(true);
     expect(isActive('/staff/pay', '/staff/payments')).toBe(false);

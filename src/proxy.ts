@@ -10,40 +10,46 @@ import { NextResponse, type NextRequest } from 'next/server';
  * 404 page and status. Checked here, before rendering starts: a check inside a nested layout comes after
  * the response has begun streaming, so it could only show the 404 page with a 200 status.
  */
-const MODULE_ROUTES: readonly (readonly [prefix: string, feature: string])[] = [
-  ['/apply-to-teach', 'teacher-applications'],
-  // More specific prefixes first: the first match decides.
-  ['/teach/resources', 'contributions'],
-  ['/teach', 'teacher-applications'],
-  ['/staff/teacher-applications', 'teacher-applications'],
-  ['/learn/subjects', 'subjects'],
-  ['/learn/library', 'library'],
-  ['/learn/attempts', 'assessments'],
-  ['/learn/progress', 'learning'],
-  // The learner's home: /learn itself (anything more specific matched above).
-  ['/learn', 'learning'],
-];
+const MODULE_ROUTES: readonly (readonly [prefix: string, features: string | readonly string[]])[] =
+  [
+    ['/apply-to-teach', 'teacher-applications'],
+    // More specific prefixes first: the first match decides.
+    ['/teach/resources', 'contributions'],
+    ['/teach/questions', ['contributions', 'assessments']],
+    ['/teach', 'teacher-applications'],
+    ['/staff/teacher-applications', 'teacher-applications'],
+    ['/staff/questions', 'assessments'],
+    ['/learn/subjects', 'subjects'],
+    ['/learn/library', 'library'],
+    ['/learn/attempts', 'assessments'],
+    ['/learn/progress', 'learning'],
+    // The learner's home: /learn itself (anything more specific matched above).
+    ['/learn', 'learning'],
+  ];
 
 /** Bunny Stream (D-028): its player, framed for playback, and its upload endpoint. */
 const BUNNY_PLAYER = 'https://iframe.mediadelivery.net';
 const BUNNY_UPLOADS = 'https://video.bunnycdn.com';
 
-function moduleOf(pathname: string): string | null {
+function moduleOf(pathname: string): readonly string[] | null {
   const match = MODULE_ROUTES.find(
     ([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
-  return match ? match[1] : null;
+  if (!match) return null;
+  return typeof match[1] === 'string' ? [match[1]] : match[1];
 }
 
 /** Released modules, read fresh from the API; unreleased (or unknown, if the API is down) means hidden. */
-async function isReleased(api: string, feature: string): Promise<boolean> {
+async function isReleased(api: string, features: readonly string[]): Promise<boolean> {
   try {
     const response = await fetch(`${api}/api/v1/features`, {
       cache: 'no-store',
       headers: { Accept: 'application/json' },
       signal: AbortSignal.timeout(3000),
     });
-    return response.ok && ((await response.json()) as string[]).includes(feature);
+    if (!response.ok) return false;
+    const released = (await response.json()) as string[];
+    return features.every((f) => released.includes(f));
   } catch {
     return false;
   }
@@ -79,8 +85,8 @@ export async function proxy(request: NextRequest) {
   requestHeaders.set('x-nonce', nonce);
   requestHeaders.set('Content-Security-Policy', csp);
 
-  const feature = moduleOf(request.nextUrl.pathname);
-  const hidden = feature !== null && !(await isReleased(api, feature));
+  const features = moduleOf(request.nextUrl.pathname);
+  const hidden = features !== null && !(await isReleased(api, features));
   // A path that doesn't exist, so Next.js renders the branded 404 page with a 404 status.
   const response = hidden
     ? NextResponse.rewrite(new URL('/_unreleased', request.url), {

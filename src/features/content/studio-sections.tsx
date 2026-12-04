@@ -134,10 +134,7 @@ export function DetailsCard({
 
 // ---------------------------------------------------------------- classification
 
-/**
- * Where the resource sits in the curriculum: grades, then the subjects those grades offer, then sub-strands and
- * learning outcomes from those subjects' outlines. The API checks everything fits.
- */
+/** Where the resource sits in the curriculum (see CurriculumEditor). */
 export function ClassificationCard({
   mode,
   resource: r,
@@ -150,9 +147,51 @@ export function ClassificationCard({
   onSaved: Saved;
 }) {
   const api = useApi();
-  const reference = useReferenceData();
   const { busy, save } = useSave(onSaved);
-  const c = r.classification;
+  return (
+    <CurriculumEditor
+      classification={r.classification}
+      editable={editable}
+      busy={busy}
+      onSave={(body) =>
+        void save(() =>
+          api.fetch.PUT(studioPath(mode, '/api/v1/admin/resources/{id}/classification'), {
+            params: { path: { id: r.id } },
+            body,
+          })
+        )
+      }
+    />
+  );
+}
+
+export interface CurriculumChoice {
+  grades: number[];
+  subjects: string[];
+  topics: string[];
+  objectives: string[];
+  tags: string[];
+}
+
+/**
+ * Where something sits in the curriculum: grades, then the subjects those grades offer, then sub-strands and
+ * learning outcomes from those subjects' outlines. Used for resources and questions; the API checks it all fits.
+ */
+export function CurriculumEditor({
+  classification: c,
+  editable,
+  busy,
+  onSave,
+  tagsHint = 'Words learners might search for, separated by commas, e.g. revision, KCSE.',
+}: {
+  classification: Resource['classification'];
+  editable: boolean;
+  busy: boolean;
+  onSave: (choice: CurriculumChoice) => void;
+  tagsHint?: string;
+}) {
+  const api = useApi();
+  const reference = useReferenceData();
   const [grades, setGrades] = useState<number[]>(c.grades.map(Number));
   const [subjects, setSubjects] = useState<string[]>(c.subjects.map((s) => s.code));
   const [topics, setTopics] = useState<string[]>(c.topics.map((t) => t.id));
@@ -292,11 +331,7 @@ export function ClassificationCard({
                 )
               )}
             </fieldset>
-            <Field
-              label="Tags"
-              optionalText="optional"
-              hint="Words learners might search for, separated by commas, e.g. revision, KCSE."
-            >
+            <Field label="Tags" optionalText="optional" hint={tagsHint}>
               <Input value={tags} disabled={!editable} onChange={(e) => setTags(e.target.value)} />
             </Field>
             {editable ? (
@@ -304,27 +339,17 @@ export function ClassificationCard({
                 <Button
                   loading={busy}
                   onClick={() =>
-                    void save(() =>
-                      api.fetch.PUT(
-                        studioPath(mode, '/api/v1/admin/resources/{id}/classification'),
-                        {
-                          params: { path: { id: r.id } },
-                          body: {
-                            grades,
-                            // Only subjects the chosen grades offer, and only their sub-strands.
-                            subjects: subjects.filter((s) =>
-                              subjectOptions.some((o) => o.code === s)
-                            ),
-                            topics,
-                            objectives,
-                            tags: tags
-                              .split(',')
-                              .map((t) => t.trim())
-                              .filter(Boolean),
-                          },
-                        }
-                      )
-                    )
+                    onSave({
+                      grades,
+                      // Only subjects the chosen grades offer.
+                      subjects: subjects.filter((s) => subjectOptions.some((o) => o.code === s)),
+                      topics,
+                      objectives,
+                      tags: tags
+                        .split(',')
+                        .map((t) => t.trim())
+                        .filter(Boolean),
+                    })
                   }
                 >
                   Save curriculum

@@ -11,8 +11,8 @@ export interface NavItem {
   label: string;
   href: string;
   icon?: LucideIcon;
-  /** Feature flag key, e.g. 'exam-store'. Omit for platform pages that are always available. */
-  feature?: string;
+  /** Feature flag key, e.g. 'exam-store', or several that must all be released. Omit for platform pages. */
+  feature?: string | readonly string[];
   /** Permission code, e.g. 'payments.confirm'. Omit when any member of the surface may see it. */
   permission?: string;
   /** Active only on this exact address, not on pages under it (an area's overview page). */
@@ -29,7 +29,8 @@ export function isVisible(
   enabledFeatures: ReadonlySet<string>,
   session: Session | null
 ): boolean {
-  if (item.feature && !enabledFeatures.has(item.feature)) return false;
+  const features = typeof item.feature === 'string' ? [item.feature] : (item.feature ?? []);
+  if (features.some((f) => !enabledFeatures.has(f))) return false;
   if (item.permission && !can(session, item.permission)) return false;
   return true;
 }
