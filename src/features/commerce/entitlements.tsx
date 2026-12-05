@@ -36,6 +36,7 @@ const STATE: Record<EntitlementState, { label: string; tone: Tone }> = {
   UsedUp: { label: 'Used up', tone: 'neutral' },
   Ended: { label: 'Ended', tone: 'neutral' },
   Revoked: { label: 'Revoked', tone: 'warning' },
+  Suspended: { label: 'Suspended', tone: 'warning' },
 };
 
 function what(e: EntitlementView): string {
