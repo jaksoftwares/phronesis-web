@@ -21,6 +21,7 @@ const MODULE_ROUTES: readonly (readonly [prefix: string, features: string | read
     ['/staff/teacher-applications', 'teacher-applications'],
     ['/staff/questions', 'assessments'],
     ['/staff/assessments', 'assessments'],
+    ['/staff/grading', 'assessments'],
     ['/learn/subjects', 'subjects'],
     ['/learn/library', 'library'],
     ['/learn/attempts', 'assessments'],
