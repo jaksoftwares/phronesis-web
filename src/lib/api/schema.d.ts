@@ -668,6 +668,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/finance-exports/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Orders issued, payments reported or refunds recorded between two dates (EAT, both included, up to a year) as CSV */
+        get: operations["ExportFinance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/grading": {
         parameters: {
             query?: never;
@@ -851,6 +868,24 @@ export interface paths {
         get: operations["DownloadReceipt"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Refunds recorded on the order, oldest first */
+        get: operations["ListOrderRefunds"];
+        put?: never;
+        /** Record a refund made on M-PESA, optionally ending what the order bought. The payer is told. Not for your own orders */
+        post: operations["RecordRefund"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1076,6 +1111,23 @@ export interface paths {
         /** Place a question in the curriculum (grades, subjects, sub-strands, learning outcomes) and tag it */
         put: operations["ClassifyQuestion"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reconciliation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Match an M-PESA Paybill statement (CSV) against confirmed payments and recorded refunds, problems first. format=csv downloads it */
+        post: operations["ReconcileStatement"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4420,6 +4472,8 @@ export interface components {
             pages: null | number | string;
             url: string;
         };
+        /** @enum {unknown} */
+        FinanceExport: "Orders" | "Payments" | "Refunds";
         ForgotPasswordRequest: {
             email: string;
         };
@@ -4921,6 +4975,8 @@ export interface components {
             /** Format: double */
             amountPaid: number | string;
             /** Format: double */
+            amountRefunded: number | string;
+            /** Format: double */
             balance: number | string;
             /** Format: date-time */
             closedAt: null | string;
@@ -5246,6 +5302,47 @@ export interface components {
             /** Format: int32 */
             totalMarks: number | string;
         };
+        ReconciliationLine: {
+            account: null | string;
+            /** Format: date-time */
+            at: null | string;
+            code: string;
+            /** Format: uuid */
+            orderId: null | string;
+            otherParty: null | string;
+            outcome: components["schemas"]["ReconciliationOutcome"];
+            /** Format: double */
+            recordedAmount: null | number | string;
+            reference: null | string;
+            /** Format: double */
+            statementAmount: null | number | string;
+        };
+        /** @enum {unknown} */
+        ReconciliationOutcome: "Matched" | "AmountDiffers" | "AwaitingCheck" | "ReportedButRejected" | "NotReported" | "MissingFromStatement" | "RefundMatched" | "RefundNotRecorded" | "RefundMissingFromStatement";
+        ReconciliationReport: {
+            /** Format: date-time */
+            from: string;
+            lines: components["schemas"]["ReconciliationLine"][];
+            /** Format: double */
+            paidIn: number | string;
+            /** Format: int32 */
+            problems: number | string;
+            /** Format: int32 */
+            statementLines: number | string;
+            /** Format: date-time */
+            to: string;
+            /** Format: double */
+            withdrawn: number | string;
+        };
+        RecordRefundRequest: {
+            /** Format: double */
+            amount: number | string;
+            code: string;
+            endAccess: boolean;
+            reason: string;
+            /** Format: date-time */
+            refundedAt: string;
+        };
         RecoveryCodesResponse: {
             recoveryCodes: string[];
         };
@@ -5253,6 +5350,21 @@ export interface components {
             counties: components["schemas"]["County"][];
             grades: components["schemas"]["GradeResponse"][];
             levels: components["schemas"]["LevelResponse"][];
+        };
+        RefundView: {
+            /** Format: double */
+            amount: number | string;
+            code: string;
+            endedAccess: boolean;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            orderId: string;
+            reason: string;
+            /** Format: date-time */
+            recordedAt: string;
+            /** Format: date-time */
+            refundedAt: string;
         };
         Register: {
             accountType: components["schemas"]["AccountType"];
@@ -7563,6 +7675,38 @@ export interface operations {
             };
         };
     };
+    ExportFinance: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path: {
+                kind: components["schemas"]["FinanceExport"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
     ListAnswersToGrade: {
         parameters: {
             query?: {
@@ -7948,6 +8092,99 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListOrderRefunds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundView"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RecordRefund: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordRefundRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8622,6 +8859,44 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ReconcileStatement: {
+        parameters: {
+            query?: {
+                format?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    statement?: components["schemas"]["IFormFile"];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReconciliationReport"];
+                    "text/csv": components["schemas"]["ReconciliationReport"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
             };
         };

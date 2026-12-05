@@ -28,6 +28,7 @@ import { useApi } from '@/lib/api/provider';
 import type { components } from '@/lib/api/schema';
 import { formatDateTime, formatKes } from '@/lib/format';
 import { durationLabel } from './plans';
+import { RefundsCard } from './refunds';
 
 type OrderView = components['schemas']['OrderView'];
 type OrderStatus = components['schemas']['OrderStatus'];
@@ -55,7 +56,7 @@ function what(o: OrderView): string {
 }
 
 /** Saves a file the API sends (signed in, so fetched rather than linked). */
-async function save(response: Response, data: unknown, fallback: string) {
+export async function save(response: Response, data: unknown, fallback: string) {
   const name =
     /filename\*?=(?:UTF-8'')?"?([^";]+)/i.exec(
       response.headers.get('content-disposition') ?? ''
@@ -319,6 +320,9 @@ export function OrderDetail({ id }: { id: string }) {
                   {o.settlementNote ? (
                     <Row label="Settled by finance">{o.settlementNote}</Row>
                   ) : null}
+                  {Number(o.amountRefunded) > 0 ? (
+                    <Row label="Refunded">{formatKes(o.amountRefunded)}</Row>
+                  ) : null}
                   {o.closedAt && o.status !== 'Paid' ? (
                     <Row label={o.status === 'Cancelled' ? 'Cancelled' : 'Expired'}>
                       {formatDateTime(o.closedAt)}
@@ -358,6 +362,7 @@ export function OrderDetail({ id }: { id: string }) {
               </CardBody>
             </Card>
             <PaymentsCard order={o} onDecided={() => void order.refetch()} />
+            <RefundsCard order={o} onRecorded={() => void order.refetch()} />
           </div>
         </>
       ) : null}
