@@ -33,6 +33,7 @@ import {
   type StudioMode,
 } from './content';
 import { Conversation, VersionsList } from './shared';
+import { AssessmentLinkCard } from '@/features/assessments/assessment-builder';
 import { ContentCard } from './studio-content';
 import { ClassificationCard, DetailsCard, ExamCard, PublishingCard } from './studio-sections';
 
@@ -101,9 +102,13 @@ export function ResourceStudio({ mode, id }: { mode: StudioMode; id: string }) {
       ) : null}
       <div className="flex max-w-5xl flex-col gap-5">
         <DetailsCard mode={mode} resource={r} editable={editable} onSaved={store} />
-        <ContentCard mode={mode} resource={r} editable={editable} onSaved={store} />
+        {r.assessmentId ? (
+          <AssessmentLinkCard mode={mode} assessmentId={r.assessmentId} />
+        ) : (
+          <ContentCard mode={mode} resource={r} editable={editable} onSaved={store} />
+        )}
         <ClassificationCard mode={mode} resource={r} editable={editable} onSaved={store} />
-        {r.type === 'PastPaper' || r.type === 'Exam' ? (
+        {(r.type === 'PastPaper' || r.type === 'Exam') && !r.assessmentId ? (
           <ExamCard mode={mode} resource={r} editable={editable} onSaved={store} />
         ) : null}
         {mode === 'staff' ? <PublishingCard resource={r} onSaved={store} /> : null}

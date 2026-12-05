@@ -80,12 +80,19 @@ export function DetailsCard({
     <Card>
       <CardHeader title="Details" />
       <CardBody className="flex flex-col gap-4">
-        <Field label="Kind of resource" hint={RESOURCE_TYPES[type].hint}>
+        <Field
+          label="Kind of resource"
+          hint={
+            r.assessmentId
+              ? 'An online assessment is published as this kind of resource, so it stays as it is.'
+              : RESOURCE_TYPES[type].hint
+          }
+        >
           <Select
             options={options}
             value={type}
             onValueChange={(v) => setType(v as ResourceType)}
-            disabled={!editable}
+            disabled={!editable || r.assessmentId != null}
           />
         </Field>
         <Field label="Title" required>

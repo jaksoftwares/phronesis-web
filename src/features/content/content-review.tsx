@@ -30,6 +30,7 @@ import {
   workingVersion,
   type Resource,
 } from './content';
+import { FrozenAssessment } from '@/features/assessments/assessment-review';
 import { Conversation, FileView, VersionsList } from './shared';
 
 type QueueItem = components['schemas']['ReviewQueueItem'];
@@ -267,51 +268,55 @@ export function ContentReview({ id }: { id: string }) {
       ) : null}
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <Card>
-          <CardHeader
-            title={isVideoType(r.type) ? 'Video' : 'Document'}
-            action={
-              isVideoType(r.type) && working.previewVideo ? (
-                <Button
-                  variant="tertiary"
-                  size="sm"
-                  onClick={() => setViewing(viewing === 'Main' ? 'Preview' : 'Main')}
-                >
-                  {viewing === 'Main' ? 'Watch the preview clip' : 'Watch the video'}
-                </Button>
-              ) : null
-            }
-          />
-          <CardBody>
-            {(
-              isVideoType(r.type)
-                ? viewing === 'Main'
-                  ? working.video
-                  : working.previewVideo
-                : working.file
-            ) ? (
-              <FileView
-                viewKey={`${r.id}:${String(working.number)}:${viewing}`}
-                title={r.title}
-                load={async () =>
-                  (
-                    await api.fetch.GET('/api/v1/admin/content-review/{id}/file-link', {
-                      params: {
-                        path: { id },
-                        query: {
-                          version: Number(working.number),
-                          video: isVideoType(r.type) ? viewing : undefined,
+        {r.assessmentId ? (
+          <FrozenAssessment resourceId={id} version={Number(working.number)} />
+        ) : (
+          <Card>
+            <CardHeader
+              title={isVideoType(r.type) ? 'Video' : 'Document'}
+              action={
+                isVideoType(r.type) && working.previewVideo ? (
+                  <Button
+                    variant="tertiary"
+                    size="sm"
+                    onClick={() => setViewing(viewing === 'Main' ? 'Preview' : 'Main')}
+                  >
+                    {viewing === 'Main' ? 'Watch the preview clip' : 'Watch the video'}
+                  </Button>
+                ) : null
+              }
+            />
+            <CardBody>
+              {(
+                isVideoType(r.type)
+                  ? viewing === 'Main'
+                    ? working.video
+                    : working.previewVideo
+                  : working.file
+              ) ? (
+                <FileView
+                  viewKey={`${r.id}:${String(working.number)}:${viewing}`}
+                  title={r.title}
+                  load={async () =>
+                    (
+                      await api.fetch.GET('/api/v1/admin/content-review/{id}/file-link', {
+                        params: {
+                          path: { id },
+                          query: {
+                            version: Number(working.number),
+                            video: isVideoType(r.type) ? viewing : undefined,
+                          },
                         },
-                      },
-                    })
-                  ).data
-                }
-              />
-            ) : (
-              <p className="text-body-s text-ink-3">There is nothing to show for this version.</p>
-            )}
-          </CardBody>
-        </Card>
+                      })
+                    ).data
+                  }
+                />
+              ) : (
+                <p className="text-body-s text-ink-3">There is nothing to show for this version.</p>
+              )}
+            </CardBody>
+          </Card>
+        )}
 
         <div className="flex flex-col gap-5">
           <Card>

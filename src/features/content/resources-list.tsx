@@ -16,6 +16,8 @@ import { DataTable, type Column } from '@/components/ui/table';
 import { toast } from '@/components/ui/toast';
 import { userMessage } from '@/lib/api/errors';
 import { useApi } from '@/lib/api/provider';
+import { NewAssessmentDialog } from '@/features/assessments/assessment-builder';
+import { useEnabledFeatures } from '@/features/platform/use-enabled-features';
 import { formatDate } from '@/lib/format';
 import {
   RESOURCE_TYPES,
@@ -47,6 +49,8 @@ export function ResourcesList({ mode }: { mode: StudioMode }) {
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false);
+  const [creatingAssessment, setCreatingAssessment] = useState(false);
+  const assessments = useEnabledFeatures().has('assessments');
   const chosenStatus = status === ANY ? undefined : status;
 
   const staffList = api.query.useQuery(
@@ -107,7 +111,16 @@ export function ResourcesList({ mode }: { mode: StudioMode }) {
             ? 'Write, classify and publish learning resources. Everything is reviewed before learners see it, and every change is recorded.'
             : 'Write learning resources for Phronesis learners. Each one is reviewed before it is published.'
         }
-        actions={<Button onClick={() => setCreating(true)}>New resource</Button>}
+        actions={
+          <div className="flex flex-wrap gap-2">
+            {assessments ? (
+              <Button variant="secondary" onClick={() => setCreatingAssessment(true)}>
+                New online assessment
+              </Button>
+            ) : null}
+            <Button onClick={() => setCreating(true)}>New resource</Button>
+          </div>
+        }
       />
       <div className="mb-5 flex flex-wrap items-end gap-4">
         {mode === 'staff' ? (
@@ -172,6 +185,11 @@ export function ResourcesList({ mode }: { mode: StudioMode }) {
         }
       />
       <NewResourceDialog mode={mode} open={creating} onClose={() => setCreating(false)} />
+      <NewAssessmentDialog
+        mode={mode}
+        open={creatingAssessment}
+        onClose={() => setCreatingAssessment(false)}
+      />
     </>
   );
 }

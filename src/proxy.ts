@@ -16,9 +16,11 @@ const MODULE_ROUTES: readonly (readonly [prefix: string, features: string | read
     // More specific prefixes first: the first match decides.
     ['/teach/resources', 'contributions'],
     ['/teach/questions', ['contributions', 'assessments']],
+    ['/teach/assessments', ['contributions', 'assessments']],
     ['/teach', 'teacher-applications'],
     ['/staff/teacher-applications', 'teacher-applications'],
     ['/staff/questions', 'assessments'],
+    ['/staff/assessments', 'assessments'],
     ['/learn/subjects', 'subjects'],
     ['/learn/library', 'library'],
     ['/learn/attempts', 'assessments'],
