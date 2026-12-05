@@ -1,6 +1,6 @@
 'use client';
 
-import { Download, Search } from 'lucide-react';
+import { Download, Paperclip, Search } from 'lucide-react';
 import NextLink from 'next/link';
 import { useState } from 'react';
 import { PageHeader } from '@/components/layout/app-shell';
@@ -28,11 +28,20 @@ import { durationLabel } from './plans';
 
 type OrderView = components['schemas']['OrderView'];
 type OrderStatus = components['schemas']['OrderStatus'];
+type PaymentView = components['schemas']['PaymentSubmissionView'];
+type PaymentStatus = components['schemas']['PaymentSubmissionStatus'];
+
+const PAYMENT_STATUS: Record<PaymentStatus, { label: string; tone: Tone }> = {
+  Submitted: { label: 'To check', tone: 'info' },
+  Confirmed: { label: 'Confirmed', tone: 'success' },
+  Rejected: { label: 'Rejected', tone: 'danger' },
+};
 
 const ANY = 'any';
 
 export const ORDER_STATUS: Record<OrderStatus, { label: string; tone: Tone }> = {
   AwaitingPayment: { label: 'Awaiting payment', tone: 'warning' },
+  AwaitingConfirmation: { label: 'Payment to check', tone: 'info' },
   Paid: { label: 'Paid', tone: 'success' },
   Expired: { label: 'Expired', tone: 'neutral' },
   Cancelled: { label: 'Cancelled', tone: 'neutral' },
@@ -42,7 +51,21 @@ function what(o: OrderView): string {
   return o.items.map((i) => i.description).join(', ');
 }
 
-/** Saves an invoice PDF the API sends (signed in, so fetched rather than linked). */
+/** Saves a file the API sends (signed in, so fetched rather than linked). */
+async function save(response: Response, data: unknown, fallback: string) {
+  const name =
+    /filename\*?=(?:UTF-8'')?"?([^";]+)/i.exec(
+      response.headers.get('content-disposition') ?? ''
+    )?.[1] ?? fallback;
+  const url = URL.createObjectURL(data as Blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = decodeURIComponent(name);
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+/** Saves an invoice PDF. */
 export function useInvoiceDownload(
   path: '/api/v1/admin/orders/{id}/invoice' | '/api/v1/me/orders/{id}/invoice'
 ) {
@@ -53,16 +76,7 @@ export function useInvoiceDownload(
         params: { path: { id: order.id } },
         parseAs: 'blob',
       });
-      const name =
-        /filename\*?=(?:UTF-8'')?"?([^";]+)/i.exec(
-          response.headers.get('content-disposition') ?? ''
-        )?.[1] ?? `Phronesis invoice ${order.reference}.pdf`;
-      const url = URL.createObjectURL(data as Blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = decodeURIComponent(name);
-      link.click();
-      URL.revokeObjectURL(url);
+      await save(response, data, `Phronesis invoice ${order.reference}.pdf`);
     } catch (e) {
       toast.error(userMessage(e));
     }
@@ -301,9 +315,79 @@ export function OrderDetail({ id }: { id: string }) {
                 </ul>
               </CardBody>
             </Card>
+            <PaymentsCard orderId={o.id} />
           </div>
         </>
       ) : null}
     </>
+  );
+}
+
+/** The M-PESA payments reported against the order, with any proof attached. */
+function PaymentsCard({ orderId }: { orderId: string }) {
+  const api = useApi();
+  const payments = api.query.useQuery('get', '/api/v1/admin/orders/{id}/payments', {
+    params: { path: { id: orderId } },
+  });
+
+  async function openProof(p: PaymentView) {
+    try {
+      const { data, response } = await api.fetch.GET('/api/v1/admin/payments/{id}/proof', {
+        params: { path: { id: p.id } },
+        parseAs: 'blob',
+      });
+      await save(response, data, p.proofName ?? `Proof ${p.code}`);
+    } catch (e) {
+      toast.error(userMessage(e));
+    }
+  }
+
+  return (
+    <Card>
+      <CardHeader
+        title="Payments reported"
+        description="Check each M-PESA code against the Paybill statement."
+      />
+      <CardBody>
+        {payments.isPending ? (
+          <Skeleton className="h-16 w-full" />
+        ) : payments.isError ? (
+          <ErrorState error={payments.error} onRetry={() => void payments.refetch()} />
+        ) : payments.data.length === 0 ? (
+          <p className="text-body-s text-ink-2">No payment reported yet.</p>
+        ) : (
+          <ul className="divide-line flex flex-col divide-y">
+            {payments.data.map((p) => (
+              <li key={p.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono font-semibold">{p.code}</span>
+                    <StatusPill tone={PAYMENT_STATUS[p.status].tone}>
+                      {PAYMENT_STATUS[p.status].label}
+                    </StatusPill>
+                  </div>
+                  <span className="text-body-s text-ink-2">
+                    {formatKes(p.amount)} from {p.phone}, paid {formatDateTime(p.paidAt)}
+                  </span>
+                  <span className="text-body-s text-ink-3">
+                    Reported {formatDateTime(p.submittedAt)}
+                  </span>
+                </div>
+                {p.proofName ? (
+                  <Button
+                    variant="neutral"
+                    size="sm"
+                    leadingIcon={<Paperclip aria-hidden="true" />}
+                    onClick={() => void openProof(p)}
+                  >
+                    Open proof
+                  </Button>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardBody>
+    </Card>
   );
 }

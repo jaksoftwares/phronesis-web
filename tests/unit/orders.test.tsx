@@ -100,6 +100,7 @@ describe('orders', () => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     const calls = fakeApi({
       [`/api/v1/admin/orders/${order.id}`]: () => json(200, order),
+      [`/api/v1/admin/orders/${order.id}/payments`]: () => json(200, []),
       [`/api/v1/admin/orders/${order.id}/invoice`]: () =>
         new Response(new Blob(['%PDF-1.7']), {
           status: 200,
@@ -119,6 +120,44 @@ describe('orders', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Download invoice' }));
     await waitFor(() => expect(click).toHaveBeenCalled());
     expect(calls.some((c) => c.path.endsWith('/invoice'))).toBe(true);
+    click.mockRestore();
+  });
+
+  it('lists the payments reported, and opens the proof', async () => {
+    vi.stubGlobal(
+      'URL',
+      Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:proof'), revokeObjectURL: vi.fn() })
+    );
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const payment = {
+      id: '77777777-7777-4777-8777-777777777777',
+      orderId: order.id,
+      code: 'SKL4ABCD12',
+      amount: 8000,
+      phone: '+254712345678',
+      paidAt: '2026-12-05T10:00:00Z',
+      submittedAt: '2026-12-05T10:05:00Z',
+      status: 'Submitted',
+      proofName: 'mpesa.png',
+    };
+    const calls = fakeApi({
+      [`/api/v1/admin/orders/${order.id}`]: () =>
+        json(200, { ...order, status: 'AwaitingConfirmation', pay: null }),
+      [`/api/v1/admin/orders/${order.id}/payments`]: () => json(200, [payment]),
+      [`/api/v1/admin/payments/${payment.id}/proof`]: () =>
+        new Response(new Blob(['png']), { status: 200, headers: { 'content-type': 'image/png' } }),
+    });
+    const { container } = withSession(<OrderDetail id={order.id} />);
+
+    expect(await screen.findByText('SKL4ABCD12')).toBeInTheDocument();
+    expect(screen.getByText('Payment to check')).toBeInTheDocument();
+    expect(screen.getByText('To check')).toBeInTheDocument();
+    expect(screen.getByText(/KES 8,000 from \+254712345678/)).toBeInTheDocument();
+    await expectNoA11yViolations(container);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Open proof' }));
+    await waitFor(() => expect(click).toHaveBeenCalled());
+    expect(calls.some((c) => c.path.endsWith('/proof'))).toBe(true);
     click.mockRestore();
   });
 });
