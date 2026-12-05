@@ -652,6 +652,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/learners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Learners, by name, email or admission number, with how many teachers each has */
+        get: operations["ListLearners"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/learners/{learnerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One learner: grade, subjects and status */
+        get: operations["GetLearner"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/learners/{learnerId}/progress": {
         parameters: {
             query?: never;
@@ -1437,6 +1471,23 @@ export interface paths {
         post?: never;
         /** End an assignment. The teacher stops seeing the learner's progress; the record is kept */
         delete: operations["EndTeacherAssignment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/teacher-assignments/qualified-teachers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active teachers who teach the subject in the learner's grade, with how many learners each has */
+        get: operations["ListQualifiedTeachers"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3855,6 +3906,19 @@ export interface components {
             jobTitle: null | string;
             roles: string[];
         };
+        LearnerListItem: {
+            admissionNumber: string;
+            email: string;
+            /** Format: int32 */
+            grade: number | string;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            status: components["schemas"]["LearnerStatus"];
+            subjectCodes: string[];
+            /** Format: int32 */
+            teachersAssigned: number | string;
+        };
         LearnerProfileResponse: {
             admissionNumber: string;
             /** Format: int32 */
@@ -4138,6 +4202,10 @@ export interface components {
             data: components["schemas"]["AnswerToGrade"][];
             meta: components["schemas"]["PageMeta"];
         };
+        PageEnvelopeOfLearnerListItem: {
+            data: components["schemas"]["LearnerListItem"][];
+            meta: components["schemas"]["PageMeta"];
+        };
         PageEnvelopeOfQuestionSummary: {
             data: components["schemas"]["QuestionSummary"][];
             meta: components["schemas"]["PageMeta"];
@@ -4225,6 +4293,13 @@ export interface components {
         PublishResourceRequest: {
             /** Format: date-time */
             publishAt: null | string;
+        };
+        QualifiedTeacher: {
+            /** Format: int32 */
+            learnersAssigned: number | string;
+            name: string;
+            /** Format: uuid */
+            userId: string;
         };
         QuestionContentView: {
             difficulty: components["schemas"]["Difficulty"];
@@ -6549,6 +6624,62 @@ export interface operations {
             };
         };
     };
+    ListLearners: {
+        parameters: {
+            query?: {
+                grade?: number | string;
+                page?: number | string;
+                search?: string;
+                size?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageEnvelopeOfLearnerListItem"];
+                };
+            };
+        };
+    };
+    GetLearner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                learnerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearnerListItem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     GetLearnerProgress: {
         parameters: {
             query?: never;
@@ -8608,6 +8739,38 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListQualifiedTeachers: {
+        parameters: {
+            query: {
+                learner: string;
+                subject: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualifiedTeacher"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

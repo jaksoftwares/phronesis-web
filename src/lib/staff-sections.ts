@@ -4,6 +4,7 @@ import {
   ClipboardCheck,
   FileCheck,
   FileText,
+  GraduationCap,
   PenLine,
   KeyRound,
   Library,
@@ -20,6 +21,13 @@ export const STAFF_SECTIONS: readonly NavSection[] = [
     title: 'People',
     items: [
       { label: 'Users', href: '/staff/users', icon: Users, permission: 'users.view' },
+      {
+        label: 'Learners',
+        href: '/staff/learners',
+        icon: GraduationCap,
+        permission: 'learners.view_progress',
+        feature: 'learning',
+      },
       {
         label: 'Staff and invitations',
         href: '/staff/team',
