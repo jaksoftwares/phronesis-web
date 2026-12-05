@@ -21,7 +21,6 @@ import {
 import { Field } from '@/components/ui/field';
 import { Input, Textarea } from '@/components/ui/input';
 import { Breadcrumbs, Pagination } from '@/components/ui/navigation';
-import { Select } from '@/components/ui/select';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { Spinner } from '@/components/ui/spinner';
 import { toast } from '@/components/ui/toast';
@@ -43,18 +42,12 @@ import {
   type AssessmentDetail,
   type AssessmentKind,
 } from './assessments';
-import {
-  DIFFICULTY,
-  QUESTION_TYPES,
-  QUESTION_TYPE_OPTIONS,
-  bankHref,
-  type QuestionType,
-} from './questions';
+import { QuestionFilters, type QuestionQuery } from './question-filters';
+import { DIFFICULTY, QUESTION_TYPES, bankHref, bankPath, type QuestionSummary } from './questions';
 
 type Row = components['schemas']['AssessmentQuestionView'];
 
 const DETAIL = '/api/v1/admin/assessments/{id}';
-const ANY = 'any';
 
 /** Keeps the assessment on screen in step with each answer from the API. */
 function useStore(mode: StudioMode) {
@@ -353,7 +346,18 @@ function QuestionsCard({
   );
 }
 
-/** Finds questions in the bank (a teacher's own, for teachers) and adds the ones ticked. */
+const toRow = (q: QuestionSummary): Row => ({
+  questionId: q.id,
+  reference: q.reference,
+  type: q.type,
+  stem: q.stem,
+  marks: q.marks,
+  difficulty: q.difficulty,
+  status: q.status,
+  currentVersion: 0,
+});
+
+/** Finds questions in the bank (a teacher's own, for teachers) and adds the ones ticked or drawn at random. */
 function QuestionPicker({
   mode,
   chosen,
@@ -370,34 +374,58 @@ function QuestionPicker({
   const api = useApi();
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
-  const [type, setType] = useState<QuestionType | typeof ANY>(ANY);
+  const [filters, setFilters] = useState<QuestionQuery>({});
   const [page, setPage] = useState(1);
   const [picked, setPicked] = useState<Row[]>([]);
+  const [count, setCount] = useState('5');
+  const [drawing, setDrawing] = useState(false);
+  const [drawn, setDrawn] = useState<string | null>(null);
+  const criteria = { ...filters, search: query || undefined };
 
-  const staffList = api.query.useQuery(
-    'get',
-    '/api/v1/admin/questions',
-    {
-      params: {
-        query: {
-          search: query || undefined,
-          type: type === ANY ? undefined : type,
-          page,
-          size: 10,
-        },
-      },
-    },
-    { enabled: mode === 'staff' }
-  );
-  const mineList = api.query.useQuery(
-    'get',
-    '/api/v1/me/questions',
-    { params: { query: { search: query || undefined, page, size: 10 } } },
-    { enabled: mode === 'teacher' }
-  );
-  const list = mode === 'staff' ? staffList : mineList;
+  // Staff search the whole bank; teachers their own questions. Both take the same filters.
+  const list = api.query.useQuery('get', bankPath(mode, '/api/v1/admin/questions'), {
+    params: { query: { ...criteria, page, size: 10 } },
+  });
   const pagination = list.data?.meta.pagination;
   const isPicked = (id: string) => picked.some((p) => p.questionId === id);
+  const left = room - picked.length;
+
+  /** Picks questions at random from everything matching the filters (up to 300), skipping ones already chosen. */
+  async function draw() {
+    const want = Math.min(Number(count) || 0, left);
+    if (want < 1) return;
+    setDrawing(true);
+    setDrawn(null);
+    try {
+      const pool: QuestionSummary[] = [];
+      for (let p = 1; p <= 3; p++) {
+        const { data } = await api.fetch.GET(bankPath(mode, '/api/v1/admin/questions'), {
+          params: { query: { ...criteria, page: p, size: 100 } },
+        });
+        if (!data) break;
+        pool.push(...data.data);
+        if (p >= Number(data.meta.pagination.totalPages)) break;
+      }
+      const open = pool.filter((q) => !chosen.has(q.id) && !isPicked(q.id));
+      for (let i = open.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [open[i], open[j]] = [open[j]!, open[i]!];
+      }
+      const taken = open.slice(0, want);
+      setPicked([...picked, ...taken.map(toRow)]);
+      setDrawn(
+        taken.length === 0
+          ? 'No matching questions are left to draw.'
+          : taken.length < want
+            ? `Only ${taken.length} matching ${taken.length === 1 ? 'question was' : 'questions were'} left, and ${taken.length === 1 ? 'it is' : 'all are'} ticked.`
+            : `${taken.length} drawn at random and ticked: ${taken.map((q) => q.reference).join(', ')}. Untick any you don't want.`
+      );
+    } catch (e) {
+      toast.error(userMessage(e));
+    } finally {
+      setDrawing(false);
+    }
+  }
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
@@ -436,19 +464,45 @@ function QuestionPicker({
             <Button type="submit" variant="secondary">
               Search
             </Button>
-            {mode === 'staff' ? (
-              <Field label="Kind" className="w-48">
-                <Select
-                  options={[{ value: ANY, label: 'Any kind' }, ...QUESTION_TYPE_OPTIONS]}
-                  value={type}
-                  onValueChange={(v) => {
-                    setType(v as QuestionType | typeof ANY);
-                    setPage(1);
-                  }}
-                />
-              </Field>
-            ) : null}
           </form>
+          <div className="flex flex-wrap items-end gap-2">
+            <QuestionFilters
+              value={filters}
+              onChange={(next) => {
+                setFilters(next);
+                setPage(1);
+              }}
+            />
+          </div>
+          <div className="bg-parchment-2 flex flex-wrap items-end gap-3 rounded-lg p-3">
+            <Field
+              label="Draw at random"
+              hint="From the questions matching the search and filters above."
+              className="w-40"
+            >
+              <Input
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={Math.max(left, 1)}
+                value={count}
+                onChange={(e) => setCount(e.target.value)}
+              />
+            </Field>
+            <Button
+              variant="secondary"
+              loading={drawing}
+              disabled={left < 1 || !(Number(count) >= 1)}
+              onClick={() => void draw()}
+            >
+              Draw questions
+            </Button>
+            {drawn ? (
+              <p className="text-body-s text-ink-2 basis-full" role="status">
+                {drawn}
+              </p>
+            ) : null}
+          </div>
           {list.isPending ? (
             <Spinner />
           ) : list.isError ? (
@@ -483,19 +537,7 @@ function QuestionPicker({
                       onCheckedChange={(on) =>
                         setPicked(
                           on === true
-                            ? [
-                                ...picked,
-                                {
-                                  questionId: q.id,
-                                  reference: q.reference,
-                                  type: q.type,
-                                  stem: q.stem,
-                                  marks: q.marks,
-                                  difficulty: q.difficulty,
-                                  status: q.status,
-                                  currentVersion: 0,
-                                },
-                              ]
+                            ? [...picked, toRow(q)]
                             : picked.filter((p) => p.questionId !== q.id)
                         )
                       }

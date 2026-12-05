@@ -132,9 +132,11 @@ describe('email verification page', () => {
 
     expect(await screen.findByText(/Your email address is confirmed/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
-    expect(calls.filter((c) => c.path === '/api/v1/auth/verify-email')).toEqual([
-      { path: '/api/v1/auth/verify-email', method: 'POST', body: { token: 'abc123' } },
-    ]);
+    expect(
+      calls
+        .filter((c) => c.path === '/api/v1/auth/verify-email')
+        .map(({ path, method, body }) => ({ path, method, body }))
+    ).toEqual([{ path: '/api/v1/auth/verify-email', method: 'POST', body: { token: 'abc123' } }]);
   });
 
   it('offers a new link when the old one has expired', async () => {

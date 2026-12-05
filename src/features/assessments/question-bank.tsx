@@ -9,77 +9,35 @@ import { Badge } from '@/components/ui/display';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Pagination } from '@/components/ui/navigation';
-import { Select } from '@/components/ui/select';
 import { EmptyState } from '@/components/ui/states';
 import { DataTable, type Column } from '@/components/ui/table';
 import type { StudioMode } from '@/features/content/content';
 import { useReferenceData } from '@/features/people/reference';
 import { useApi } from '@/lib/api/provider';
 import { formatDate } from '@/lib/format';
-import {
-  DIFFICULTY,
-  DIFFICULTY_OPTIONS,
-  QUESTION_TYPES,
-  QUESTION_TYPE_OPTIONS,
-  bankHref,
-  type Difficulty,
-  type QuestionSummary,
-  type QuestionType,
-} from './questions';
-
-const ANY = 'any';
+import { DIFFICULTY, QUESTION_TYPES, bankHref, bankPath, type QuestionSummary } from './questions';
+import { QuestionFilters, isFiltered, type QuestionQuery } from './question-filters';
 
 /** Staff Console → Question bank, or Teacher Arena → My questions: questions to build assessments from. */
 export function QuestionBank({ mode }: { mode: StudioMode }) {
   const api = useApi();
   const reference = useReferenceData();
-  const [type, setType] = useState<QuestionType | typeof ANY>(ANY);
-  const [difficulty, setDifficulty] = useState<Difficulty | typeof ANY>(ANY);
-  const [grade, setGrade] = useState<string>(ANY);
-  const [subject, setSubject] = useState<string>(ANY);
+  const [filters, setFilters] = useState<QuestionQuery>({});
   const [archived, setArchived] = useState(false);
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const reset = () => setPage(1);
 
-  const staffList = api.query.useQuery(
-    'get',
-    '/api/v1/admin/questions',
-    {
-      params: {
-        query: {
-          type: type === ANY ? undefined : type,
-          difficulty: difficulty === ANY ? undefined : difficulty,
-          grade: grade === ANY ? undefined : Number(grade),
-          subject: subject === ANY ? undefined : subject,
-          search: query || undefined,
-          archived,
-          page,
-          size: 20,
-        },
-      },
-    },
-    { enabled: mode === 'staff' }
-  );
-  const mineList = api.query.useQuery(
-    'get',
-    '/api/v1/me/questions',
-    { params: { query: { search: query || undefined, archived, page, size: 20 } } },
-    { enabled: mode === 'teacher' }
-  );
-  const list = mode === 'staff' ? staffList : mineList;
+  // Staff see the whole bank; teachers their own questions. Both take the same filters.
+  const list = api.query.useQuery('get', bankPath(mode, '/api/v1/admin/questions'), {
+    params: { query: { ...filters, search: query || undefined, archived, page, size: 20 } },
+  });
   const pagination = list.data?.meta.pagination;
-  const filtered =
-    query !== '' ||
-    archived ||
-    (mode === 'staff' && (type !== ANY || difficulty !== ANY || grade !== ANY || subject !== ANY));
+  const filtered = query !== '' || archived || isFiltered(filters);
 
   const grades = reference.data?.grades ?? [];
   const subjectNames = new Map(grades.flatMap((g) => g.subjects).map((s) => [s.code, s.name]));
-  const subjectOptions = [...subjectNames]
-    .map(([value, label]) => ({ value, label }))
-    .sort((a, b) => a.label.localeCompare(b.label));
 
   const columns: readonly Column<QuestionSummary>[] = [
     {
@@ -170,53 +128,13 @@ export function QuestionBank({ mode }: { mode: StudioMode }) {
             Search
           </Button>
         </form>
-        {mode === 'staff' ? (
-          <>
-            <Field label="Kind" className="w-48">
-              <Select
-                options={[{ value: ANY, label: 'Any kind' }, ...QUESTION_TYPE_OPTIONS]}
-                value={type}
-                onValueChange={(v) => {
-                  setType(v as QuestionType | typeof ANY);
-                  reset();
-                }}
-              />
-            </Field>
-            <Field label="Difficulty" className="w-40">
-              <Select
-                options={[{ value: ANY, label: 'Any difficulty' }, ...DIFFICULTY_OPTIONS]}
-                value={difficulty}
-                onValueChange={(v) => {
-                  setDifficulty(v as Difficulty | typeof ANY);
-                  reset();
-                }}
-              />
-            </Field>
-            <Field label="Grade" className="w-36">
-              <Select
-                options={[
-                  { value: ANY, label: 'Any grade' },
-                  ...grades.map((g) => ({ value: String(g.number), label: g.name })),
-                ]}
-                value={grade}
-                onValueChange={(v) => {
-                  setGrade(v);
-                  reset();
-                }}
-              />
-            </Field>
-            <Field label="Subject" className="w-56">
-              <Select
-                options={[{ value: ANY, label: 'Any subject' }, ...subjectOptions]}
-                value={subject}
-                onValueChange={(v) => {
-                  setSubject(v);
-                  reset();
-                }}
-              />
-            </Field>
-          </>
-        ) : null}
+        <QuestionFilters
+          value={filters}
+          onChange={(next) => {
+            setFilters(next);
+            reset();
+          }}
+        />
         <Switch
           label="Archived questions"
           checked={archived}

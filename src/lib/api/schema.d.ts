@@ -2645,7 +2645,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Your questions, most recently changed first */
+        /** Your questions, most recently changed first: filter by type, difficulty, grade, subject or sub-strand, or search the wording and references */
         get: operations["ListMyQuestions"];
         put?: never;
         /** Add a question: its wording, marks, difficulty and answer key */
@@ -11383,9 +11383,14 @@ export interface operations {
         parameters: {
             query?: {
                 archived?: boolean;
+                difficulty?: components["schemas"]["Difficulty"];
+                grade?: number | string;
                 page?: number | string;
                 search?: string;
                 size?: number | string;
+                subject?: string;
+                topic?: string;
+                type?: components["schemas"]["QuestionType"];
             };
             header?: never;
             path?: never;

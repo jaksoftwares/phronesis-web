@@ -28,17 +28,18 @@ export function problem(
 
 /** Routes fetch calls by path and records what was sent. Call `vi.unstubAllGlobals()` after each test. */
 export function fakeApi(routes: Record<string, Handler>) {
-  const calls: { path: string; method: string; body: unknown }[] = [];
+  const calls: { path: string; method: string; body: unknown; query: URLSearchParams }[] = [];
   vi.stubGlobal(
     'fetch',
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const request = input instanceof Request ? input : new Request(String(input), init);
-      const path = new URL(request.url).pathname;
+      const url = new URL(request.url);
+      const path = url.pathname;
       // Multipart uploads are recorded by type only: jsdom's FormData can't be read back from a Request.
       const multipart = request.headers.get('content-type')?.startsWith('multipart/form-data');
       const text = multipart ? '' : await request.clone().text();
       const body: unknown = multipart ? { multipart: true } : text ? JSON.parse(text) : undefined;
-      calls.push({ path, method: request.method, body });
+      calls.push({ path, method: request.method, body, query: url.searchParams });
       const route = routes[path];
       return route ? route({ method: request.method, body }) : json(404);
     })

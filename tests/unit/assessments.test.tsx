@@ -157,6 +157,66 @@ describe('the assessment builder', () => {
     );
   });
 
+  it('draws questions at random from those matching the filters, skipping ones already in it', async () => {
+    const summary = (n: number) => ({
+      id: `q${n}`,
+      reference: `Q00000${n}`,
+      type: 'MultipleChoice',
+      stem: `Question number ${n}?`,
+      marks: 1,
+      difficulty: 'Easy',
+      status: 'Active',
+      author: { id: 'cm', name: 'Wairimu Ndegwa' },
+      grades: [7],
+      subjectCodes: [],
+      updatedAt: '2026-12-01T08:00:00Z',
+    });
+    const calls = fakeApi({
+      '/api/v1/admin/assessments/a1': () => json(200, assessment()),
+      '/api/v1/reference': () => json(200, { counties: [], levels: [], grades: [] }),
+      // q1 and q2 are already in the assessment; three others match.
+      '/api/v1/admin/questions': () => json(200, page([1, 2, 3, 4, 5].map(summary))),
+    });
+    withSession(<AssessmentBuilder mode="staff" id="a1" />);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add questions' }));
+    const dialog = screen.getByRole('dialog');
+    await userEvent.click(within(dialog).getByRole('combobox', { name: /Difficulty/ }));
+    await userEvent.click(screen.getByRole('option', { name: 'Easy' }));
+    const count = within(dialog).getByLabelText(/^Draw at random/);
+    await userEvent.clear(count);
+    await userEvent.type(count, '2');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Draw questions' }));
+
+    expect(await within(dialog).findByText(/2 drawn at random and ticked/)).toBeInTheDocument();
+    const draw = calls.filter((c) => c.query.get('size') === '100');
+    expect(draw.length).toBe(1);
+    expect(draw[0]!.query.get('difficulty')).toBe('Easy');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Add 2 questions' }));
+
+    expect(screen.getByText(/4 questions, 5 marks in all/)).toBeInTheDocument();
+    // Never one already in the assessment.
+    expect(screen.getAllByRole('link', { name: 'Question number 1?' })).toHaveLength(1);
+    expect(screen.getAllByRole('link', { name: 'Question number 2?' })).toHaveLength(1);
+  });
+
+  it('draws no more than are left', async () => {
+    fakeApi({
+      '/api/v1/admin/assessments/a1': () => json(200, assessment()),
+      '/api/v1/reference': () => json(200, { counties: [], levels: [], grades: [] }),
+      '/api/v1/admin/questions': () => json(200, page([])),
+    });
+    withSession(<AssessmentBuilder mode="staff" id="a1" />);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add questions' }));
+    const dialog = screen.getByRole('dialog');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Draw questions' }));
+    expect(
+      await within(dialog).findByText('No matching questions are left to draw.')
+    ).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Add 0 questions' })).toBeDisabled();
+  });
+
   it("saves the settings and shows the API's reasons beside them", async () => {
     const calls = fakeApi({
       '/api/v1/admin/assessments/a1': () => json(200, assessment()),

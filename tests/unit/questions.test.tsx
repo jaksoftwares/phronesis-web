@@ -167,16 +167,33 @@ describe('the question bank', () => {
     await expectNoA11yViolations(container);
   });
 
-  it('shows teachers their own questions, without the staff filters', async () => {
+  it('lets teachers narrow their own questions to a grade, subject and sub-strand', async () => {
     const calls = fakeApi({
       '/api/v1/reference': () => json(200, reference),
+      '/api/v1/curriculum/grades/7/subjects/integrated_science': () => json(200, outline),
       '/api/v1/me/questions': () => json(200, page([])),
     });
     withSession(<QuestionBank mode="teacher" />);
 
     expect(await screen.findByText('No questions yet')).toBeInTheDocument();
-    expect(screen.queryByRole('combobox', { name: /Difficulty/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: /Sub-strand/ })).toBeDisabled();
+    await userEvent.click(screen.getByRole('combobox', { name: /^Grade/ }));
+    await userEvent.click(screen.getByRole('option', { name: 'Grade 7' }));
+    await userEvent.click(screen.getByRole('combobox', { name: /^Subject/ }));
+    await userEvent.click(screen.getByRole('option', { name: 'Integrated Science' }));
+    await userEvent.click(screen.getByRole('combobox', { name: /Sub-strand/ }));
+    await userEvent.click(
+      await screen.findByRole('option', { name: '1.1 Elements and Compounds' })
+    );
+
+    await waitFor(() => {
+      const last = calls.filter((c) => c.path === '/api/v1/me/questions').at(-1)!;
+      expect([last.query.get('grade'), last.query.get('subject'), last.query.get('topic')]).toEqual(
+        ['7', 'integrated_science', 'ss1']
+      );
+    });
     expect(calls.some((c) => c.path === '/api/v1/admin/questions')).toBe(false);
+    expect(screen.getByText('Nothing matches')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'New question' })).toHaveAttribute(
       'href',
       '/teach/questions/new'
