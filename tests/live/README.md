@@ -41,3 +41,11 @@ resource (teachers contribute only once their onboarding fee is paid, D-030), an
 the run reviews it and schedules it two minutes ahead, and the run waits for the scheduler to publish it
 (about three minutes). The resource is withdrawn at the end; on staging, expect withdrawn "Live check notes"
 resources in Staff Console › Content.
+The Phase 6 check opens `registration`, `library`, `learning` and `assessments` for the run and closes them
+again. The owner builds a timed test through the API (one multiple-choice question, one written answer) and
+sends it for review; an Academic Reviewer invited for the run approves and publishes it, and the owner makes
+it a free sample. A guardian and a learner register and link; the learner, on a 360 × 740 screen, takes the
+test, and the reviewer marks the written answer in Staff Console › Marking (D-032: reviewers mark until
+teachers do). The learner then sees 4 of 5 with the marker's feedback, and the guardian sees 80% in the
+learner's progress. The test and its two questions are withdrawn at the end; on staging, expect withdrawn
+"Live check test" resources and archived questions.
