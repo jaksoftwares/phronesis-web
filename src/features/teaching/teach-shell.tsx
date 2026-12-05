@@ -1,6 +1,6 @@
 'use client';
 
-import { ClipboardCheck, GraduationCap, Library, ListChecks } from 'lucide-react';
+import { ClipboardCheck, ClipboardList, GraduationCap, Library, ListChecks } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { SignedInSurface } from '@/features/identity/signed-in-surface';
 import type { NavSection } from '@/lib/navigation';
@@ -32,6 +32,13 @@ const sections: readonly NavSection[] = [
         label: 'My learners',
         href: '/teach/learners',
         icon: GraduationCap,
+        feature: 'learning',
+        permission: 'teaching.learners',
+      },
+      {
+        label: 'Assigned work',
+        href: '/teach/work',
+        icon: ClipboardList,
         feature: 'learning',
         permission: 'teaching.learners',
       },

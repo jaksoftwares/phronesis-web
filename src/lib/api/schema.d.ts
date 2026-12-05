@@ -2415,6 +2415,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/learning/assigned-work": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Work your teachers have set you: due soonest first, with how far you've got */
+        get: operations["GetMyAssignedWork"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/learning/bookmarks": {
         parameters: {
             query?: never;
@@ -3203,6 +3220,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/teacher/work": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Work you've set and not withdrawn, newest first, with how each learner is getting on */
+        get: operations["ListMyWork"];
+        put?: never;
+        /** Set a published resource as work for learners assigned to you in the subject */
+        post: operations["SetWork"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teacher/work/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Withdraw work you set. Learners stop seeing it; the record is kept */
+        delete: operations["WithdrawWork"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teacher/work/resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Published resources for a grade and subject, to set as work */
+        get: operations["ListWorkResources"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3946,6 +4015,26 @@ export interface components {
         };
         /** @enum {unknown} */
         LearnerStatus: "Active" | "Withdrawn";
+        LearnerWorkItem: {
+            /** Format: date-time */
+            dueAt: null | string;
+            /** Format: uuid */
+            id: string;
+            note: null | string;
+            reference: string;
+            /** Format: uuid */
+            resourceId: string;
+            /** Format: double */
+            scorePercent: null | number | string;
+            /** Format: date-time */
+            setAt: string;
+            state: components["schemas"]["WorkState"];
+            subjectCode: string;
+            subjectName: string;
+            teacherName: string;
+            title: string;
+            type: components["schemas"]["ResourceType"];
+        };
         /** @enum {unknown} */
         LegalDocumentKind: "Terms" | "Privacy" | "TeacherAgreement";
         LegalDocumentResponse: {
@@ -4228,6 +4317,10 @@ export interface components {
         };
         PageEnvelopeOfUserListItem: {
             data: components["schemas"]["UserListItem"][];
+            meta: components["schemas"]["PageMeta"];
+        };
+        PageEnvelopeOfWorkResource: {
+            data: components["schemas"]["WorkResource"][];
             meta: components["schemas"]["PageMeta"];
         };
         PageEnvelopeOfWorkspaceResource: {
@@ -4687,6 +4780,15 @@ export interface components {
             rightsHolder: string;
             type: components["schemas"]["LicenceType"];
         };
+        SetWorkRequest: {
+            /** Format: date-time */
+            dueAt: null | string;
+            learnerIds: string[];
+            note: null | string;
+            /** Format: uuid */
+            resourceId: string;
+            subjectCode: string;
+        };
         SignInRequest: {
             email: string;
             password: string;
@@ -4930,6 +5032,25 @@ export interface components {
         };
         /** @enum {unknown} */
         TeacherStatus: "Applicant" | "Verified" | "Onboarding" | "Active" | "Suspended" | "Revoked";
+        TeacherWorkItem: {
+            /** Format: date-time */
+            dueAt: null | string;
+            /** Format: int32 */
+            grade: number | string;
+            /** Format: uuid */
+            id: string;
+            learners: components["schemas"]["WorkLearner"][];
+            note: null | string;
+            reference: string;
+            /** Format: uuid */
+            resourceId: string;
+            /** Format: date-time */
+            setAt: string;
+            subjectCode: string;
+            subjectName: string;
+            title: string;
+            type: components["schemas"]["ResourceType"];
+        };
         TimelineEntry: {
             /** Format: date-time */
             at: string;
@@ -5054,6 +5175,24 @@ export interface components {
             payments: boolean;
             progress: boolean;
         };
+        WorkLearner: {
+            /** Format: uuid */
+            learnerId: string;
+            name: string;
+            /** Format: double */
+            scorePercent: null | number | string;
+            state: components["schemas"]["WorkState"];
+        };
+        WorkResource: {
+            access: components["schemas"]["AccessLevel"];
+            grades: (number | string)[];
+            /** Format: uuid */
+            id: string;
+            reference: string;
+            subjectCodes: string[];
+            title: string;
+            type: components["schemas"]["ResourceType"];
+        };
         WorkspaceDashboard: {
             /** Format: int32 */
             bookmarks: number | string;
@@ -5076,6 +5215,8 @@ export interface components {
             title: string;
             type: components["schemas"]["ResourceType"];
         };
+        /** @enum {unknown} */
+        WorkState: "NotStarted" | "Started" | "Done";
     };
     responses: never;
     parameters: never;
@@ -10969,6 +11110,35 @@ export interface operations {
             };
         };
     };
+    GetMyAssignedWork: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearnerWorkItem"][];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     GetBookmarks: {
         parameters: {
             query?: {
@@ -12867,6 +13037,143 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListMyWork: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherWorkItem"][];
+                };
+            };
+        };
+    };
+    SetWork: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetWorkRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherWorkItem"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    WithdrawWork: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": boolean;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListWorkResources: {
+        parameters: {
+            query: {
+                grade: number | string;
+                page?: number | string;
+                search?: string;
+                size?: number | string;
+                subject: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageEnvelopeOfWorkResource"];
                 };
             };
         };

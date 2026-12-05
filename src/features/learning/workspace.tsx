@@ -11,6 +11,7 @@ import { useApi } from '@/lib/api/provider';
 import type { components } from '@/lib/api/schema';
 import { formatDate } from '@/lib/format';
 import { useSession } from '@/lib/session/session-provider';
+import { AssignedWorkCard } from './assigned-work';
 
 type Resource = components['schemas']['WorkspaceResource'];
 type Attempt = components['schemas']['RecentAttempt'];
@@ -100,6 +101,7 @@ export function Dashboard() {
         </EmptyState>
       ) : null}
       <div className="grid max-w-6xl gap-5 lg:grid-cols-2">
+        <AssignedWorkCard />
         {d.continueLearning.length > 0 ? (
           <Card>
             <CardHeader title="Continue learning" />
