@@ -1,6 +1,7 @@
 'use client';
 
 import { UserPlus } from 'lucide-react';
+import NextLink from 'next/link';
 import { useState } from 'react';
 import { PageHeader } from '@/components/layout/app-shell';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { toast } from '@/components/ui/toast';
+import { useEnabledFeatures } from '@/features/platform/use-enabled-features';
 import { isApiError, userMessage } from '@/lib/api/errors';
 import { useApi } from '@/lib/api/provider';
 import { formatDate } from '@/lib/format';
@@ -29,6 +31,7 @@ export function FamilyHome() {
   const learners = api.query.useQuery('get', '/api/v1/me/linked-learners');
   const [editing, setEditing] = useState<LinkedLearner | null>(null);
   const [ending, setEnding] = useState<LinkedLearner | null>(null);
+  const learning = useEnabledFeatures().has('learning');
 
   const body = (() => {
     if (learners.isPending) return <Skeleton className="h-40 w-full max-w-3xl" />;
@@ -79,6 +82,20 @@ export function FamilyHome() {
                         </li>
                       ) : null}
                     </ul>
+                    {learning && l.learnerId ? (
+                      l.visibility.progress ? (
+                        <NextLink
+                          href={`/family/learners/${l.learnerId}`}
+                          className="text-body-s text-crimson font-semibold hover:underline"
+                        >
+                          See {l.name}&apos;s progress
+                        </NextLink>
+                      ) : (
+                        <p className="text-body-s text-ink-3">
+                          {l.name} keeps their progress private.
+                        </p>
+                      )
+                    ) : null}
                     <div className="mt-auto flex flex-wrap gap-2">
                       <Button
                         variant="tertiary"

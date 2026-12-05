@@ -6,7 +6,7 @@ import { SignedInSurface } from '@/features/identity/signed-in-surface';
 import type { NavSection } from '@/lib/navigation';
 
 const sections: readonly NavSection[] = [
-  { items: [{ label: 'Your learners', href: '/family', icon: Users, exact: true }] },
+  { items: [{ label: 'Your learners', href: '/family', icon: Users }] },
 ];
 
 export default function FamilyLayout({ children }: { children: ReactNode }) {

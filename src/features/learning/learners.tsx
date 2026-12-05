@@ -536,3 +536,36 @@ export function AssignedLearnerProgress({ learnerId }: { learnerId: string }) {
     </>
   );
 }
+
+/** Family → a linked learner's progress, when the link allows it (D-020). */
+export function LinkedLearnerProgress({ learnerId }: { learnerId: string }) {
+  const api = useApi();
+  const reference = useReferenceData();
+  const report = api.query.useQuery('get', '/api/v1/guardian/learners/{learnerId}/progress', {
+    params: { path: { learnerId } },
+  });
+  const crumbs = (
+    <Breadcrumbs
+      className="mb-3"
+      items={[{ label: 'Your learners', href: '/family' }, { label: 'Progress' }]}
+    />
+  );
+  if (report.isPending) return <Skeleton className="h-96 w-full max-w-5xl" />;
+  if (report.isError)
+    return (
+      <>
+        {crumbs}
+        <ErrorState error={report.error} onRetry={() => void report.refetch()} />
+      </>
+    );
+  return (
+    <>
+      {crumbs}
+      <PageHeader
+        title={`${report.data.name}'s progress`}
+        description={`${gradeName(reference.data, report.data.grade)} · how much of each subject they've finished, how their assessments went, and what they did when.`}
+      />
+      <ProgressReport report={report.data} />
+    </>
+  );
+}

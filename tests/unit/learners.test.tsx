@@ -6,9 +6,11 @@ import { Toaster } from '@/components/ui/toast';
 import {
   AssignedLearnerProgress,
   LearnerDetail,
+  LinkedLearnerProgress,
   LearnersList,
   MyLearners,
 } from '@/features/learning/learners';
+import { FamilyHome } from '@/features/people/family-home';
 import { ApiProvider } from '@/lib/api/provider';
 import type { Session, Surface } from '@/lib/session/permissions';
 import { SessionProvider } from '@/lib/session/session-provider';
@@ -258,5 +260,55 @@ describe('learners and their teachers', () => {
     });
     withSession(teacher, <MyLearners />);
     expect(await screen.findByText('No learners yet')).toBeInTheDocument();
+  });
+
+  it('lets a guardian open a linked learner’s progress only when the link allows it', async () => {
+    const guardian = person(['guardian.progress', 'guardian.links'], ['family']);
+    const link = (over: Record<string, unknown>) => ({
+      linkId: 'k1',
+      status: 'Active',
+      invitedEmail: null,
+      expiresAt: null,
+      learnerId: learner.id,
+      name: 'Brian Otieno',
+      admissionNumber: 'PH26-104233',
+      grade: 7,
+      isMinor: true,
+      relationship: 'Mother',
+      isPrimaryPayer: true,
+      visibility: { progress: true, attendance: true, payments: true },
+      ...over,
+    });
+    fakeApi({
+      '/api/v1/features': () => json(200, ['learning']),
+      '/api/v1/me/linked-learners': () =>
+        json(200, [
+          link({}),
+          link({
+            linkId: 'k2',
+            learnerId: '22222222-2222-4222-8222-222222222222',
+            name: 'Akinyi Otieno',
+            isMinor: false,
+            visibility: { progress: false, attendance: true, payments: true },
+          }),
+        ]),
+      '/api/v1/reference': () => json(200, reference),
+      [`/api/v1/guardian/learners/${learner.id}/progress`]: () => json(200, report),
+    });
+    const { container, unmount } = withSession(guardian, <FamilyHome />);
+
+    expect(
+      await screen.findByRole('link', { name: "See Brian Otieno's progress" })
+    ).toHaveAttribute('href', `/family/learners/${learner.id}`);
+    expect(screen.getByText('Akinyi Otieno keeps their progress private.')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Akinyi Otieno's progress/ })).toBeNull();
+    await expectNoA11yViolations(container);
+    unmount();
+
+    withSession(guardian, <LinkedLearnerProgress learnerId={learner.id} />);
+    expect(
+      await screen.findByRole('heading', { name: "Brian Otieno's progress" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Subjects' })).toBeInTheDocument();
   });
 });
