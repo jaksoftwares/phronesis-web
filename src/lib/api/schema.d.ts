@@ -738,6 +738,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every plan, drafts and withdrawn ones included */
+        get: operations["ListPlans"];
+        put?: never;
+        /** Set up a plan as a draft */
+        post: operations["CreatePlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/plans/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One plan */
+        get: operations["GetPlan"];
+        /** Change a plan's terms. People who already bought keep theirs */
+        put: operations["UpdatePlan"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/plans/{id}/offer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Put a draft plan on sale */
+        post: operations["OfferPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/plans/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop selling a plan. Subscriptions already bought run to their end */
+        post: operations["WithdrawPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/questions": {
         parameters: {
             query?: never;
@@ -3169,6 +3239,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The plans on sale, in comparison order, with what each grants */
+        get: operations["ListOfferedPlans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reference": {
         parameters: {
             query?: never;
@@ -3682,6 +3769,18 @@ export interface components {
         };
         CreateOutcomeRequest: {
             text: string;
+        };
+        CreatePlanRequest: {
+            audience: components["schemas"]["PlanAudience"];
+            code: string;
+            description: null | string;
+            duration: string;
+            entitlements: components["schemas"]["PlanEntitlement"][];
+            name: string;
+            /** Format: double */
+            price: number | string;
+            /** Format: int32 */
+            sortOrder: number | string;
         };
         CreateResourceRequest: {
             description: null | string;
@@ -4262,6 +4361,19 @@ export interface components {
         NoteRequest: {
             text: string;
         };
+        OfferedPlan: {
+            audience: components["schemas"]["PlanAudience"];
+            code: string;
+            currency: string;
+            description: null | string;
+            duration: string;
+            entitlements: components["schemas"]["PlanEntitlement"][];
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: double */
+            price: number | string;
+        };
         OfferingItem: {
             isArchived: boolean;
             /** Format: int32 */
@@ -4360,6 +4472,36 @@ export interface components {
         PersonName: {
             email: string;
             name: string;
+        };
+        /** @enum {unknown} */
+        PlanAudience: "Learner" | "Teacher";
+        PlanEntitlement: {
+            grades: null | (number | string)[];
+            key: string;
+            /** Format: int32 */
+            quantity: null | number | string;
+        };
+        /** @enum {unknown} */
+        PlanStatus: "Draft" | "OnSale" | "Withdrawn";
+        PlanView: {
+            audience: components["schemas"]["PlanAudience"];
+            code: string;
+            currency: string;
+            description: null | string;
+            duration: string;
+            entitlements: components["schemas"]["PlanEntitlement"][];
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: date-time */
+            offeredAt: null | string;
+            /** Format: double */
+            price: number | string;
+            /** Format: int32 */
+            sortOrder: number | string;
+            status: components["schemas"]["PlanStatus"];
+            /** Format: date-time */
+            withdrawnAt: null | string;
         };
         PrerequisiteRef: {
             /** Format: int32 */
@@ -5086,6 +5228,16 @@ export interface components {
         UpdateOutcomeRequest: {
             archived: null | boolean;
             text: null | string;
+        };
+        UpdatePlanRequest: {
+            description: null | string;
+            duration: string;
+            entitlements: components["schemas"]["PlanEntitlement"][];
+            name: string;
+            /** Format: double */
+            price: number | string;
+            /** Format: int32 */
+            sortOrder: number | string;
         };
         UpdateProfileRequest: {
             displayName: string;
@@ -6921,6 +7073,235 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PermissionResponse"][];
+                };
+            };
+        };
+    };
+    ListPlans: {
+        parameters: {
+            query?: {
+                audience?: components["schemas"]["PlanAudience"];
+                status?: components["schemas"]["PlanStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanView"][];
+                };
+            };
+        };
+    };
+    CreatePlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePlanRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    UpdatePlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePlanRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    OfferPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    WithdrawPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -12966,6 +13347,28 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListOfferedPlans: {
+        parameters: {
+            query?: {
+                audience?: components["schemas"]["PlanAudience"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferedPlan"][];
                 };
             };
         };

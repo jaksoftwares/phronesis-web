@@ -2,6 +2,7 @@ import {
   Building2,
   BookOpen,
   ClipboardCheck,
+  CreditCard,
   FileCheck,
   FileText,
   GraduationCap,
@@ -88,6 +89,17 @@ export const STAFF_SECTIONS: readonly NavSection[] = [
         icon: ListChecks,
         permission: 'content.manage',
         feature: 'assessments',
+      },
+    ],
+  },
+  {
+    title: 'Finance',
+    items: [
+      {
+        label: 'Plans',
+        href: '/staff/plans',
+        icon: CreditCard,
+        permission: 'plans.manage',
       },
     ],
   },
