@@ -583,6 +583,23 @@ export interface paths {
         patch: operations["RenameDepartment"];
         trace?: never;
     };
+    "/api/v1/admin/entitlements/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take access away now, with a reason. The record is kept */
+        post: operations["RevokeEntitlement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/feature-flags": {
         parameters: {
             query?: never;
@@ -1716,6 +1733,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/users/{userId}/entitlements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Everything a person holds or held, newest first */
+        get: operations["ListUserEntitlements"];
+        put?: never;
+        /** Grant access by hand, with a reason. Not to yourself */
+        post: operations["GrantEntitlement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/email/confirm": {
         parameters: {
             query?: never;
@@ -2358,6 +2393,23 @@ export interface paths {
         put?: never;
         /** Email a confirmation link to a new address; the account moves once it is used */
         post: operations["RequestEmailChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/entitlements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What you hold, or held: premium content, credits, licences, with how each stands */
+        get: operations["GetMyEntitlements"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3870,6 +3922,32 @@ export interface components {
             expiresAt: string;
             recoveryCodes: string[];
         };
+        /** @enum {unknown} */
+        EntitlementSource: "Subscription" | "Purchase" | "Manual";
+        /** @enum {unknown} */
+        EntitlementState: "Active" | "Scheduled" | "UsedUp" | "Ended" | "Revoked";
+        EntitlementView: {
+            /** Format: date-time */
+            endsAt: null | string;
+            grades: null | (number | string)[];
+            /** Format: uuid */
+            id: string;
+            key: string;
+            /** Format: int32 */
+            quantity: null | number | string;
+            reason: null | string;
+            /** Format: int32 */
+            remaining: null | number | string;
+            /** Format: date-time */
+            revokedAt: null | string;
+            revokedReason: null | string;
+            source: components["schemas"]["EntitlementSource"];
+            /** Format: date-time */
+            startsAt: string;
+            state: components["schemas"]["EntitlementState"];
+            /** Format: int32 */
+            used: number | string;
+        };
         ExamDetails: {
             /** Format: int32 */
             durationMinutes: number | string;
@@ -3962,6 +4040,17 @@ export interface components {
             /** Format: int32 */
             number: number | string;
             subjects: components["schemas"]["SubjectResponse"][];
+        };
+        GrantEntitlementRequest: {
+            /** Format: date-time */
+            endsAt: null | string;
+            grades: null | (number | string)[];
+            key: string;
+            /** Format: int32 */
+            quantity: null | number | string;
+            reason: string;
+            /** Format: date-time */
+            startsAt: null | string;
         };
         GuardianProfileResponse: {
             /** Format: int32 */
@@ -4845,6 +4934,9 @@ export interface components {
         };
         /** @enum {unknown} */
         ReviewStage: "Waiting" | "InReview" | "ChangesRequested" | "Decided" | null;
+        RevokeEntitlementRequest: {
+            reason: string;
+        };
         RightsEvidenceView: {
             name: string;
             /** Format: date-time */
@@ -6735,6 +6827,59 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RevokeEntitlement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevokeEntitlementRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntitlementView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9705,6 +9850,90 @@ export interface operations {
             };
         };
     };
+    ListUserEntitlements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntitlementView"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GrantEntitlement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrantEntitlementRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntitlementView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     ConfirmEmailChange: {
         parameters: {
             query?: never;
@@ -11194,6 +11423,26 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetMyEntitlements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntitlementView"][];
                 };
             };
         };

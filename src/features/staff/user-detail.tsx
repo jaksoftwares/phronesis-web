@@ -20,6 +20,7 @@ import { formatDate, formatDateTime } from '@/lib/format';
 import { roleName, STAFF_ROLES } from '@/lib/roles';
 import { can } from '@/lib/session/permissions';
 import { useSession } from '@/lib/session/session-provider';
+import { EntitlementsCard } from '@/features/commerce/entitlements';
 import { useEnabledFeatures } from '@/features/platform/use-enabled-features';
 import { AccountStatusPill } from './staff-labels';
 import { TeacherStandingCard } from './teacher-standing';
@@ -111,6 +112,10 @@ function Details({ user, onChanged }: { user: UserDetailResponse; onChanged: () 
         can(session, 'teachers.manage') &&
         features.has('teacher-applications') ? (
           <TeacherStandingCard userId={user.id} />
+        ) : null}
+
+        {can(session, 'entitlements.manage') ? (
+          <EntitlementsCard userId={user.id} name={user.displayName} />
         ) : null}
 
         {can(session, 'security.view_events') ? (

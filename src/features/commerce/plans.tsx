@@ -102,7 +102,8 @@ export function durationLabel(iso: string): string {
   return `${n} ${unit}${n === 1 ? '' : 's'}`;
 }
 
-function grantLabel(g: Grant): string {
+/** "Live session credits: 4", "Premium learning resources (Grades 7, 8)". */
+export function grantLabel(g: Pick<Grant, 'key' | 'quantity' | 'grades'>): string {
   const known = GRANTS.find((k) => k.key === g.key);
   const label = known?.label ?? g.key;
   if (g.quantity != null) return `${label}: ${Number(g.quantity)}`;
