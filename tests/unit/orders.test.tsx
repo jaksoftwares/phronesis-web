@@ -67,6 +67,9 @@ const order = {
   paidAt: null,
   closedAt: null,
   pay: { paybillNumber: '123456', account: 'PHX-10001', amount: 8000 },
+  amountPaid: 0,
+  balance: 8000,
+  settlementNote: null,
 };
 
 const page = (data: unknown[]) =>
@@ -139,6 +142,10 @@ describe('orders', () => {
       submittedAt: '2026-12-05T10:05:00Z',
       status: 'Submitted',
       proofName: 'mpesa.png',
+      checkBy: '2026-12-05T14:05:00Z',
+      confirmedAmount: null,
+      decidedAt: null,
+      rejectionReason: null,
     };
     const calls = fakeApi({
       [`/api/v1/admin/orders/${order.id}`]: () =>

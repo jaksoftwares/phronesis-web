@@ -2,6 +2,7 @@ import {
   Building2,
   BookOpen,
   ClipboardCheck,
+  Banknote,
   CreditCard,
   ReceiptText,
   FileCheck,
@@ -101,6 +102,12 @@ export const STAFF_SECTIONS: readonly NavSection[] = [
         href: '/staff/plans',
         icon: CreditCard,
         permission: 'plans.manage',
+      },
+      {
+        label: 'Payments to check',
+        href: '/staff/payments',
+        icon: Banknote,
+        permission: 'payments.confirm',
       },
       {
         label: 'Orders',

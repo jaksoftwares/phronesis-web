@@ -806,6 +806,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/orders/{id}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A paid order's receipt as a PDF */
+        get: operations["DownloadReceipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reported payments: those waiting oldest first, with when each should be checked by; or by code, reference, name or phone */
+        get: operations["ListPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payments/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm a payment against the statement. Paid in full: the plan starts and access is granted at once. Less: a part payment. Never for your own order */
+        post: operations["ConfirmPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/payments/{id}/proof": {
         parameters: {
             query?: never;
@@ -817,6 +868,23 @@ export interface paths {
         get: operations["OpenPaymentProof"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payments/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject a payment with a reason the payer sees; the code can be reported again. Never for your own order */
+        post: operations["RejectPayment"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2966,6 +3034,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/orders/{id}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The receipt for a paid order, as a PDF */
+        get: operations["DownloadMyReceipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/password": {
         parameters: {
             query?: never;
@@ -3969,6 +4054,11 @@ export interface components {
             /** Format: uuid */
             replyTo: null | string;
         };
+        ConfirmPaymentRequest: {
+            /** Format: double */
+            amount: null | number | string;
+            differenceReason: null | string;
+        };
         /** @enum {unknown} */
         ContentCheck: "CurriculumFit" | "Accuracy" | "Language" | "Rights" | "Safeguarding";
         County: {
@@ -4671,6 +4761,10 @@ export interface components {
         /** @enum {unknown} */
         OrderStatus: "AwaitingPayment" | "AwaitingConfirmation" | "Paid" | "Expired" | "Cancelled";
         OrderView: {
+            /** Format: double */
+            amountPaid: number | string;
+            /** Format: double */
+            balance: number | string;
             /** Format: date-time */
             closedAt: null | string;
             currency: string;
@@ -4691,6 +4785,7 @@ export interface components {
             payerId: string;
             payerName: string;
             reference: string;
+            settlementNote: null | string;
             status: components["schemas"]["OrderStatus"];
             /** Format: double */
             total: number | string;
@@ -4711,6 +4806,10 @@ export interface components {
         };
         PageEnvelopeOfOrderView: {
             data: components["schemas"]["OrderView"][];
+            meta: components["schemas"]["PageMeta"];
+        };
+        PageEnvelopeOfPaymentQueueItem: {
+            data: components["schemas"]["PaymentQueueItem"][];
             meta: components["schemas"]["PageMeta"];
         };
         PageEnvelopeOfQuestionSummary: {
@@ -4768,12 +4867,33 @@ export interface components {
             amount: number | string;
             paybillNumber: string;
         };
+        PaymentQueueItem: {
+            /** Format: double */
+            balance: number | string;
+            forName: string;
+            /** Format: uuid */
+            forUserId: string;
+            /** Format: double */
+            orderTotal: number | string;
+            overdue: boolean;
+            /** Format: uuid */
+            payerId: string;
+            payerName: string;
+            payment: components["schemas"]["PaymentSubmissionView"];
+            reference: string;
+        };
         /** @enum {unknown} */
         PaymentSubmissionStatus: "Submitted" | "Confirmed" | "Rejected";
         PaymentSubmissionView: {
             /** Format: double */
             amount: number | string;
+            /** Format: date-time */
+            checkBy: string;
             code: string;
+            /** Format: double */
+            confirmedAmount: null | number | string;
+            /** Format: date-time */
+            decidedAt: null | string;
             /** Format: uuid */
             id: string;
             /** Format: uuid */
@@ -4782,6 +4902,7 @@ export interface components {
             paidAt: string;
             phone: string;
             proofName: null | string;
+            rejectionReason: null | string;
             status: components["schemas"]["PaymentSubmissionStatus"];
             /** Format: date-time */
             submittedAt: string;
@@ -4988,6 +5109,9 @@ export interface components {
         };
         RegistrationResponse: {
             email: string;
+        };
+        RejectPaymentRequest: {
+            reason: string;
         };
         RejectResourceRequest: {
             reason: string;
@@ -7565,6 +7689,122 @@ export interface operations {
             };
         };
     };
+    DownloadReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListPayments: {
+        parameters: {
+            query?: {
+                page?: number | string;
+                search?: string;
+                size?: number | string;
+                status?: components["schemas"]["PaymentSubmissionStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageEnvelopeOfPaymentQueueItem"];
+                };
+            };
+        };
+    };
+    ConfirmPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmPaymentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     OpenPaymentProof: {
         parameters: {
             query?: never;
@@ -7578,6 +7818,68 @@ export interface operations {
         responses: {
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RejectPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectPaymentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -12912,6 +13214,35 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    DownloadMyReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

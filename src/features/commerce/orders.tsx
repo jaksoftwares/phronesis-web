@@ -5,6 +5,8 @@ import NextLink from 'next/link';
 import { useState } from 'react';
 import { PageHeader } from '@/components/layout/app-shell';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/choice';
+import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog';
 import {
   Card,
   CardBody,
@@ -14,13 +16,14 @@ import {
   type Tone,
 } from '@/components/ui/display';
 import { Field } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { Input, Textarea } from '@/components/ui/input';
 import { Breadcrumbs, Pagination } from '@/components/ui/navigation';
 import { Select } from '@/components/ui/select';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { DataTable, type Column } from '@/components/ui/table';
 import { toast } from '@/components/ui/toast';
-import { userMessage } from '@/lib/api/errors';
+import { isApiError, userMessage, type FieldErrors } from '@/lib/api/errors';
+import { usePermission, useSession } from '@/lib/session/session-provider';
 import { useApi } from '@/lib/api/provider';
 import type { components } from '@/lib/api/schema';
 import { formatDateTime, formatKes } from '@/lib/format';
@@ -77,6 +80,24 @@ export function useInvoiceDownload(
         parseAs: 'blob',
       });
       await save(response, data, `Phronesis invoice ${order.reference}.pdf`);
+    } catch (e) {
+      toast.error(userMessage(e));
+    }
+  };
+}
+
+/** Saves a paid order's receipt PDF. */
+export function useReceiptDownload(
+  path: '/api/v1/admin/orders/{id}/receipt' | '/api/v1/me/orders/{id}/receipt'
+) {
+  const api = useApi();
+  return async (order: Pick<OrderView, 'id' | 'reference'>) => {
+    try {
+      const { data, response } = await api.fetch.GET(path, {
+        params: { path: { id: order.id } },
+        parseAs: 'blob',
+      });
+      await save(response, data, `Phronesis receipt ${order.reference}.pdf`);
     } catch (e) {
       toast.error(userMessage(e));
     }
@@ -235,6 +256,7 @@ export function OrderDetail({ id }: { id: string }) {
     params: { path: { id } },
   });
   const download = useInvoiceDownload('/api/v1/admin/orders/{id}/invoice');
+  const receipt = useReceiptDownload('/api/v1/admin/orders/{id}/receipt');
   const o = order.data;
 
   return (
@@ -251,13 +273,24 @@ export function OrderDetail({ id }: { id: string }) {
           <PageHeader
             title={`Invoice ${o.reference}`}
             actions={
-              <Button
-                variant="secondary"
-                leadingIcon={<Download aria-hidden="true" />}
-                onClick={() => void download(o)}
-              >
-                Download invoice
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                {o.status === 'Paid' ? (
+                  <Button
+                    variant="secondary"
+                    leadingIcon={<Download aria-hidden="true" />}
+                    onClick={() => void receipt(o)}
+                  >
+                    Download receipt
+                  </Button>
+                ) : null}
+                <Button
+                  variant="secondary"
+                  leadingIcon={<Download aria-hidden="true" />}
+                  onClick={() => void download(o)}
+                >
+                  Download invoice
+                </Button>
+              </div>
             }
           />
           <div className="flex max-w-3xl flex-col gap-6">
@@ -277,6 +310,15 @@ export function OrderDetail({ id }: { id: string }) {
                     {formatDateTime(o.dueAt)}
                   </Row>
                   {o.paidAt ? <Row label="Paid">{formatDateTime(o.paidAt)}</Row> : null}
+                  {Number(o.amountPaid) > 0 ? (
+                    <Row label="Received">
+                      {formatKes(o.amountPaid)}
+                      {Number(o.balance) > 0 ? ` (${formatKes(o.balance)} still to pay)` : null}
+                    </Row>
+                  ) : null}
+                  {o.settlementNote ? (
+                    <Row label="Settled by finance">{o.settlementNote}</Row>
+                  ) : null}
                   {o.closedAt && o.status !== 'Paid' ? (
                     <Row label={o.status === 'Cancelled' ? 'Cancelled' : 'Expired'}>
                       {formatDateTime(o.closedAt)}
@@ -315,7 +357,7 @@ export function OrderDetail({ id }: { id: string }) {
                 </ul>
               </CardBody>
             </Card>
-            <PaymentsCard orderId={o.id} />
+            <PaymentsCard order={o} onDecided={() => void order.refetch()} />
           </div>
         </>
       ) : null}
@@ -324,11 +366,18 @@ export function OrderDetail({ id }: { id: string }) {
 }
 
 /** The M-PESA payments reported against the order, with any proof attached. */
-function PaymentsCard({ orderId }: { orderId: string }) {
+function PaymentsCard({ order, onDecided }: { order: OrderView; onDecided: () => void }) {
   const api = useApi();
+  const { session } = useSession();
+  const canDecide = usePermission('payments.confirm');
+  const mine = session?.user.id === order.payerId || session?.user.id === order.forUserId;
   const payments = api.query.useQuery('get', '/api/v1/admin/orders/{id}/payments', {
-    params: { path: { id: orderId } },
+    params: { path: { id: order.id } },
   });
+  const decided = () => {
+    void payments.refetch();
+    onDecided();
+  };
 
   async function openProof(p: PaymentView) {
     try {
@@ -371,23 +420,219 @@ function PaymentsCard({ orderId }: { orderId: string }) {
                   </span>
                   <span className="text-body-s text-ink-3">
                     Reported {formatDateTime(p.submittedAt)}
+                    {p.status === 'Submitted' ? ` · check by ${formatDateTime(p.checkBy)}` : null}
                   </span>
+                  {p.status === 'Confirmed' && p.confirmedAmount != null ? (
+                    <span className="text-body-s text-ink-2">
+                      Confirmed {formatKes(p.confirmedAmount)} received
+                    </span>
+                  ) : null}
+                  {p.rejectionReason ? (
+                    <span className="text-body-s text-ink-2">Rejected: {p.rejectionReason}</span>
+                  ) : null}
                 </div>
-                {p.proofName ? (
-                  <Button
-                    variant="neutral"
-                    size="sm"
-                    leadingIcon={<Paperclip aria-hidden="true" />}
-                    onClick={() => void openProof(p)}
-                  >
-                    Open proof
-                  </Button>
-                ) : null}
+                <div className="flex flex-wrap gap-2">
+                  {p.proofName ? (
+                    <Button
+                      variant="neutral"
+                      size="sm"
+                      leadingIcon={<Paperclip aria-hidden="true" />}
+                      onClick={() => void openProof(p)}
+                    >
+                      Open proof
+                    </Button>
+                  ) : null}
+                  {p.status === 'Submitted' && canDecide && !mine ? (
+                    <>
+                      <ConfirmPaymentButton payment={p} order={order} onDone={decided} />
+                      <RejectPaymentButton payment={p} onDone={decided} />
+                    </>
+                  ) : null}
+                </div>
               </li>
             ))}
           </ul>
         )}
       </CardBody>
     </Card>
+  );
+}
+
+/** Confirm against the Paybill statement: the amount received, and a reason when settling for a different total. */
+function ConfirmPaymentButton({
+  payment,
+  order,
+  onDone,
+}: {
+  payment: PaymentView;
+  order: OrderView;
+  onDone: () => void;
+}) {
+  const api = useApi();
+  const [open, setOpen] = useState(false);
+  const [amount, setAmount] = useState(String(Number(payment.amount)));
+  const [settle, setSettle] = useState(false);
+  const [reason, setReason] = useState('');
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [busy, setBusy] = useState(false);
+  const received = Number(amount);
+  const balance = Number(order.balance);
+  const short = Number.isFinite(received) && received > 0 && received < balance;
+  const over = Number.isFinite(received) && received > balance;
+  const needsReason = over || (short && settle);
+
+  async function confirm() {
+    setBusy(true);
+    setErrors({});
+    try {
+      const result = await api.fetch.POST('/api/v1/admin/payments/{id}/confirm', {
+        params: { path: { id: payment.id } },
+        body: { amount: received, differenceReason: needsReason ? reason.trim() : null },
+      });
+      toast.success(
+        result.data?.status === 'Paid'
+          ? `${order.reference} is paid. Access is granted now.`
+          : `Part payment recorded. ${formatKes(result.data?.balance ?? 0)} still to pay.`
+      );
+      setOpen(false);
+      onDone();
+    } catch (e) {
+      if (isApiError(e) && e.isValidation) setErrors(e.fieldErrors);
+      else toast.error(userMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => !busy && setOpen(next)}>
+      <Button size="sm" onClick={() => setOpen(true)}>
+        Confirm
+      </Button>
+      <DialogContent
+        title={`Confirm ${payment.code}?`}
+        description={`Check the code on the Paybill statement first. ${formatKes(order.balance)} is owed on ${order.reference}.`}
+        footer={
+          <>
+            <DialogClose asChild>
+              <Button variant="neutral" disabled={busy}>
+                Cancel
+              </Button>
+            </DialogClose>
+            <Button loading={busy} onClick={() => void confirm()}>
+              Confirm payment
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-4">
+          <Field
+            label="Amount received (KES)"
+            required
+            hint="As shown on the statement."
+            error={errors.amount?.[0]}
+            className="w-48"
+          >
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={1}
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+            />
+          </Field>
+          {short ? (
+            <Checkbox
+              label="Accept as payment in full"
+              description={`Otherwise it is a part payment and ${formatKes(balance - received)} stays owed.`}
+              checked={settle}
+              onCheckedChange={(c) => setSettle(c === true)}
+            />
+          ) : null}
+          {needsReason ? (
+            <Field
+              label="Why the difference is accepted"
+              required
+              hint={
+                over ? 'More than is owed, e.g. a refund is due.' : 'e.g. M-PESA charges deducted.'
+              }
+              error={errors.differenceReason?.[0]}
+            >
+              <Textarea
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                rows={2}
+                maxLength={500}
+              />
+            </Field>
+          ) : null}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function RejectPaymentButton({ payment, onDone }: { payment: PaymentView; onDone: () => void }) {
+  const api = useApi();
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function reject() {
+    if (!reason.trim()) {
+      setError('Say why. The payer sees it.');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      await api.fetch.POST('/api/v1/admin/payments/{id}/reject', {
+        params: { path: { id: payment.id } },
+        body: { reason: reason.trim() },
+      });
+      toast.success(`${payment.code} rejected. The payer is told why.`);
+      setOpen(false);
+      onDone();
+    } catch (e) {
+      setError(isApiError(e) ? (e.fieldErrors.reason?.[0] ?? e.message) : userMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => !busy && setOpen(next)}>
+      <Button variant="neutral" size="sm" onClick={() => setOpen(true)}>
+        Reject
+      </Button>
+      <DialogContent
+        size="sm"
+        title={`Reject ${payment.code}?`}
+        description="The payer is emailed your reason and can report the payment again."
+        footer={
+          <>
+            <DialogClose asChild>
+              <Button variant="neutral" disabled={busy}>
+                Cancel
+              </Button>
+            </DialogClose>
+            <Button variant="destructive" loading={busy} onClick={() => void reject()}>
+              Reject payment
+            </Button>
+          </>
+        }
+      >
+        <Field label="Reason" required hint="Seen by the payer." error={error}>
+          <Textarea
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            rows={3}
+            maxLength={500}
+            placeholder="e.g. The code isn't on the Paybill statement."
+          />
+        </Field>
+      </DialogContent>
+    </Dialog>
   );
 }
