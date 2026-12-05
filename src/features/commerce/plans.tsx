@@ -22,6 +22,7 @@ import { isApiError, userMessage, type FieldErrors } from '@/lib/api/errors';
 import { useApi } from '@/lib/api/provider';
 import type { components } from '@/lib/api/schema';
 import { formatDate, formatKes } from '@/lib/format';
+import { FeesCard } from './fees';
 
 type PlanView = components['schemas']['PlanView'];
 type Audience = components['schemas']['PlanAudience'];
@@ -229,6 +230,7 @@ export function PlansList() {
           </EmptyState>
         }
       />
+      <FeesCard />
     </>
   );
 }

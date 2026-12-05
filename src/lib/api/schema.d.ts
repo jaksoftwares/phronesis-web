@@ -634,6 +634,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/fees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One-off fees and their prices; a fee without a price can't be paid yet */
+        get: operations["ListFees"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/fees/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set a fee's price. Invoices already issued keep theirs */
+        put: operations["SetFeePrice"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/grading": {
         parameters: {
             query?: never;
@@ -3119,6 +3153,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/orders/onboarding-fee": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approved teachers: the onboarding fee invoice with how to pay. Asking again returns the open one */
+        post: operations["PayOnboardingFee"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/password": {
         parameters: {
             query?: never;
@@ -4348,6 +4399,17 @@ export interface components {
             phase: number | string;
         };
         /** @enum {unknown} */
+        FeeKind: "TeacherOnboarding";
+        FeeView: {
+            /** Format: date-time */
+            changedAt: null | string;
+            currency: string;
+            kind: components["schemas"]["FeeKind"];
+            name: string;
+            /** Format: double */
+            price: null | number | string;
+        };
+        /** @enum {unknown} */
         FileAccessMode: "View" | "Preview" | "Download";
         FileLink: {
             /** Format: date-time */
@@ -4822,6 +4884,13 @@ export interface components {
         OfferingRequest: {
             offered: boolean;
         };
+        OnboardingFeeStatus: {
+            /** Format: double */
+            amount: null | number | string;
+            currency: string;
+            /** Format: uuid */
+            orderId: null | string;
+        };
         OptionInput: {
             correct: boolean;
             text: string;
@@ -4833,7 +4902,7 @@ export interface components {
             text: string;
         };
         /** @enum {unknown} */
-        OrderItemType: "Plan";
+        OrderItemType: "Plan" | "Fee";
         OrderItemView: {
             code: string;
             description: string;
@@ -5466,6 +5535,10 @@ export interface components {
         SetFeatureFlagRequest: {
             enabled: boolean;
         };
+        SetFeePriceRequest: {
+            /** Format: double */
+            price: number | string;
+        };
         SetLicenceRequest: {
             /** Format: date */
             expiresOn: null | string;
@@ -5720,6 +5793,7 @@ export interface components {
             agreementTitle: null | string;
             /** Format: int32 */
             agreementVersion: null | number | string;
+            fee: null | components["schemas"]["OnboardingFeeStatus"];
             feePaid: boolean;
         };
         TeacherQualification: {
@@ -7430,6 +7504,61 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListFees: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeView"][];
+                };
+            };
+        };
+    };
+    SetFeePrice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: components["schemas"]["FeeKind"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetFeePriceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
             };
         };
@@ -13570,6 +13699,35 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    PayOnboardingFee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderView"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

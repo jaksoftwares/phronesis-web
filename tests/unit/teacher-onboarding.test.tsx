@@ -13,8 +13,10 @@ import { tokenStore } from '@/lib/session/token-store';
 import { expectNoA11yViolations } from '../axe';
 import { fakeApi, json, ORIGIN, problem } from './fake-api';
 
+const push = vi.hoisted(() => vi.fn());
+
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
+  useRouter: () => ({ replace: vi.fn(), push }),
   useSearchParams: () => new URLSearchParams(),
   usePathname: () => '/teach',
 }));
@@ -62,6 +64,7 @@ const approved = (overrides: Partial<TeacherApplication> = {}): TeacherApplicati
     agreementAccepted: false,
     agreementAcceptedAt: null,
     feePaid: false,
+    fee: null,
   },
   standingReason: null,
   ...overrides,
@@ -84,11 +87,59 @@ describe('onboarding in the Teacher Arena', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Accept the agreement' }));
     expect(screen.getByText('Tick the box to accept the agreement.')).toBeInTheDocument();
-    expect(calls).toHaveLength(0);
+    expect(calls.filter((c) => c.method === 'POST')).toHaveLength(0);
 
     await userEvent.click(screen.getByRole('checkbox', { name: /I have read and accept/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Accept the agreement' }));
-    await waitFor(() => expect(calls[0]?.body).toEqual({ version: 2 }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ version: 2 })
+    );
+  });
+
+  it('once payments are released, gets the onboarding fee invoice and opens it', async () => {
+    const calls = fakeApi({
+      '/api/v1/features': () => json(200, ['plans']),
+      '/api/v1/me/orders/onboarding-fee': () => json(200, { id: 'o1' }),
+    });
+    const priced = approved({
+      teacherStatus: 'Onboarding',
+      onboarding: {
+        agreementVersion: 2,
+        agreementTitle: 'Teacher agreement',
+        agreementAccepted: true,
+        agreementAcceptedAt: '2026-12-01T08:00:00Z',
+        feePaid: false,
+        fee: { amount: 1500, currency: 'KES', orderId: null },
+      },
+    });
+    const { container } = withSession(<OnboardingCard application={priced} />);
+
+    expect(await screen.findByText(/KES 1,500, paid once on M-PESA/)).toBeInTheDocument();
+    await expectNoA11yViolations(container);
+    await userEvent.click(screen.getByRole('button', { name: 'Get your invoice' }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/account/orders/o1'));
+    expect(calls.some((c) => c.path === '/api/v1/me/orders/onboarding-fee')).toBe(true);
+  });
+
+  it('links an invoice already issued, and says nothing about paying until payments are released', async () => {
+    fakeApi({ '/api/v1/features': () => json(200, ['plans']) });
+    const fee = { amount: 1500, currency: 'KES', orderId: 'o9' };
+    const onboarding = { ...approved().onboarding!, agreementAccepted: true, fee };
+    const { unmount } = withSession(
+      <OnboardingCard application={approved({ teacherStatus: 'Onboarding', onboarding })} />
+    );
+    expect(await screen.findByRole('link', { name: 'See your invoice' })).toHaveAttribute(
+      'href',
+      '/account/orders/o9'
+    );
+    unmount();
+
+    fakeApi({ '/api/v1/features': () => json(200, []) });
+    withSession(
+      <OnboardingCard application={approved({ teacherStatus: 'Onboarding', onboarding })} />
+    );
+    expect(await screen.findByText(/Phronesis will contact you/)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'See your invoice' })).not.toBeInTheDocument();
   });
 
   it("says so when the agreement isn't published yet", () => {
@@ -102,6 +153,7 @@ describe('onboarding in the Teacher Arena', () => {
             agreementAccepted: false,
             agreementAcceptedAt: null,
             feePaid: false,
+            fee: null,
           },
         })}
       />
