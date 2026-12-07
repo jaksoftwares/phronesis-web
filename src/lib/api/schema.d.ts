@@ -5778,6 +5778,7 @@ export interface components {
             changedAt: null | string;
             /** Format: date-time */
             endsAt: string;
+            holderName?: null | string;
             /** Format: uuid */
             id: string;
             /** Format: uuid */

@@ -30,6 +30,9 @@ const MODULE_ROUTES: readonly (readonly [prefix: string, features: string | read
     ['/learn/library', 'library'],
     ['/learn/attempts', 'assessments'],
     ['/learn/progress', 'learning'],
+    ['/plans', 'plans'],
+    ['/account/orders', 'plans'],
+    ['/account/subscriptions', 'plans'],
     // The learner's home: /learn itself (anything more specific matched above).
     ['/learn', 'learning'],
   ];
