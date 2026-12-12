@@ -1614,6 +1614,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/store/downloads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The downloads log: every opening of a bought paper, newest first, by paper or person; flagged=true for links opened in several places and bursts */
+        get: operations["ListStoreDownloads"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/store/marking-scheme-requests": {
         parameters: {
             query?: never;
@@ -1797,6 +1814,23 @@ export interface paths {
         put?: never;
         /** Take a product out of the catalogue; still sold to people with the link */
         post: operations["UnlistStoreProduct"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/store/sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Store orders (papers, bundles, marking schemes), newest first, by reference, buyer name or email, and status */
+        get: operations["ListStoreSales"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2560,7 +2594,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Open a bought paper through a link the API issued: a personalised, watermarked copy, logged; downloads are counted */
+        /** Open a bought paper through a link the API issued: a personalised, watermarked copy, logged; downloads are counted. A link opened from too many places is refused */
         get: operations["OpenPurchasedFile"];
         put?: never;
         post?: never;
@@ -5603,6 +5637,10 @@ export interface components {
             data: components["schemas"]["SecurityEventItem"][];
             meta: components["schemas"]["PageMeta"];
         };
+        PageEnvelopeOfStoreDownloadView: {
+            data: components["schemas"]["StoreDownloadView"][];
+            meta: components["schemas"]["PageMeta"];
+        };
         PageEnvelopeOfStoreListing: {
             data: components["schemas"]["StoreListing"][];
             meta: components["schemas"]["PageMeta"];
@@ -6315,6 +6353,28 @@ export interface components {
         };
         StartVideoUploadRequest: {
             kind: components["schemas"]["VideoKind"];
+        };
+        /** @enum {unknown} */
+        StoreDownloadConcern: "None" | "SharedLink" | "Burst";
+        StoreDownloadView: {
+            /** Format: date-time */
+            at: string;
+            concern: components["schemas"]["StoreDownloadConcern"];
+            email: string;
+            /** Format: uuid */
+            id: string;
+            ipAddress: null | string;
+            mode: components["schemas"]["StoreFileMode"];
+            name: string;
+            orderReference: null | string;
+            /** Format: uuid */
+            paperId: string;
+            paperReference: string;
+            paperTitle: string;
+            /** Format: uuid */
+            userId: string;
+            /** Format: int32 */
+            version: number | string;
         };
         StoreFacetCounts: {
             examKinds: components["schemas"]["ExamKindFacetCount"][];
@@ -10963,6 +11023,32 @@ export interface operations {
             };
         };
     };
+    ListStoreDownloads: {
+        parameters: {
+            query?: {
+                flagged?: boolean;
+                page?: number | string;
+                paperId?: string;
+                size?: number | string;
+                userId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageEnvelopeOfStoreDownloadView"];
+                };
+            };
+        };
+    };
     ListMarkingSchemeRequests: {
         parameters: {
             query?: {
@@ -11456,6 +11542,31 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListStoreSales: {
+        parameters: {
+            query?: {
+                page?: number | string;
+                search?: string;
+                size?: number | string;
+                status?: components["schemas"]["OrderStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageEnvelopeOfOrderView"];
                 };
             };
         };
@@ -13304,6 +13415,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
             };
             /** @description Not Found */
             404: {
