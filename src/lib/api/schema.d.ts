@@ -2827,6 +2827,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/buyer-details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your name, email, phone and county as printed on papers you buy; until saved, details from your profile are offered */
+        get: operations["GetMyBuyerDetails"];
+        /** Save the phone number and county checkout needs */
+        put: operations["SaveMyBuyerDetails"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/cart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your cart: each product at today's price, the total, papers held by two products, and whether you can check out */
+        get: operations["GetMyCart"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/cart/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check out the cart into one order and invoice, for you or a linked learner; returns the invoice with how to pay */
+        post: operations["CheckOutCart"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/cart/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Put products in your cart (each once). Products no longer on sale are skipped; refused if none is on sale */
+        post: operations["AddToCart"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/cart/items/{productId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Take a product out of your cart */
+        delete: operations["RemoveFromCart"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/email": {
         parameters: {
             query?: never;
@@ -4132,13 +4218,16 @@ export interface components {
         /** @enum {unknown} */
         AccountStatus: "PendingVerification" | "Active" | "Suspended" | "Deactivated";
         /** @enum {unknown} */
-        AccountType: "Learner" | "Guardian" | "Teacher";
+        AccountType: "Learner" | "Guardian" | "Teacher" | "Buyer";
         /** @enum {unknown} */
         ActivityKind: "Opened" | "TimeSpent" | "Completed";
         ActivityRequest: {
             kind: components["schemas"]["ActivityKind"];
             /** Format: int32 */
             seconds: null | number | string;
+        };
+        AddToCartRequest: {
+            productIds: string[];
         };
         AgreementVersion: {
             kind: components["schemas"]["LegalDocumentKind"];
@@ -4402,6 +4491,45 @@ export interface components {
             /** Format: int32 */
             totalMarks: number | string;
         };
+        BuyerDetailsView: {
+            /** Format: int32 */
+            countyCode: null | number | string;
+            email: string;
+            name: string;
+            phoneNumber: null | string;
+            saved: boolean;
+        };
+        CartLineView: {
+            /** Format: date-time */
+            addedAt: string;
+            available: boolean;
+            kind: components["schemas"]["StoreProductKind"];
+            /** Format: int32 */
+            papers: number | string;
+            /** Format: double */
+            price: number | string;
+            /** Format: double */
+            priceNow: number | string;
+            /** Format: uuid */
+            productId: string;
+            saleOn: boolean;
+            slug: string;
+            title: string;
+        };
+        CartOverlap: {
+            /** Format: uuid */
+            paperId: string;
+            products: string[];
+        };
+        CartView: {
+            canCheckOut?: boolean;
+            currency: string;
+            hasBuyerDetails: boolean;
+            lines: components["schemas"]["CartLineView"][];
+            overlaps: components["schemas"]["CartOverlap"][];
+            /** Format: double */
+            total: number | string;
+        };
         ChangeEmailRequest: {
             currentPassword: string;
             newEmail: string;
@@ -4419,6 +4547,10 @@ export interface components {
         };
         ChecklistRequest: {
             checks: components["schemas"]["ReviewCheck"][];
+        };
+        CheckOutRequest: {
+            /** Format: uuid */
+            forLearnerId: null | string;
         };
         ChecksRequest: {
             checks: components["schemas"]["ContentCheck"][];
@@ -5201,7 +5333,7 @@ export interface components {
             text: string;
         };
         /** @enum {unknown} */
-        OrderItemType: "Plan" | "Fee";
+        OrderItemType: "Plan" | "Fee" | "StoreProduct";
         OrderItemView: {
             code: string;
             description: string;
@@ -5844,6 +5976,11 @@ export interface components {
             name: string;
             permissions: string[];
             requiresMfa: boolean;
+        };
+        SaveBuyerDetailsRequest: {
+            /** Format: int32 */
+            countyCode: number | string;
+            phoneNumber: string;
         };
         SaveMyGuardianProfile: {
             /** Format: int32 */
@@ -13580,6 +13717,194 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetMyBuyerDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuyerDetailsView"];
+                };
+            };
+        };
+    };
+    SaveMyBuyerDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveBuyerDetailsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuyerDetailsView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    GetMyCart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartView"];
+                };
+            };
+        };
+    };
+    CheckOutCart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": null | components["schemas"]["CheckOutRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderView"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AddToCart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddToCartRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RemoveFromCart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartView"];
                 };
             };
         };
