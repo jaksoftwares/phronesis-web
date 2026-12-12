@@ -2,6 +2,7 @@ import NextLink from 'next/link';
 import { Badge } from '@/components/ui/display';
 import { formatDate, formatKes } from '@/lib/format';
 import { listingFacts } from './store-catalogue';
+import { AddToCart } from './cart';
 import { PaperPreview } from './paper-preview';
 import {
   EXAM_KINDS,
@@ -56,7 +57,7 @@ function PaperRow({
         <p className="text-body-s text-ink-2 mt-1">{paperFacts(p)}</p>
         <p className="text-body-s text-ink-3 mt-1">
           {pages === 1 ? '1 page' : `${pages} pages`}
-          {p.hasMarkingScheme ? ' · Marking scheme included' : ''}
+          {p.hasMarkingScheme ? ' · Has a marking scheme' : ''}
           <span className="sr-only"> · Reference </span>
           <span aria-hidden="true"> · </span>
           <span className="font-mono">{p.reference}</span>
@@ -152,10 +153,22 @@ export function StoreProduct({
                 {p.saleEndsAt ? ` · Sale ends ${formatDate(p.saleEndsAt)}` : ''}
               </p>
             ) : null}
+            <div className="mt-5">
+              <AddToCart productId={p.id} slug={p.slug} title={p.title} />
+            </div>
             <p className="text-body-s text-ink-2 mt-4">
-              Each paper is a PDF
-              {page.papers.some((x) => x.hasMarkingScheme) ? ', with its marking scheme' : ''}.
+              Each paper is a PDF with your name and order number on every page. View it online any
+              time, and download it a set number of times.
             </p>
+            {page.papers.some((x) => x.hasMarkingScheme) ? (
+              <p className="text-body-s text-ink-2 mt-2">
+                {page.markingSchemesIncluded
+                  ? 'Marking schemes are included: ask for them from your papers once bought.'
+                  : page.markingSchemePrice != null
+                    ? `Marking schemes on request, ${formatKes(page.markingSchemePrice)} each.`
+                    : 'Marking schemes on request, once you have the paper.'}
+              </p>
+            ) : null}
           </div>
         </aside>
       </article>

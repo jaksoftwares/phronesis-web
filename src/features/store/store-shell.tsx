@@ -1,8 +1,7 @@
-import NextLink from 'next/link';
 import type { ReactNode } from 'react';
 import { PublicShell } from '@/components/layout/public-shell';
-import { buttonVariants } from '@/components/ui/button';
 import type { NavItem } from '@/lib/navigation';
+import { StoreHeaderActions } from './cart';
 
 const NAV: readonly NavItem[] = [{ label: 'Exam papers', href: '/exams' }];
 
@@ -15,15 +14,7 @@ const FOOTER: readonly NavItem[] = [
 /** The public frame around the exam papers store. */
 export function StoreShell({ children }: { children: ReactNode }) {
   return (
-    <PublicShell
-      nav={NAV}
-      footerLinks={FOOTER}
-      headerActions={
-        <NextLink href="/login" className={buttonVariants({ variant: 'neutral', size: 'sm' })}>
-          Sign in
-        </NextLink>
-      }
-    >
+    <PublicShell nav={NAV} footerLinks={FOOTER} headerActions={<StoreHeaderActions />}>
       <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6 sm:py-12">{children}</div>
     </PublicShell>
   );

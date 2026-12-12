@@ -329,11 +329,26 @@ describe('order history and subscriptions', () => {
   });
 
   it('points to plans when there are no orders', async () => {
-    fakeApi({ '/api/v1/me/orders': () => json(200, []) });
+    fakeApi({
+      '/api/v1/me/orders': () => json(200, []),
+      '/api/v1/features': () => json(200, ['plans', 'exam-store']),
+    });
     as(learner, <MyOrders />);
     expect(await screen.findByRole('link', { name: 'See plans' })).toHaveAttribute(
       'href',
       '/plans'
+    );
+  });
+
+  it('points to the exam papers store when only the store is open', async () => {
+    fakeApi({
+      '/api/v1/me/orders': () => json(200, []),
+      '/api/v1/features': () => json(200, ['exam-store']),
+    });
+    as(learner, <MyOrders />);
+    expect(await screen.findByRole('link', { name: 'Browse exam papers' })).toHaveAttribute(
+      'href',
+      '/exams'
     );
   });
 

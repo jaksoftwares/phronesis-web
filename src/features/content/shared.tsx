@@ -13,6 +13,38 @@ import { formatDate, formatDateTime } from '@/lib/format';
 import { VERSION_STATUS, type FileLink, type Resource } from './content';
 
 const FILE_ROUTE = '/api/v1/files/resources/';
+const PURCHASE_ROUTE = '/api/v1/files/purchases/';
+
+/** The file behind a link: a library file, or a personalised copy of a paper bought from the store. */
+async function fetchFile(api: ReturnType<typeof useApi>, link: FileLink): Promise<Blob> {
+  if (link.url.startsWith(PURCHASE_ROUTE)) {
+    const { data } = await api.fetch.GET('/api/v1/files/purchases/{token}', {
+      params: { path: { token: link.url.slice(PURCHASE_ROUTE.length) } },
+      parseAs: 'blob',
+    });
+    return data as Blob;
+  }
+  const { data } = await api.fetch.GET('/api/v1/files/resources/{token}', {
+    params: { path: { token: link.url.slice(FILE_ROUTE.length) } },
+    parseAs: 'blob',
+  });
+  return data as Blob;
+}
+
+/** Downloads a file behind a link: fetched with the session, then saved under <paramref name="fileName" />. */
+export async function saveFile(api: ReturnType<typeof useApi>, link: FileLink, fileName: string) {
+  const url = URL.createObjectURL(await fetchFile(api, link));
+  try {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  }
+}
 
 /**
  * Shows a resource's document or video through a short-lived link from <paramref name="load" />. A document
@@ -51,12 +83,9 @@ export function FileView({
         return;
       }
 
-      const { data } = await api.fetch.GET('/api/v1/files/resources/{token}', {
-        params: { path: { token: link.url.slice(FILE_ROUTE.length) } },
-        parseAs: 'blob',
-      });
+      const data = await fetchFile(api, link);
       if (cancelled) return;
-      objectUrl = URL.createObjectURL(data as Blob);
+      objectUrl = URL.createObjectURL(data);
       setShown({ for: viewKey, link, url: objectUrl });
     })().catch((e: unknown) => {
       if (!cancelled) setShown({ for: viewKey, error: userMessage(e) });

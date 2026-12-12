@@ -17,7 +17,7 @@ import { newPassword, PASSWORD_HINT } from './password-fields';
 import { ResendVerification } from './resend-verification';
 
 const schema = z.object({
-  accountType: z.enum(['Learner', 'Guardian', 'Teacher'], {
+  accountType: z.enum(['Learner', 'Guardian', 'Teacher', 'Buyer'], {
     error: 'Choose who the account is for.',
   }),
   displayName: z
@@ -45,12 +45,15 @@ export function RegisterForm({
   terms,
   privacy,
   teachersOpen = false,
+  buyersOpen = false,
   initialAccountType,
 }: {
   terms: PublishedVersion;
   privacy: PublishedVersion;
   /** Teacher applications are released: offer the teacher account type. */
   teachersOpen?: boolean;
+  /** The exam papers store is open: offer an account just for buying papers. */
+  buyersOpen?: boolean;
   initialAccountType?: RegisterValues['accountType'];
 }) {
   const api = useApi();
@@ -158,6 +161,15 @@ export function RegisterForm({
                         label: "I'm a teacher",
                         description:
                           'Apply to teach. We check every application before anyone teaches.',
+                      },
+                    ]
+                  : []),
+                ...(buyersOpen
+                  ? [
+                      {
+                        value: 'Buyer',
+                        label: "I'm here to buy exam papers",
+                        description: 'Buy past papers and marking schemes from the store.',
                       },
                     ]
                   : []),

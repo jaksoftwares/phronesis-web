@@ -20,13 +20,15 @@ export default async function RegisterPage({
   searchParams: Promise<{ as?: string | string[] }>;
 }) {
   if (!(await isFeatureEnabled('registration'))) notFound();
-  const [terms, privacy, teachersOpen, params] = await Promise.all([
+  const [terms, privacy, teachersOpen, buyersOpen, params] = await Promise.all([
     currentLegalDocument('terms'),
     currentLegalDocument('privacy'),
     isFeatureEnabled('teacher-applications'),
+    isFeatureEnabled('exam-store'),
     searchParams,
   ]);
   const asTeacher = teachersOpen && params.as === 'teacher';
+  const asBuyer = buyersOpen && params.as === 'buyer';
 
   return (
     <AuthShell
@@ -34,9 +36,11 @@ export default async function RegisterPage({
       description={
         asTeacher
           ? 'Then fill in your application to teach. Nothing is sent to our reviewers until you submit it.'
-          : teachersOpen
-            ? 'For learners, the parents and guardians who support them, and teachers applying to teach.'
-            : 'For learners and for the parents and guardians who support them.'
+          : asBuyer
+            ? 'To buy exam papers and marking schemes. Once you confirm your email, you can check out.'
+            : teachersOpen
+              ? 'For learners, the parents and guardians who support them, and teachers applying to teach.'
+              : 'For learners and for the parents and guardians who support them.'
       }
     >
       {terms && privacy ? (
@@ -44,7 +48,8 @@ export default async function RegisterPage({
           terms={{ version: Number(terms.version), title: terms.title }}
           privacy={{ version: Number(privacy.version), title: privacy.title }}
           teachersOpen={teachersOpen}
-          initialAccountType={asTeacher ? 'Teacher' : undefined}
+          buyersOpen={buyersOpen}
+          initialAccountType={asTeacher ? 'Teacher' : asBuyer ? 'Buyer' : undefined}
         />
       ) : (
         <Alert tone="info" title="Sign-up is not open yet">

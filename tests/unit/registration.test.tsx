@@ -54,6 +54,16 @@ describe('register form', () => {
     expect(screen.getByRole('radio', { name: /I'm a teacher/ })).toBeChecked();
   });
 
+  it('offers a buying-only account once the exam papers store is open', () => {
+    fakeApi({});
+    const { unmount } = withApi(<RegisterForm {...versions} />);
+    expect(screen.queryByRole('radio', { name: /buy exam papers/ })).not.toBeInTheDocument();
+    unmount();
+
+    withApi(<RegisterForm {...versions} buyersOpen initialAccountType="Buyer" />);
+    expect(screen.getByRole('radio', { name: /I'm here to buy exam papers/ })).toBeChecked();
+  });
+
   it('links the documents being accepted, opening in a new tab', () => {
     fakeApi({});
     withApi(<RegisterForm {...versions} />);

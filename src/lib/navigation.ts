@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
+import { isReleasedBy, type FeatureGate } from './feature-gate';
 import { can, canAny, type Session, type Surface } from './session/permissions';
 import { STAFF_CONSOLE_PERMISSIONS } from './staff-sections';
 
@@ -11,8 +12,8 @@ export interface NavItem {
   label: string;
   href: string;
   icon?: LucideIcon;
-  /** Feature flag key, e.g. 'exam-store', or several that must all be released. Omit for platform pages. */
-  feature?: string | readonly string[];
+  /** Feature flag key, e.g. 'exam-store', several that must all be released, or `{ anyOf }`. Omit for platform pages. */
+  feature?: FeatureGate;
   /** Permission code, e.g. 'payments.confirm'. Omit when any member of the surface may see it. */
   permission?: string;
   /** Active only on this exact address, not on pages under it (an area's overview page). */
@@ -29,8 +30,7 @@ export function isVisible(
   enabledFeatures: ReadonlySet<string>,
   session: Session | null
 ): boolean {
-  const features = typeof item.feature === 'string' ? [item.feature] : (item.feature ?? []);
-  if (features.some((f) => !enabledFeatures.has(f))) return false;
+  if (!isReleasedBy(item.feature, (f) => enabledFeatures.has(f))) return false;
   if (item.permission && !can(session, item.permission)) return false;
   return true;
 }

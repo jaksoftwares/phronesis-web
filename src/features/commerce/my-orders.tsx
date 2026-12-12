@@ -27,6 +27,7 @@ import { useApi } from '@/lib/api/provider';
 import type { components } from '@/lib/api/schema';
 import { formatDateTime, formatKes, normaliseCode } from '@/lib/format';
 import { useSession } from '@/lib/session/session-provider';
+import { useEnabledFeatures } from '@/features/platform/use-enabled-features';
 import { ORDER_STATUS, useInvoiceDownload, useReceiptDownload } from './orders';
 import { durationLabel } from './plans';
 
@@ -49,6 +50,11 @@ function nowInNairobi(): string {
   return new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 16);
 }
 
+/** Papers, bundles or marking schemes from the exam papers store. */
+function isStoreOrder(o: OrderView): boolean {
+  return o.items.some((i) => i.type === 'StoreProduct' || i.type === 'MarkingScheme');
+}
+
 function what(o: OrderView): string {
   return o.items.map((i) => i.description).join(', ');
 }
@@ -59,6 +65,7 @@ export function MyOrders() {
   const { session } = useSession();
   const orders = api.query.useQuery('get', '/api/v1/me/orders');
   const me = session?.user.id;
+  const plansOpen = useEnabledFeatures().has('plans');
 
   return (
     <>
@@ -75,11 +82,17 @@ export function MyOrders() {
           title="No orders yet"
           action={
             <Button asChild>
-              <NextLink href="/plans">See plans</NextLink>
+              {plansOpen ? (
+                <NextLink href="/plans">See plans</NextLink>
+              ) : (
+                <NextLink href="/exams">Browse exam papers</NextLink>
+              )}
             </Button>
           }
         >
-          Choose a plan to get an invoice you can pay on M-PESA.
+          {plansOpen
+            ? 'Choose a plan to get an invoice you can pay on M-PESA.'
+            : 'Check out your cart to get an invoice you can pay on M-PESA.'}
         </EmptyState>
       ) : (
         <ul className="divide-line border-line bg-paper flex max-w-3xl flex-col divide-y rounded-lg border">
@@ -226,8 +239,16 @@ function Standing({ order: o, payments }: { order: OrderView; payments: readonly
     case 'Paid':
       return (
         <Alert tone="success" title={`Paid on ${formatDateTime(o.paidAt ?? o.issuedAt)}`}>
-          Access has started. See it under{' '}
-          <TextLink href="/account/subscriptions">Subscriptions</TextLink>.
+          {isStoreOrder(o) ? (
+            <>
+              Your papers are ready in <TextLink href="/account/purchases">My papers</TextLink>.
+            </>
+          ) : (
+            <>
+              Access has started. See it under{' '}
+              <TextLink href="/account/subscriptions">Subscriptions</TextLink>.
+            </>
+          )}
           {o.settlementNote ? ` Finance note: ${o.settlementNote}` : null}
         </Alert>
       );
@@ -243,7 +264,12 @@ function Standing({ order: o, payments }: { order: OrderView; payments: readonly
       return (
         <Alert tone="warning" title="This invoice has expired">
           If you paid before {formatDateTime(o.dueAt)}, report the payment below. Otherwise{' '}
-          <TextLink href="/plans">choose the plan again</TextLink> for a new invoice.
+          {isStoreOrder(o) ? (
+            <TextLink href="/exams">add the papers to your cart again</TextLink>
+          ) : (
+            <TextLink href="/plans">choose the plan again</TextLink>
+          )}{' '}
+          for a new invoice.
         </Alert>
       );
     case 'Cancelled':

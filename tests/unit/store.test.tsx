@@ -257,7 +257,10 @@ describe('a store product page', () => {
         'Mock · Term 2 2024 · Paper 1 · 2 hours 30 minutes · 100 marks · Kiambu Zone'
       )
     ).toBeInTheDocument();
-    expect(screen.getByText(/Marking scheme included/)).toBeInTheDocument();
+    expect(screen.getByText(/Has a marking scheme/)).toBeInTheDocument();
+    expect(
+      screen.getByText('Marking schemes on request, once you have the paper.')
+    ).toBeInTheDocument();
     expect(screen.getByText('KES 120')).toBeInTheDocument();
     expect(calls).toHaveLength(0);
     await expectNoA11yViolations(container);

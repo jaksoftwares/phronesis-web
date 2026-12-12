@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { isReleasedBy, type FeatureGate } from '@/lib/feature-gate';
 
 /**
  * Runs before every page request. It sets a strict, nonce-based Content Security Policy and the other
@@ -10,48 +11,50 @@ import { NextResponse, type NextRequest } from 'next/server';
  * 404 page and status. Checked here, before rendering starts: a check inside a nested layout comes after
  * the response has begun streaming, so it could only show the 404 page with a 200 status.
  */
-const MODULE_ROUTES: readonly (readonly [prefix: string, features: string | readonly string[]])[] =
-  [
-    ['/apply-to-teach', 'teacher-applications'],
-    // More specific prefixes first: the first match decides.
-    ['/teach/resources', 'contributions'],
-    ['/teach/questions', ['contributions', 'assessments']],
-    ['/teach/assessments', ['contributions', 'assessments']],
-    ['/teach/learners', 'learning'],
-    ['/teach/work', 'learning'],
-    ['/teach', 'teacher-applications'],
-    ['/staff/teacher-applications', 'teacher-applications'],
-    ['/staff/questions', 'assessments'],
-    ['/staff/assessments', 'assessments'],
-    ['/staff/grading', 'assessments'],
-    ['/staff/learners', 'learning'],
-    ['/family/learners', 'learning'],
-    ['/learn/subjects', 'subjects'],
-    ['/learn/library', 'library'],
-    ['/learn/attempts', 'assessments'],
-    ['/learn/progress', 'learning'],
-    ['/plans', 'plans'],
-    ['/account/orders', 'plans'],
-    ['/account/subscriptions', 'plans'],
-    ['/exams', 'exam-store'],
-    // The learner's home: /learn itself (anything more specific matched above).
-    ['/learn', 'learning'],
-  ];
+const MODULE_ROUTES: readonly (readonly [prefix: string, features: FeatureGate])[] = [
+  ['/apply-to-teach', 'teacher-applications'],
+  // More specific prefixes first: the first match decides.
+  ['/teach/resources', 'contributions'],
+  ['/teach/questions', ['contributions', 'assessments']],
+  ['/teach/assessments', ['contributions', 'assessments']],
+  ['/teach/learners', 'learning'],
+  ['/teach/work', 'learning'],
+  ['/teach', 'teacher-applications'],
+  ['/staff/teacher-applications', 'teacher-applications'],
+  ['/staff/questions', 'assessments'],
+  ['/staff/assessments', 'assessments'],
+  ['/staff/grading', 'assessments'],
+  ['/staff/learners', 'learning'],
+  ['/family/learners', 'learning'],
+  ['/learn/subjects', 'subjects'],
+  ['/learn/library', 'library'],
+  ['/learn/attempts', 'assessments'],
+  ['/learn/progress', 'learning'],
+  ['/plans', 'plans'],
+  // Store buyers pay their invoices here too.
+  ['/account/orders', { anyOf: ['plans', 'exam-store'] }],
+  ['/account/cart', 'exam-store'],
+  ['/account/purchases', 'exam-store'],
+  ['/account/marking-schemes', 'exam-store'],
+  ['/account/subscriptions', 'plans'],
+  ['/exams', 'exam-store'],
+  // The learner's home: /learn itself (anything more specific matched above).
+  ['/learn', 'learning'],
+];
 
 /** Bunny Stream (D-028): its player, framed for playback, and its upload endpoint. */
 const BUNNY_PLAYER = 'https://iframe.mediadelivery.net';
 const BUNNY_UPLOADS = 'https://video.bunnycdn.com';
 
-function moduleOf(pathname: string): readonly string[] | null {
+function moduleOf(pathname: string): FeatureGate | null {
   const match = MODULE_ROUTES.find(
     ([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
-  if (!match) return null;
-  return typeof match[1] === 'string' ? [match[1]] : match[1];
+  return match ? match[1] : null;
 }
 
 /** Released modules, read fresh from the API; unreleased (or unknown, if the API is down) means hidden. */
-async function isReleased(api: string, features: readonly string[]): Promise<boolean> {
+async function isReleased(api: string, features: FeatureGate): Promise<boolean> {
   try {
     const response = await fetch(`${api}/api/v1/features`, {
       cache: 'no-store',
@@ -60,7 +63,7 @@ async function isReleased(api: string, features: readonly string[]): Promise<boo
     });
     if (!response.ok) return false;
     const released = (await response.json()) as string[];
-    return features.every((f) => released.includes(f));
+    return isReleasedBy(features, (f) => released.includes(f));
   } catch {
     return false;
   }

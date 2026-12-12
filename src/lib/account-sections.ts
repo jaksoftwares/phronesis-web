@@ -1,10 +1,13 @@
 import {
   BookOpen,
+  FileCheck2,
+  FileDown,
   FileText,
   Library,
   ReceiptText,
   Repeat,
   ShieldCheck,
+  ShoppingCart,
   Tags,
   UserRound,
   Users,
@@ -48,9 +51,22 @@ export const ACCOUNT_SECTIONS: readonly NavSection[] = [
         label: 'Orders and payments',
         href: '/account/orders',
         icon: ReceiptText,
-        feature: 'plans',
+        feature: { anyOf: ['plans', 'exam-store'] },
       },
       { label: 'Subscriptions', href: '/account/subscriptions', icon: Repeat, feature: 'plans' },
+    ],
+  },
+  {
+    title: 'Exam papers',
+    items: [
+      { label: 'Cart', href: '/account/cart', icon: ShoppingCart, feature: 'exam-store' },
+      { label: 'My papers', href: '/account/purchases', icon: FileDown, feature: 'exam-store' },
+      {
+        label: 'Marking schemes',
+        href: '/account/marking-schemes',
+        icon: FileCheck2,
+        feature: 'exam-store',
+      },
     ],
   },
 ];
