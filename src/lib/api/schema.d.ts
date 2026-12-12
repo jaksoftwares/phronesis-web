@@ -1614,6 +1614,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/store/marking-scheme-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Marking-scheme requests by status, oldest first (those ready for review soonest first) */
+        get: operations["ListMarkingSchemeRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/store/marking-scheme-requests/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Release a marking scheme: straight to the requester's purchases, or an invoice first when the product prices schemes. Not before the release delay */
+        post: operations["ApproveMarkingSchemeRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/store/marking-scheme-requests/{id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline a request, saying why and what the requester can do next */
+        post: operations["DeclineMarkingSchemeRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/store/papers": {
         parameters: {
             query?: never;
@@ -3257,6 +3308,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/marking-scheme-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your marking-scheme requests, newest first, and how each stands */
+        get: operations["ListMyMarkingSchemeRequests"];
+        put?: never;
+        /** Ask for the marking scheme of a paper you (or a linked learner) bought. Guardians, verified teachers and products that include schemes are approved at once; others are reviewed a day after buying. Priced schemes open an invoice once approved */
+        post: operations["RequestMarkingScheme"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/marking-scheme-requests/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw a request before it is fulfilled; its open invoice is cancelled too */
+        post: operations["CancelMarkingSchemeRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/mfa": {
         parameters: {
             query?: never;
@@ -4705,6 +4791,9 @@ export interface components {
             kind: components["schemas"]["StoreProductKind"];
             /** Format: int32 */
             linkMinutes: null | number | string;
+            /** Format: double */
+            markingSchemePrice: null | number | string;
+            markingSchemesIncluded: null | boolean;
             paperIds: string[];
             /** Format: int32 */
             previewPages: null | number | string;
@@ -4766,6 +4855,9 @@ export interface components {
         DecisionRequest: {
             decision: components["schemas"]["ReviewDecision"];
             note: string;
+        };
+        DeclineMarkingSchemeRequestBody: {
+            reason: string;
         };
         DepartmentItem: {
             /** Format: uuid */
@@ -5277,6 +5369,8 @@ export interface components {
         LinkTokenRequest: {
             token: string;
         };
+        /** @enum {unknown} */
+        MarkingSchemeApproval: "Bundled" | "Role" | "Reviewed" | null;
         MarkingSchemeLink: {
             /** Format: uuid */
             id: string;
@@ -5286,6 +5380,38 @@ export interface components {
         MarkingSchemeRequest: {
             /** Format: uuid */
             markingSchemeId: null | string;
+        };
+        /** @enum {unknown} */
+        MarkingSchemeRequestStatus: "UnderReview" | "AwaitingPayment" | "Fulfilled" | "Declined" | "Cancelled";
+        MarkingSchemeRequestView: {
+            approval: null | components["schemas"]["MarkingSchemeApproval"];
+            /** Format: date-time */
+            decidedAt: null | string;
+            declineReason: null | string;
+            forLearnerName: null | string;
+            /** Format: date-time */
+            fulfilledAt: null | string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            orderId: null | string;
+            orderReference: null | string;
+            /** Format: uuid */
+            paperId: string;
+            paperReference: string;
+            paperTitle: string;
+            /** Format: double */
+            price: null | number | string;
+            reason: null | string;
+            /** Format: date-time */
+            requestedAt: string;
+            /** Format: uuid */
+            requesterId: string;
+            requesterName: string;
+            /** Format: date-time */
+            reviewableFrom: null | string;
+            role: string;
+            status: components["schemas"]["MarkingSchemeRequestStatus"];
         };
         MatchPair: {
             answer: string;
@@ -5388,7 +5514,7 @@ export interface components {
             text: string;
         };
         /** @enum {unknown} */
-        OrderItemType: "Plan" | "Fee" | "StoreProduct";
+        OrderItemType: "Plan" | "Fee" | "StoreProduct" | "MarkingScheme";
         OrderItemView: {
             code: string;
             description: string;
@@ -5447,6 +5573,10 @@ export interface components {
         };
         PageEnvelopeOfLearnerListItem: {
             data: components["schemas"]["LearnerListItem"][];
+            meta: components["schemas"]["PageMeta"];
+        };
+        PageEnvelopeOfMarkingSchemeRequestView: {
+            data: components["schemas"]["MarkingSchemeRequestView"][];
             meta: components["schemas"]["PageMeta"];
         };
         PageEnvelopeOfOrderView: {
@@ -5855,6 +5985,13 @@ export interface components {
         RequestChangesRequest: {
             message: string;
         };
+        RequestMarkingSchemeRequest: {
+            /** Format: uuid */
+            forLearnerId: null | string;
+            /** Format: uuid */
+            paperId: string;
+            reason: null | string;
+        };
         RequiredDocument: {
             provided: boolean;
             type: components["schemas"]["TeacherDocumentType"];
@@ -6228,6 +6365,9 @@ export interface components {
         StoreProductKind: "Paper" | "SubjectBundle" | "GradeTermBundle" | "FullSet";
         StoreProductPage: {
             description: null | string;
+            /** Format: double */
+            markingSchemePrice: null | number | string;
+            markingSchemesIncluded: boolean;
             papers: components["schemas"]["StorePaperView"][];
             /** Format: int32 */
             previewPages: number | string;
@@ -6275,6 +6415,9 @@ export interface components {
             linkMinutes: number | string;
             /** Format: date-time */
             listedAt: null | string;
+            /** Format: double */
+            markingSchemePrice: null | number | string;
+            markingSchemesIncluded: boolean;
             papers: components["schemas"]["StoreProductPaper"][];
             /** Format: int32 */
             previewPages: number | string;
@@ -6624,6 +6767,9 @@ export interface components {
             kind: components["schemas"]["StoreProductKind"];
             /** Format: int32 */
             linkMinutes: null | number | string;
+            /** Format: double */
+            markingSchemePrice: null | number | string;
+            markingSchemesIncluded: null | boolean;
             paperIds: string[];
             /** Format: int32 */
             previewPages: null | number | string;
@@ -10817,6 +10963,123 @@ export interface operations {
             };
         };
     };
+    ListMarkingSchemeRequests: {
+        parameters: {
+            query?: {
+                page?: number | string;
+                size?: number | string;
+                status?: components["schemas"]["MarkingSchemeRequestStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageEnvelopeOfMarkingSchemeRequestView"];
+                };
+            };
+        };
+    };
+    ApproveMarkingSchemeRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarkingSchemeRequestView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    DeclineMarkingSchemeRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeclineMarkingSchemeRequestBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarkingSchemeRequestView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     ListSellablePapers: {
         parameters: {
             query?: {
@@ -14740,6 +15003,126 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListMyMarkingSchemeRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarkingSchemeRequestView"][];
+                };
+            };
+        };
+    };
+    RequestMarkingScheme: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestMarkingSchemeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarkingSchemeRequestView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CancelMarkingSchemeRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarkingSchemeRequestView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description Conflict */
