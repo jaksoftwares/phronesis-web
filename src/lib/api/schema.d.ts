@@ -1614,6 +1614,144 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/store/papers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Past papers and exams to put in products, each with whether it may be sold and why not */
+        get: operations["ListSellablePapers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/store/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every product, newest first, by status and by words in the title or address */
+        get: operations["ListStoreProducts"];
+        put?: never;
+        /** Create a product as a draft over past papers or exams */
+        post: operations["CreateStoreProduct"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/store/products/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A product with each paper and whether it may be sold now */
+        get: operations["GetStoreProduct"];
+        /** Change a product's terms or papers; a product on sale must still be sellable */
+        put: operations["UpdateStoreProduct"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/store/products/{id}/feature": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Show a listed product at the top of the store */
+        post: operations["FeatureStoreProduct"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/store/products/{id}/list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Put a product in the catalogue once every paper may be sold (published, rights on file) and the bundle holds together */
+        post: operations["ListStoreProduct"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/store/products/{id}/retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop selling a product for good */
+        post: operations["RetireStoreProduct"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/store/products/{id}/unfeature": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop featuring a product */
+        post: operations["UnfeatureStoreProduct"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/store/products/{id}/unlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take a product out of the catalogue; still sold to people with the link */
+        post: operations["UnlistStoreProduct"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/subscriptions/{id}/cancel": {
         parameters: {
             query?: never;
@@ -3770,6 +3908,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/store/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listed products, featured first and then the newest, with price (sale price while a sale runs) and what papers they hold */
+        get: operations["BrowseStore"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/products/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A product on sale: its papers with their exam details, and how many pages each free preview shows */
+        get: operations["GetStoreProductPage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/products/{slug}/papers/{paperId}/preview-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A short-lived link to a paper's free preview: its cover and instructions only, watermarked as a preview */
+        get: operations["GetStorePreviewLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/teacher/learners": {
         parameters: {
             query?: never;
@@ -4291,6 +4480,23 @@ export interface components {
             description: null | string;
             title: string;
             type: components["schemas"]["ResourceType"];
+        };
+        CreateStoreProductRequest: {
+            description: null | string;
+            kind: components["schemas"]["StoreProductKind"];
+            paperIds: string[];
+            /** Format: int32 */
+            previewPages: null | number | string;
+            /** Format: double */
+            price: number | string;
+            /** Format: date-time */
+            saleEndsAt: null | string;
+            /** Format: double */
+            salePrice: null | number | string;
+            /** Format: date-time */
+            saleStartsAt: null | string;
+            slug: null | string;
+            title: string;
         };
         CreateStrandRequest: {
             name: string;
@@ -5041,6 +5247,10 @@ export interface components {
             data: components["schemas"]["SecurityEventItem"][];
             meta: components["schemas"]["PageMeta"];
         };
+        PageEnvelopeOfStoreListing: {
+            data: components["schemas"]["StoreListing"][];
+            meta: components["schemas"]["PageMeta"];
+        };
         PageEnvelopeOfTeacherApplicationListItem: {
             data: components["schemas"]["TeacherApplicationListItem"][];
             meta: components["schemas"]["PageMeta"];
@@ -5639,6 +5849,18 @@ export interface components {
             userId: null | string;
             userName: null | string;
         };
+        SellablePaper: {
+            exam: null | components["schemas"]["ExamDetails"];
+            grades: (number | string)[];
+            /** Format: uuid */
+            id: string;
+            problems: string[];
+            reference: string;
+            sellable: boolean;
+            subjectCodes: string[];
+            title: string;
+            type: components["schemas"]["ResourceType"];
+        };
         SetAccessRequest: {
             access: components["schemas"]["AccessLevel"];
             /** Format: int32 */
@@ -5702,6 +5924,109 @@ export interface components {
         };
         StartVideoUploadRequest: {
             kind: components["schemas"]["VideoKind"];
+        };
+        StoreListing: {
+            currency: string;
+            examKinds: components["schemas"]["ExamKind"][];
+            grades: (number | string)[];
+            /** Format: uuid */
+            id: string;
+            isFeatured: boolean;
+            isNew: boolean;
+            kind: components["schemas"]["StoreProductKind"];
+            /** Format: int32 */
+            papers: number | string;
+            /** Format: double */
+            price: number | string;
+            /** Format: double */
+            priceNow: number | string;
+            /** Format: date-time */
+            saleEndsAt: null | string;
+            saleOn: boolean;
+            slug: string;
+            subjects: components["schemas"]["ClassifiedSubject"][];
+            title: string;
+            years: (number | string)[];
+        };
+        StorePaperView: {
+            exam: null | components["schemas"]["ExamDetails"];
+            grades: (number | string)[];
+            hasMarkingScheme: boolean;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            pages: number | string;
+            reference: string;
+            subjects: components["schemas"]["ClassifiedSubject"][];
+            title: string;
+            type: components["schemas"]["ResourceType"];
+        };
+        /** @enum {unknown} */
+        StoreProductKind: "Paper" | "SubjectBundle" | "GradeTermBundle" | "FullSet";
+        StoreProductPage: {
+            description: null | string;
+            papers: components["schemas"]["StorePaperView"][];
+            /** Format: int32 */
+            previewPages: number | string;
+            product: components["schemas"]["StoreListing"];
+        };
+        StoreProductPaper: {
+            /** Format: uuid */
+            id: string;
+            problems: string[];
+            reference: string;
+            sellable: boolean;
+            title: string;
+        };
+        /** @enum {unknown} */
+        StoreProductStatus: "Draft" | "Listed" | "Unlisted" | "Retired";
+        StoreProductSummary: {
+            /** Format: uuid */
+            id: string;
+            isFeatured: boolean;
+            isNew: boolean;
+            kind: components["schemas"]["StoreProductKind"];
+            /** Format: date-time */
+            listedAt: null | string;
+            /** Format: int32 */
+            papers: number | string;
+            /** Format: double */
+            price: number | string;
+            /** Format: double */
+            priceNow: number | string;
+            saleOn: boolean;
+            slug: string;
+            status: components["schemas"]["StoreProductStatus"];
+            title: string;
+        };
+        StoreProductView: {
+            description: null | string;
+            /** Format: uuid */
+            id: string;
+            isFeatured: boolean;
+            isNew: boolean;
+            kind: components["schemas"]["StoreProductKind"];
+            /** Format: date-time */
+            listedAt: null | string;
+            papers: components["schemas"]["StoreProductPaper"][];
+            /** Format: int32 */
+            previewPages: number | string;
+            /** Format: double */
+            price: number | string;
+            /** Format: double */
+            priceNow: number | string;
+            /** Format: date-time */
+            retiredAt: null | string;
+            /** Format: date-time */
+            saleEndsAt: null | string;
+            saleOn: boolean;
+            /** Format: double */
+            salePrice: null | number | string;
+            /** Format: date-time */
+            saleStartsAt: null | string;
+            slug: string;
+            status: components["schemas"]["StoreProductStatus"];
+            title: string;
         };
         StrandNode: {
             /** Format: uuid */
@@ -6011,6 +6336,22 @@ export interface components {
             /** Format: uuid */
             departmentId: null | string;
             jobTitle: null | string;
+        };
+        UpdateStoreProductRequest: {
+            description: null | string;
+            kind: components["schemas"]["StoreProductKind"];
+            paperIds: string[];
+            /** Format: int32 */
+            previewPages: null | number | string;
+            /** Format: double */
+            price: number | string;
+            /** Format: date-time */
+            saleEndsAt: null | string;
+            /** Format: double */
+            salePrice: null | number | string;
+            /** Format: date-time */
+            saleStartsAt: null | string;
+            title: string;
         };
         UpdateStrandRequest: {
             archived: null | boolean;
@@ -10171,6 +10512,386 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListSellablePapers: {
+        parameters: {
+            query?: {
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellablePaper"][];
+                };
+            };
+        };
+    };
+    ListStoreProducts: {
+        parameters: {
+            query?: {
+                search?: string;
+                status?: components["schemas"]["StoreProductStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreProductSummary"][];
+                };
+            };
+        };
+    };
+    CreateStoreProduct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateStoreProductRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreProductView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetStoreProduct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreProductView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    UpdateStoreProduct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateStoreProductRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreProductView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    FeatureStoreProduct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreProductView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListStoreProduct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreProductView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RetireStoreProduct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreProductView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    UnfeatureStoreProduct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreProductView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    UnlistStoreProduct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreProductView"];
+                };
             };
             /** @description Not Found */
             404: {
@@ -15402,6 +16123,93 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReferenceDataResponse"];
+                };
+            };
+        };
+    };
+    BrowseStore: {
+        parameters: {
+            query?: {
+                featured?: boolean;
+                page?: number | string;
+                size?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageEnvelopeOfStoreListing"];
+                };
+            };
+        };
+    };
+    GetStoreProductPage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreProductPage"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetStorePreviewLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paperId: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileLink"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
