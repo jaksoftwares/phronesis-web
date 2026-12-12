@@ -2502,6 +2502,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/files/purchases/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Open a bought paper through a link the API issued: a personalised, watermarked copy, logged; downloads are counted */
+        get: operations["OpenPurchasedFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/files/resources/{token}": {
         parameters: {
             query?: never;
@@ -3478,6 +3495,40 @@ export interface paths {
         head?: never;
         /** Change the name shown on your account */
         patch: operations["UpdateProfile"];
+        trace?: never;
+    };
+    "/api/v1/me/purchases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Papers you hold from the store, newest first, with how many downloads each has left */
+        get: operations["ListMyPurchases"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/purchases/{paperId}/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A short-lived link to a paper you bought: View (not counted) or Download (counted against the limit). Every copy carries your name, contact and order number */
+        get: operations["GetPurchaseLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/me/questions": {
@@ -4649,7 +4700,11 @@ export interface components {
         };
         CreateStoreProductRequest: {
             description: null | string;
+            /** Format: int32 */
+            downloadLimit: null | number | string;
             kind: components["schemas"]["StoreProductKind"];
+            /** Format: int32 */
+            linkMinutes: null | number | string;
             paperIds: string[];
             /** Format: int32 */
             previewPages: null | number | string;
@@ -5580,6 +5635,29 @@ export interface components {
             /** Format: date-time */
             publishAt: null | string;
         };
+        PurchasedPaperView: {
+            available: boolean;
+            /** Format: int32 */
+            downloadLimit: number | string;
+            /** Format: int32 */
+            downloadsLeft?: number | string;
+            /** Format: int32 */
+            downloadsUsed: number | string;
+            exam: null | components["schemas"]["ExamDetails"];
+            grades: (number | string)[];
+            hasMarkingScheme: boolean;
+            /** Format: date-time */
+            heldSince: string;
+            orderReference: null | string;
+            /** Format: int32 */
+            pages: number | string;
+            /** Format: uuid */
+            paperId: string;
+            product: null | string;
+            reference: string;
+            subjects: components["schemas"]["ClassifiedSubject"][];
+            title: string;
+        };
         QualifiedTeacher: {
             /** Format: int32 */
             learnersAssigned: number | string;
@@ -6108,6 +6186,8 @@ export interface components {
             terms: components["schemas"]["FacetCount"][];
             years: components["schemas"]["FacetCount"][];
         };
+        /** @enum {unknown} */
+        StoreFileMode: "View" | "Download" | null;
         StoreListing: {
             currency: string;
             examKinds: components["schemas"]["ExamKind"][];
@@ -6184,11 +6264,15 @@ export interface components {
         };
         StoreProductView: {
             description: null | string;
+            /** Format: int32 */
+            downloadLimit: number | string;
             /** Format: uuid */
             id: string;
             isFeatured: boolean;
             isNew: boolean;
             kind: components["schemas"]["StoreProductKind"];
+            /** Format: int32 */
+            linkMinutes: number | string;
             /** Format: date-time */
             listedAt: null | string;
             papers: components["schemas"]["StoreProductPaper"][];
@@ -6535,7 +6619,11 @@ export interface components {
         };
         UpdateStoreProductRequest: {
             description: null | string;
+            /** Format: int32 */
+            downloadLimit: null | number | string;
             kind: components["schemas"]["StoreProductKind"];
+            /** Format: int32 */
+            linkMinutes: null | number | string;
             paperIds: string[];
             /** Format: int32 */
             previewPages: null | number | string;
@@ -12936,6 +13024,44 @@ export interface operations {
             };
         };
     };
+    OpenPurchasedFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     OpenResourceFile: {
         parameters: {
             query?: never;
@@ -15187,6 +15313,68 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    ListMyPurchases: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchasedPaperView"][];
+                };
+            };
+        };
+    };
+    GetPurchaseLink: {
+        parameters: {
+            query?: {
+                mode?: components["schemas"]["StoreFileMode"];
+            };
+            header?: never;
+            path: {
+                paperId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileLink"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
