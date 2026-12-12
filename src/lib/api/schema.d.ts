@@ -1820,6 +1820,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/store/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Store reports between two dates (EAT, both included, up to a year): sales by period, paper, subject, grade and county; preview-to-purchase conversion; marking-scheme volumes and turnaround */
+        get: operations["GetStoreReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/store/report/sales.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every paper sold between two dates (EAT, both included, up to a year) as CSV: order, paper, subjects, grades, buyer's county and its share of the price */
+        get: operations["ExportStoreSales"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/store/sales": {
         parameters: {
             query?: never;
@@ -6385,6 +6419,16 @@ export interface components {
         };
         /** @enum {unknown} */
         StoreFileMode: "View" | "Download" | null;
+        StoreGroupSales: {
+            /** Format: int32 */
+            copies: number | string;
+            key: string;
+            name: string;
+            /** Format: int32 */
+            orders: number | string;
+            /** Format: double */
+            revenue: number | string;
+        };
         StoreListing: {
             currency: string;
             examKinds: components["schemas"]["ExamKind"][];
@@ -6407,6 +6451,20 @@ export interface components {
             subjects: components["schemas"]["ClassifiedSubject"][];
             title: string;
             years: (number | string)[];
+        };
+        StorePaperSales: {
+            /** Format: double */
+            conversionPercent: null | number | string;
+            /** Format: int32 */
+            copies: number | string;
+            /** Format: uuid */
+            paperId: string;
+            /** Format: int32 */
+            previews: number | string;
+            reference: string;
+            /** Format: double */
+            revenue: number | string;
+            title: string;
         };
         StorePaperView: {
             exam: null | components["schemas"]["ExamDetails"];
@@ -6497,6 +6555,72 @@ export interface components {
             slug: string;
             status: components["schemas"]["StoreProductStatus"];
             title: string;
+        };
+        StoreReport: {
+            counties: components["schemas"]["StoreGroupSales"][];
+            /** Format: date */
+            from: string;
+            grades: components["schemas"]["StoreGroupSales"][];
+            groupBy: components["schemas"]["StoreReportGrouping"];
+            markingSchemes: components["schemas"]["StoreSchemeReport"];
+            papers: components["schemas"]["StorePaperSales"][];
+            periods: components["schemas"]["StoreSalesPeriod"][];
+            subjects: components["schemas"]["StoreGroupSales"][];
+            /** Format: date */
+            to: string;
+            totals: components["schemas"]["StoreReportTotals"];
+        };
+        /** @enum {unknown} */
+        StoreReportGrouping: "Day" | "Week" | "Month";
+        StoreReportTotals: {
+            /** Format: int32 */
+            buyers: number | string;
+            /** Format: double */
+            conversionPercent: null | number | string;
+            /** Format: int32 */
+            copies: number | string;
+            /** Format: int32 */
+            orders: number | string;
+            /** Format: int32 */
+            previews: number | string;
+            /** Format: double */
+            refunded: number | string;
+            /** Format: double */
+            revenue: number | string;
+        };
+        StoreSalesPeriod: {
+            /** Format: int32 */
+            copies: number | string;
+            /** Format: int32 */
+            orders: number | string;
+            /** Format: double */
+            revenue: number | string;
+            /** Format: date */
+            start: string;
+        };
+        StoreSchemeReport: {
+            /** Format: int32 */
+            bundled: number | string;
+            /** Format: int32 */
+            cancelled: number | string;
+            /** Format: int32 */
+            declined: number | string;
+            /** Format: int32 */
+            fulfilled: number | string;
+            /** Format: double */
+            medianFulfilmentHours: null | number | string;
+            /** Format: double */
+            medianReviewHours: null | number | string;
+            /** Format: int32 */
+            open: number | string;
+            /** Format: int32 */
+            requested: number | string;
+            /** Format: double */
+            revenue: number | string;
+            /** Format: int32 */
+            reviewed: number | string;
+            /** Format: int32 */
+            roleApproved: number | string;
         };
         StoreSitemapEntry: {
             slug: string;
@@ -11542,6 +11666,69 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetStoreReport: {
+        parameters: {
+            query: {
+                from: string;
+                groupBy?: components["schemas"]["StoreReportGrouping"];
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreReport"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    ExportStoreSales: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
             };
         };
