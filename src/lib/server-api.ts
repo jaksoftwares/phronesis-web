@@ -1,6 +1,12 @@
 import 'server-only';
 import type { components } from '@/lib/api/schema';
 import { apiOrigin } from '@/lib/config';
+import type {
+  StoreFacetCounts,
+  StorePage,
+  StoreProductPage,
+  StoreSitemapEntry,
+} from '@/features/store/store';
 
 export type LegalDocument = components['schemas']['LegalDocumentResponse'];
 export type LegalSlug = 'terms' | 'privacy' | 'teacher-agreement';
@@ -40,4 +46,24 @@ export function legalDocumentVersion(
   version: number
 ): Promise<LegalDocument | null> {
   return getPublic<LegalDocument>(`/legal/${slug}/versions/${version}`);
+}
+
+/** Listed store products matching the filters, sorted and paged. */
+export function storeProducts(query: Record<string, string>): Promise<StorePage | null> {
+  return getPublic<StorePage>(`/store/products?${new URLSearchParams(query).toString()}`);
+}
+
+/** How many listed products each filter value would show, given the other filters. */
+export function storeFacets(filters: Record<string, string>): Promise<StoreFacetCounts | null> {
+  return getPublic<StoreFacetCounts>(`/store/facets?${new URLSearchParams(filters).toString()}`);
+}
+
+/** A listed product's page, or null if there is no such listed product. */
+export function storeProduct(slug: string): Promise<StoreProductPage | null> {
+  return getPublic<StoreProductPage>(`/store/products/${encodeURIComponent(slug)}`);
+}
+
+/** Every listed product's address and when it last changed. */
+export function storeSitemap(): Promise<StoreSitemapEntry[] | null> {
+  return getPublic<StoreSitemapEntry[]>('/store/sitemap');
 }

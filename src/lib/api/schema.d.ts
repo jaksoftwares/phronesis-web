@@ -3908,6 +3908,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/store/facets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many listed products each grade, subject, exam type, year and term would show, given the other filters */
+        get: operations["GetStoreFacets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/store/products": {
         parameters: {
             query?: never;
@@ -3915,7 +3932,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Listed products, featured first and then the newest, with price (sale price while a sale runs) and what papers they hold */
+        /** Listed products by words, grade, subject, exam type, year and term; recommended (featured first, then newest), newest or popular (most previewed in 30 days) */
         get: operations["BrowseStore"];
         put?: never;
         post?: never;
@@ -3951,6 +3968,23 @@ export interface paths {
         };
         /** A short-lived link to a paper's free preview: its cover and instructions only, watermarked as a preview */
         get: operations["GetStorePreviewLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/sitemap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listed products' addresses and when each last changed, for the sitemap */
+        get: operations["GetStoreSitemap"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4623,6 +4657,11 @@ export interface components {
         };
         /** @enum {unknown} */
         ExamKind: "PastPaper" | "Mock" | "EndOfTerm" | "Opener" | "CountyOrZonal" | "PhronesisOriginal";
+        ExamKindFacetCount: {
+            /** Format: int32 */
+            count: number | string;
+            value: components["schemas"]["ExamKind"];
+        };
         ExamRequest: {
             /** Format: int32 */
             durationMinutes: number | string;
@@ -5925,6 +5964,13 @@ export interface components {
         StartVideoUploadRequest: {
             kind: components["schemas"]["VideoKind"];
         };
+        StoreFacetCounts: {
+            examKinds: components["schemas"]["ExamKindFacetCount"][];
+            grades: components["schemas"]["FacetCount"][];
+            subjects: components["schemas"]["SubjectFacetCount"][];
+            terms: components["schemas"]["FacetCount"][];
+            years: components["schemas"]["FacetCount"][];
+        };
         StoreListing: {
             currency: string;
             examKinds: components["schemas"]["ExamKind"][];
@@ -6028,6 +6074,13 @@ export interface components {
             status: components["schemas"]["StoreProductStatus"];
             title: string;
         };
+        StoreSitemapEntry: {
+            slug: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** @enum {unknown} */
+        StoreSort: "Recommended" | "Newest" | "Popular" | null;
         StrandNode: {
             /** Format: uuid */
             id: string;
@@ -6035,6 +6088,12 @@ export interface components {
             name: string;
             number: string;
             subStrands: components["schemas"]["SubStrandNode"][];
+        };
+        SubjectFacetCount: {
+            code: string;
+            /** Format: int32 */
+            count: number | string;
+            name: string;
         };
         SubjectItem: {
             code: string;
@@ -16127,12 +16186,46 @@ export interface operations {
             };
         };
     };
+    GetStoreFacets: {
+        parameters: {
+            query?: {
+                examKind?: components["schemas"]["ExamKind"];
+                grade?: number | string;
+                q?: string;
+                subject?: string;
+                term?: number | string;
+                year?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreFacetCounts"];
+                };
+            };
+        };
+    };
     BrowseStore: {
         parameters: {
             query?: {
+                examKind?: components["schemas"]["ExamKind"];
                 featured?: boolean;
+                grade?: number | string;
                 page?: number | string;
+                q?: string;
                 size?: number | string;
+                sort?: components["schemas"]["StoreSort"];
+                subject?: string;
+                term?: number | string;
+                year?: number | string;
             };
             header?: never;
             path?: never;
@@ -16210,6 +16303,26 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetStoreSitemap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreSitemapEntry"][];
                 };
             };
         };

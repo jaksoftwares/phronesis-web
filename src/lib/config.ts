@@ -15,3 +15,19 @@ export function apiOrigin(): string {
   }
   return origin.replace(/\/+$/, '');
 }
+
+/**
+ * The site's own public origin, for absolute addresses that leave the page: the sitemap, canonical
+ * links and structured data that search engines read.
+ */
+export function siteOrigin(): string {
+  const origin =
+    process.env.SITE_ORIGIN ??
+    (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3000');
+  if (!origin) {
+    throw new Error(
+      'SITE_ORIGIN is not set. It must be the site origin, e.g. https://phronesishomeschool.com'
+    );
+  }
+  return origin.replace(/\/+$/, '');
+}
