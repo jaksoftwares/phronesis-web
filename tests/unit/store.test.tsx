@@ -206,6 +206,8 @@ const productPage: StoreProductPage = {
   product: listing({ saleOn: true, priceNow: 120, saleEndsAt: '2026-12-31T21:00:00Z' }),
   description: 'Mock exam </script><b>with</b> marking scheme.',
   previewPages: 2,
+  markingSchemesIncluded: false,
+  markingSchemePrice: null,
   papers: [
     {
       id: 'r1',
