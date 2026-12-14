@@ -175,6 +175,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/classes/teachers/{teacherUserId}/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A teacher's weekly times, changed dates and blocked time, for arranging classes */
+        get: operations["GetTeacherAvailability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/content-review": {
         parameters: {
             query?: never;
@@ -2725,6 +2742,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/classes/{id}/times": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** When a one-to-one class can start (Nairobi time), from a date for up to 14 days (default 7), within the teacher's notice and booking horizon */
+        get: operations["GetClassTimes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/curriculum/grades/{grade}/subjects/{code}": {
         parameters: {
             query?: never;
@@ -4422,6 +4456,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/teacher/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your weekly times, changed dates and blocked time, in Nairobi time */
+        get: operations["GetMyAvailability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teacher/availability/blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Block time across days (leave, travel); it can't overlap time already blocked */
+        post: operations["BlockMyTime"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teacher/availability/blocks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove blocked time */
+        delete: operations["UnblockMyTime"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teacher/availability/dates/{date}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set one date's times instead of the weekly pattern, or close the day */
+        put: operations["SetMyDateAvailability"];
+        post?: never;
+        /** Take a date back to your weekly times */
+        delete: operations["ClearMyDateAvailability"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teacher/availability/weekly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace your weekly times, the notice learners give and how far ahead they may book */
+        put: operations["SetMyWeeklyAvailability"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/teacher/classes": {
         parameters: {
             query?: never;
@@ -4938,6 +5058,32 @@ export interface components {
             /** Format: int32 */
             totalMarks: number | string;
         };
+        AvailabilityView: {
+            blocks: components["schemas"]["BlockedPeriod"][];
+            /** Format: int32 */
+            horizonDays: number | string;
+            /** Format: int32 */
+            minNoticeHours: number | string;
+            overrides: components["schemas"]["DateOverride"][];
+            timeZone: string;
+            weekly: components["schemas"]["WeeklyAvailability"][];
+        };
+        BlockedPeriod: {
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: uuid */
+            id: string;
+            reason: null | string;
+            /** Format: date-time */
+            startsAt: string;
+        };
+        BlockTimeRequest: {
+            /** Format: date-time */
+            endsAt: string;
+            reason: null | string;
+            /** Format: date-time */
+            startsAt: string;
+        };
         BuyerDetailsView: {
             /** Format: int32 */
             countyCode: null | number | string;
@@ -5100,6 +5246,18 @@ export interface components {
             /** Format: uuid */
             userId: string;
         };
+        ClassTimes: {
+            /** Format: int32 */
+            durationMinutes: number | string;
+            /** Format: date-time */
+            from: string;
+            /** Format: uuid */
+            offeringId: string;
+            starts: string[];
+            timeZone: string;
+            /** Format: date-time */
+            to: string;
+        };
         /** @enum {unknown} */
         CommentKind: "Comment" | "ChangesRequested" | "Approved" | "Rejected";
         CommentRequest: {
@@ -5222,6 +5380,13 @@ export interface components {
             /** Format: int32 */
             number: number | string;
         };
+        DateOverride: {
+            /** Format: date */
+            date: string;
+            windows: components["schemas"]["TimeWindow"][];
+        };
+        /** @enum {unknown} */
+        DayOfWeek: "Sunday" | "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday";
         DecisionRequest: {
             decision: components["schemas"]["ReviewDecision"];
             note: string;
@@ -6662,6 +6827,9 @@ export interface components {
             /** Format: int32 */
             previewPages: null | number | string;
         };
+        SetDateAvailabilityRequest: {
+            windows: null | components["schemas"]["TimeWindow"][];
+        };
         SetFeatureFlagRequest: {
             enabled: boolean;
         };
@@ -6675,6 +6843,13 @@ export interface components {
             reference: null | string;
             rightsHolder: string;
             type: components["schemas"]["LicenceType"];
+        };
+        SetWeeklyAvailabilityRequest: {
+            /** Format: int32 */
+            horizonDays: number | string;
+            /** Format: int32 */
+            minNoticeHours: number | string;
+            weekly: null | components["schemas"]["WeeklyAvailability"][];
         };
         SetWorkRequest: {
             /** Format: date-time */
@@ -7230,6 +7405,12 @@ export interface components {
         };
         /** @enum {unknown} */
         TimelineKind: "ResourceCompleted" | "AssessmentCompleted";
+        TimeWindow: {
+            /** Format: time */
+            end: string;
+            /** Format: time */
+            start: string;
+        };
         TopicProgress: {
             /** Format: double */
             bestScorePercent: null | number | string;
@@ -7374,6 +7555,10 @@ export interface components {
             attendance: boolean;
             payments: boolean;
             progress: boolean;
+        };
+        WeeklyAvailability: {
+            day: components["schemas"]["DayOfWeek"];
+            window: components["schemas"]["TimeWindow"];
         };
         WorkLearner: {
             /** Format: uuid */
@@ -7912,6 +8097,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClassMaterial"][];
+                };
+            };
+        };
+    };
+    GetTeacherAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                teacherUserId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -14235,6 +14451,58 @@ export interface operations {
             };
         };
     };
+    GetClassTimes: {
+        parameters: {
+            query?: {
+                days?: number | string;
+                from?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassTimes"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     GetSubjectOutline: {
         parameters: {
             query?: never;
@@ -18232,6 +18500,234 @@ export interface operations {
             };
         };
     };
+    GetMyAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityView"];
+                };
+            };
+        };
+    };
+    BlockMyTime: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlockTimeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    UnblockMyTime: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SetMyDateAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetDateAvailabilityRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ClearMyDateAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SetMyWeeklyAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetWeeklyAvailabilityRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     ListMyClassOfferings: {
         parameters: {
             query?: {
@@ -18287,8 +18783,8 @@ export interface operations {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
             };
-            /** @description Forbidden */
-            403: {
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -18362,15 +18858,6 @@ export interface operations {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
             };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
             /** @description Not Found */
             404: {
                 headers: {
@@ -18418,15 +18905,6 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description Not Found */
@@ -18478,15 +18956,6 @@ export interface operations {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
             };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
             /** @description Not Found */
             404: {
                 headers: {
@@ -18534,15 +19003,6 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description Not Found */
