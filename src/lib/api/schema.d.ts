@@ -141,6 +141,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/classes/{id}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A class's sessions from now, with seats left, cancelled ones included */
+        get: operations["ListClassOfferingSessions"];
+        put?: never;
+        /** Schedule a session of a published group class, inside the teacher's available time and clear of their other classes */
+        post: operations["ScheduleClassSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/classes/{id}/unpublish": {
         parameters: {
             query?: never;
@@ -2742,6 +2760,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/classes/{id}/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request a one-to-one time (the teacher confirms, using a session credit) or take a place in a group session (confirmed at once) */
+        post: operations["BookClass"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classes/{id}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Upcoming sessions of a group class, with seats left */
+        get: operations["ListClassSessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/classes/{id}/times": {
         parameters: {
             query?: never;
@@ -3216,6 +3268,23 @@ export interface paths {
         post?: never;
         /** Take a product out of your cart */
         delete: operations["RemoveFromCart"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/class-bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your class bookings, and those you made for learners linked to you, newest first */
+        get: operations["ListMyClassBookings"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -4542,6 +4611,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/teacher/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bookings for your classes, soonest first, optionally by status */
+        get: operations["ListTeacherBookings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teacher/bookings/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm a one-to-one request; one of the learner's session credits is used */
+        post: operations["ConfirmClassBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teacher/bookings/{id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Turn a request down, saying why; the time is freed */
+        post: operations["DeclineClassBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/teacher/classes": {
         parameters: {
             query?: never;
@@ -5084,6 +5204,19 @@ export interface components {
             /** Format: date-time */
             startsAt: string;
         };
+        BookClassRequest: {
+            /** Format: uuid */
+            forLearnerId: null | string;
+            note: null | string;
+            /** Format: uuid */
+            sessionId: null | string;
+            /** Format: date-time */
+            startsAt: null | string;
+        };
+        /** @enum {unknown} */
+        BookingParty: "Learner" | "Teacher" | "Staff" | "System" | null;
+        /** @enum {unknown} */
+        BookingStatus: "Requested" | "Confirmed" | "Scheduled" | "Completed" | "Cancelled" | "NoShow";
         BuyerDetailsView: {
             /** Format: int32 */
             countyCode: null | number | string;
@@ -5151,6 +5284,36 @@ export interface components {
         ChoiceView: {
             id: string;
             text: string;
+        };
+        ClassBookingView: {
+            bookedBy: components["schemas"]["ClassPerson"];
+            /** Format: date-time */
+            cancelledAt: null | string;
+            cancelledBy: null | components["schemas"]["BookingParty"];
+            cancelReason: null | string;
+            /** Format: date-time */
+            confirmedAt: null | string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: date-time */
+            expiresAt: null | string;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["ClassKind"];
+            learner: components["schemas"]["ClassPerson"];
+            note: null | string;
+            /** Format: uuid */
+            offeringId: string;
+            /** Format: date-time */
+            requestedAt: string;
+            /** Format: uuid */
+            sessionId: string;
+            /** Format: date-time */
+            startsAt: string;
+            status: components["schemas"]["BookingStatus"];
+            teacher: components["schemas"]["ClassPerson"];
+            title: string;
+            usedCredit: boolean;
         };
         ClassifiedObjective: {
             /** Format: uuid */
@@ -5240,6 +5403,29 @@ export interface components {
             topics: components["schemas"]["ClassifiedTopic"][];
             /** Format: date-time */
             updatedAt: string;
+        };
+        ClassPerson: {
+            name: string;
+            /** Format: uuid */
+            userId: string;
+        };
+        /** @enum {unknown} */
+        ClassSessionStatus: "Open" | "Cancelled";
+        ClassSessionView: {
+            /** Format: int32 */
+            capacity: number | string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["ClassKind"];
+            /** Format: uuid */
+            offeringId: string;
+            /** Format: int32 */
+            seatsLeft: number | string;
+            /** Format: date-time */
+            startsAt: string;
+            status: components["schemas"]["ClassSessionStatus"];
         };
         ClassTeacher: {
             name: string;
@@ -5390,6 +5576,9 @@ export interface components {
         DecisionRequest: {
             decision: components["schemas"]["ReviewDecision"];
             note: string;
+        };
+        DeclineClassBookingRequest: {
+            reason: string;
         };
         DeclineMarkingSchemeRequestBody: {
             reason: string;
@@ -6796,6 +6985,10 @@ export interface components {
             /** Format: int32 */
             yearsOfExperience: number | string;
         };
+        ScheduleClassSessionRequest: {
+            /** Format: date-time */
+            startsAt: string;
+        };
         SecurityEventItem: {
             detail: null | string;
             device: string;
@@ -7999,6 +8192,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClassOfferingView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListClassOfferingSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassSessionView"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ScheduleClassSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleClassSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassSessionView"];
                 };
             };
             /** @description Bad Request */
@@ -14451,6 +14728,99 @@ export interface operations {
             };
         };
     };
+    BookClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookClassRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassBookingView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListClassSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassSessionView"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     GetClassTimes: {
         parameters: {
             query?: {
@@ -15571,6 +15941,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CartView"];
+                };
+            };
+        };
+    };
+    ListMyClassBookings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassBookingView"][];
                 };
             };
         };
@@ -18715,6 +19105,121 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListTeacherBookings: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["BookingStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassBookingView"][];
+                };
+            };
+        };
+    };
+    ConfirmClassBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassBookingView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    DeclineClassBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeclineClassBookingRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassBookingView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description Conflict */
