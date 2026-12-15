@@ -4942,7 +4942,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Bookings for your classes, soonest first, optionally by status */
+        /** Your 200 latest bookings by class time, latest first, optionally by status */
         get: operations["ListTeacherBookings"];
         put?: never;
         post?: never;
@@ -5182,7 +5182,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Your sessions from now, soonest first: group sessions and confirmed one-to-one classes, with their Meet links */
+        /** Your sessions from the last 7 days on, soonest first: group sessions and booked one-to-one classes, with their Meet links */
         get: operations["ListTaughtSessions"];
         put?: never;
         post?: never;
