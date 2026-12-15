@@ -875,6 +875,75 @@ export interface paths {
         patch: operations["RenameDepartment"];
         trace?: never;
     };
+    "/api/v1/admin/earnings/rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The current rate card and every earlier one */
+        get: operations["GetEarningsRates"];
+        /** Set what teachers earn from now on; sessions waiting for a first card are priced with it */
+        put: operations["SetEarningsRates"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/earnings/teachers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every teacher with earnings, most owed first */
+        get: operations["ListTeacherBalances"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/earnings/teachers/{teacherUserId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One teacher's earnings lines and payouts */
+        get: operations["GetTeacherEarnings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/earnings/teachers/{teacherUserId}/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a payment made outside the platform; it settles every owed line up to a date, for exactly their total */
+        post: operations["RecordTeacherPayout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/entitlements/{id}/revoke": {
         parameters: {
             query?: never;
@@ -5055,6 +5124,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/teacher/earnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your earnings: what is owed, what waits for rates, every line and payout */
+        get: operations["GetMyEarnings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/teacher/learners": {
         parameters: {
             query?: never;
@@ -6080,6 +6166,67 @@ export interface components {
             accepted: boolean;
             note: null | string;
         };
+        /** @enum {unknown} */
+        EarningKind: "Session" | "Adjustment";
+        EarningLineView: {
+            classKind: components["schemas"]["ClassKind"];
+            /** Format: double */
+            fee: number | string;
+            /** Format: double */
+            gross: number | string;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["EarningKind"];
+            /** Format: int32 */
+            learners: number | string;
+            /** Format: int32 */
+            minutes: number | string;
+            /** Format: double */
+            net: number | string;
+            note: null | string;
+            /** Format: uuid */
+            offeringId: string;
+            /** Format: uuid */
+            payoutId: null | string;
+            /** Format: uuid */
+            sessionId: string;
+            /** Format: date-time */
+            sessionStartsAt: string;
+            status: components["schemas"]["EarningStatus"];
+            title: string;
+        };
+        EarningsRatesHistory: {
+            current: null | components["schemas"]["EarningsRatesView"];
+            history: components["schemas"]["EarningsRatesView"][];
+        };
+        EarningsRatesView: {
+            /** Format: date-time */
+            effectiveFrom: string;
+            /** Format: double */
+            groupPerHour: number | string;
+            /** Format: double */
+            groupPerLearnerHour: number | string;
+            /** Format: uuid */
+            id: string;
+            /** Format: double */
+            oneToOnePerHour: number | string;
+            /** Format: double */
+            platformFeePercent: number | string;
+            setBy: components["schemas"]["ClassPerson"];
+        };
+        EarningsSummary: {
+            lines: components["schemas"]["EarningLineView"][];
+            /** Format: double */
+            owed: number | string;
+            /** Format: double */
+            paidTotal: number | string;
+            payouts: components["schemas"]["PayoutView"][];
+            /** Format: int32 */
+            pending: number | string;
+            teacher: components["schemas"]["ClassPerson"];
+        };
+        /** @enum {unknown} */
+        EarningStatus: "Pending" | "Earned" | "Paid" | "Void";
         EmailChangeConfirmed: {
             email: string;
         };
@@ -6907,6 +7054,24 @@ export interface components {
             /** Format: date-time */
             submittedAt: string;
         };
+        PayoutView: {
+            /** Format: double */
+            amount: number | string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            lines: number | string;
+            note: null | string;
+            /** Format: date */
+            paidOn: string;
+            /** Format: date-time */
+            recordedAt: string;
+            recordedBy: components["schemas"]["ClassPerson"];
+            reference: string;
+            teacher: components["schemas"]["ClassPerson"];
+            /** Format: date */
+            through: string;
+        };
         PendingAgreement: {
             changeSummary: null | string;
             kind: components["schemas"]["LegalDocumentKind"];
@@ -7152,6 +7317,14 @@ export interface components {
             reason: string;
             /** Format: date-time */
             refundedAt: string;
+        };
+        RecordTeacherPayoutRequest: {
+            note: null | string;
+            /** Format: date */
+            paidOn: string;
+            reference: string;
+            /** Format: date */
+            through: string;
         };
         RecoveryCodesResponse: {
             recoveryCodes: string[];
@@ -7527,6 +7700,16 @@ export interface components {
         };
         SetDateAvailabilityRequest: {
             windows: null | components["schemas"]["TimeWindow"][];
+        };
+        SetEarningsRatesRequest: {
+            /** Format: double */
+            groupPerHour: number | string;
+            /** Format: double */
+            groupPerLearnerHour: number | string;
+            /** Format: double */
+            oneToOnePerHour: number | string;
+            /** Format: double */
+            platformFeePercent: number | string;
         };
         SetFeatureFlagRequest: {
             enabled: boolean;
@@ -8033,6 +8216,19 @@ export interface components {
             /** Format: date-time */
             submittedAt: null | string;
             teacherStatus: components["schemas"]["TeacherStatus"];
+        };
+        TeacherBalanceView: {
+            /** Format: date */
+            lastPaidOn: null | string;
+            /** Format: double */
+            owed: number | string;
+            /** Format: int32 */
+            owedLines: number | string;
+            /** Format: double */
+            paidTotal: number | string;
+            /** Format: int32 */
+            pending: number | string;
+            teacher: components["schemas"]["ClassPerson"];
         };
         TeacherCompetence: {
             /** Format: int32 */
@@ -10529,6 +10725,154 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetEarningsRates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EarningsRatesHistory"];
+                };
+            };
+        };
+    };
+    SetEarningsRates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetEarningsRatesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EarningsRatesHistory"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    ListTeacherBalances: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherBalanceView"][];
+                };
+            };
+        };
+    };
+    GetTeacherEarnings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                teacherUserId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EarningsSummary"];
+                };
+            };
+        };
+    };
+    RecordTeacherPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                teacherUserId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordTeacherPayoutRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EarningsSummary"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -20892,6 +21236,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClassMaterial"][];
+                };
+            };
+        };
+    };
+    GetMyEarnings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EarningsSummary"];
                 };
             };
         };
