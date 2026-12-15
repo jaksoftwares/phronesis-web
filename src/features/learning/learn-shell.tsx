@@ -1,6 +1,6 @@
 'use client';
 
-import { BookOpen, Home, Library, TrendingUp } from 'lucide-react';
+import { BookOpen, CalendarDays, Home, Library, Presentation, TrendingUp } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { SignedInSurface } from '@/features/identity/signed-in-surface';
 import type { NavSection } from '@/lib/navigation';
@@ -24,6 +24,20 @@ const sections: readonly NavSection[] = [
         icon: TrendingUp,
         feature: 'learning',
         permission: 'learning.workspace',
+      },
+      {
+        label: 'Classes',
+        href: '/learn/classes',
+        // The schedule lives under this address too.
+        exact: true,
+        icon: Presentation,
+        feature: 'classes',
+      },
+      {
+        label: 'My schedule',
+        href: '/learn/classes/bookings',
+        icon: CalendarDays,
+        feature: 'classes',
       },
     ],
   },
