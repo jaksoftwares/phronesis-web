@@ -2,6 +2,7 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { ExternalLink, Video } from 'lucide-react';
+import NextLink from 'next/link';
 import { useState } from 'react';
 import { PageHeader } from '@/components/layout/app-shell';
 import { Button } from '@/components/ui/button';
@@ -35,6 +36,7 @@ import {
   type TaughtSession,
   type TaughtSessionDetail,
 } from './classes';
+import { questionsHref } from './class-questions';
 
 const SESSIONS = '/api/v1/teacher/sessions';
 /** The session can be opened from 30 minutes before it starts. */
@@ -141,7 +143,14 @@ export function TeacherSession({ id }: { id: string }) {
         breadcrumbs={crumbs}
         title={s.title}
         description={`${formatDateTime(s.startsAt)} to ${formatTime(s.endsAt)} · ${CLASS_KINDS[s.kind]} · ${Number(s.seatsTaken)} of ${Number(s.capacity)} booked`}
-        actions={<JoinButton session={s} />}
+        actions={
+          <>
+            <Button asChild variant="neutral">
+              <NextLink href={questionsHref('teach', s.offeringId)}>Questions</NextLink>
+            </Button>
+            <JoinButton session={s} />
+          </>
+        }
       />
       <div className="flex max-w-4xl flex-col gap-6">
         <MeetLinkCard session={s} />

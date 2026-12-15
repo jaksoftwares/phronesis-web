@@ -337,6 +337,7 @@ describe('starting and reviewing an online assessment', () => {
             },
           ],
           comments: [],
+          coAuthors: [],
           createdAt: '2026-12-02T08:00:00Z',
           updatedAt: '2026-12-02T08:00:00Z',
           assessmentId: 'a1',

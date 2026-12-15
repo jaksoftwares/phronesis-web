@@ -18,6 +18,7 @@ import { userMessage } from '@/lib/api/errors';
 import { useApi } from '@/lib/api/provider';
 import { NewAssessmentDialog } from '@/features/assessments/assessment-builder';
 import { useEnabledFeatures } from '@/features/platform/use-enabled-features';
+import { useSession } from '@/lib/session/session-provider';
 import { formatDate } from '@/lib/format';
 import {
   RESOURCE_TYPES,
@@ -44,6 +45,7 @@ const STATUS_FILTER: readonly { value: ResourceStatus | typeof ANY; label: strin
 /** Staff Console → Content, or Teacher Arena → My resources: the resources you can work on. */
 export function ResourcesList({ mode }: { mode: StudioMode }) {
   const api = useApi();
+  const { session } = useSession();
   const [status, setStatus] = useState<ResourceStatus | typeof ANY>(ANY);
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
@@ -82,6 +84,9 @@ export function ResourcesList({ mode }: { mode: StudioMode }) {
           </NextLink>
           <span className="text-body-s text-ink-3">
             {r.reference} · {RESOURCE_TYPES[r.type].label}
+            {mode === 'teacher' && r.author.id !== session?.user.id
+              ? ` · led by ${r.author.name}`
+              : ''}
           </span>
         </div>
       ),

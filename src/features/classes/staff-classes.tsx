@@ -19,6 +19,7 @@ import { toast } from '@/components/ui/toast';
 import { userMessage } from '@/lib/api/errors';
 import { useApi } from '@/lib/api/provider';
 import type { components } from '@/lib/api/schema';
+import { usePermission } from '@/lib/session/session-provider';
 import { formatDateTime, formatTime } from '@/lib/format';
 import { SessionChooser, TimeChooser } from './class-times';
 import {
@@ -37,6 +38,7 @@ import {
   type ClassOffering,
   type ClassOfferingStatus,
 } from './classes';
+import { questionsHref } from './class-questions';
 import { ClassForm, Lifecycle, type LifecycleAction, type SaveClassBody } from './teacher-classes';
 
 type Session = components['schemas']['ClassSessionView'];
@@ -135,6 +137,7 @@ export function StaffClasses() {
 /** Staff Console → one class: details, teacher, lifecycle and its sessions. */
 export function StaffClassEditor({ id }: { id?: string }) {
   const api = useApi();
+  const moderates = usePermission('classes.questions');
   const router = useRouter();
   const queryClient = useQueryClient();
   const offering = api.query.useQuery(
@@ -191,7 +194,18 @@ export function StaffClassEditor({ id }: { id?: string }) {
             ? `${CLASS_KINDS[o.kind]} · ${o.teacher ? o.teacher.name : 'No teacher yet'}`
             : undefined
         }
-        actions={o ? <Lifecycle offering={o} onAct={act} /> : null}
+        actions={
+          o ? (
+            <>
+              {moderates ? (
+                <Button asChild variant="neutral">
+                  <NextLink href={questionsHref('staff', o.id)}>Questions</NextLink>
+                </Button>
+              ) : null}
+              <Lifecycle offering={o} onAct={act} />
+            </>
+          ) : null
+        }
       />
       <div className="flex flex-col gap-6">
         {o ? <SessionsCard offering={o} /> : null}

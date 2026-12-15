@@ -30,6 +30,7 @@ import {
   workingVersion,
   type Resource,
 } from './content';
+import { authorsLabel } from './team';
 import { FrozenAssessment } from '@/features/assessments/assessment-review';
 import { Conversation, FileView, VersionsList } from './shared';
 
@@ -191,7 +192,7 @@ export function ContentReview({ id }: { id: string }) {
   const r = resource.data;
   const working = workingVersion(r);
   const mine = working.reviewer?.id === session?.user.id;
-  const own = r.author.id === session?.user.id;
+  const own = [r.author, ...r.coAuthors].some((a) => a.id === session?.user.id);
   const inReview = r.status === 'InReview';
   const checks = new Set(working.checks);
   const allChecked = CHECKS.every((c) => checks.has(c.value));
@@ -216,7 +217,7 @@ export function ContentReview({ id }: { id: string }) {
       />
       <PageHeader
         title={r.title}
-        description={`${r.reference} · ${RESOURCE_TYPES[r.type].label} · version ${Number(working.number)} · by ${r.author.name}`}
+        description={`${r.reference} · ${RESOURCE_TYPES[r.type].label} · version ${Number(working.number)} · by ${authorsLabel(r)}`}
         actions={
           r.status === 'Submitted' && !own ? (
             <Button

@@ -22,6 +22,7 @@ import { toast } from '@/components/ui/toast';
 import { userMessage } from '@/lib/api/errors';
 import { useApi } from '@/lib/api/provider';
 import { formatDateTime } from '@/lib/format';
+import { useSession } from '@/lib/session/session-provider';
 import {
   RESOURCE_TYPES,
   STATUS,
@@ -35,6 +36,7 @@ import {
 import { Conversation, VersionsList } from './shared';
 import { AssessmentLinkCard } from '@/features/assessments/assessment-builder';
 import { ContentCard } from './studio-content';
+import { authorsLabel, TeamCard, useLeads } from './team';
 import { ClassificationCard, DetailsCard, ExamCard, PublishingCard } from './studio-sections';
 
 const DETAIL = '/api/v1/admin/resources/{id}' as const;
@@ -44,12 +46,17 @@ export function useResourceStore(mode: StudioMode, id: string) {
   const api = useApi();
   const queryClient = useQueryClient();
   return (data: Resource | undefined) => {
-    if (data)
-      queryClient.setQueryData(
-        api.query.queryOptions('get', studioPath(mode, DETAIL), { params: { path: { id } } })
-          .queryKey,
-        data
-      );
+    if (!data) return;
+    const params = { params: { path: { id } } };
+    queryClient.setQueryData(
+      api.query.queryOptions('get', studioPath(mode, DETAIL), params).queryKey,
+      data
+    );
+    // Each change also adds to the contribution history.
+    void queryClient.invalidateQueries({
+      queryKey: api.query.queryOptions('get', studioPath(mode, `${DETAIL}/contributions`), params)
+        .queryKey,
+    });
   };
 }
 
@@ -89,8 +96,8 @@ export function ResourceStudio({ mode, id }: { mode: StudioMode; id: string }) {
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <StatusPill tone={STATUS[r.status].tone}>{STATUS[r.status].label}</StatusPill>
         {r.featuredAt ? <Badge tone="gold">Featured</Badge> : null}
-        {mode === 'staff' ? (
-          <span className="text-body-s text-ink-3">By {r.author.name}</span>
+        {mode === 'staff' || r.coAuthors.length > 0 ? (
+          <span className="text-body-s text-ink-3">By {authorsLabel(r)}</span>
         ) : null}
       </div>
       {!editable && r.status !== 'Archived' ? (
@@ -112,6 +119,7 @@ export function ResourceStudio({ mode, id }: { mode: StudioMode; id: string }) {
           <ExamCard mode={mode} resource={r} editable={editable} onSaved={store} />
         ) : null}
         {mode === 'staff' ? <PublishingCard resource={r} onSaved={store} /> : null}
+        <TeamCard mode={mode} resource={r} onSaved={store} />
         <ReviewCard mode={mode} resource={r} onSaved={store} />
       </div>
     </>
@@ -131,6 +139,8 @@ function StudioActions({
   const [dialog, setDialog] = useState<'submit' | 'publish' | 'withdraw' | null>(null);
   const [busy, setBusy] = useState(false);
   const path = { params: { path: { id: r.id } } };
+  const { session } = useSession();
+  const leads = useLeads(mode, r);
 
   async function run(work: () => Promise<{ data?: Resource }>, done: string) {
     setBusy(true);
@@ -145,10 +155,13 @@ function StudioActions({
     }
   }
 
+  // Co-authors edit the draft; these steps are for the lead author or content staff.
+  if (!leads) return null;
+
   const canWithdraw = r.status !== 'Archived' && (mode === 'staff' || r.publishedVersion == null);
   return (
     <div className="flex flex-wrap gap-2">
-      {isEditable(r.status) ? (
+      {isEditable(r.status) && r.author.id === session?.user.id ? (
         <Button onClick={() => setDialog('submit')}>Send for review</Button>
       ) : null}
       {r.status === 'Published' ? (

@@ -31,6 +31,7 @@ import {
   type ClassKind,
   type ClassOffering,
 } from './classes';
+import { questionsHref } from './class-questions';
 
 type Material = components['schemas']['ClassMaterial'];
 
@@ -135,7 +136,16 @@ export function TeacherClassEditor({ id }: { id?: string }) {
             ? undefined
             : 'Learners see the title, description and sub-strands when they choose a class.'
         }
-        actions={offering.data ? <Lifecycle offering={offering.data} onAct={act} /> : null}
+        actions={
+          offering.data ? (
+            <>
+              <Button asChild variant="neutral">
+                <NextLink href={questionsHref('teach', offering.data.id)}>Questions</NextLink>
+              </Button>
+              <Lifecycle offering={offering.data} onAct={act} />
+            </>
+          ) : null
+        }
       />
       <ClassForm key={offering.data?.updatedAt ?? 'new'} offering={offering.data} onSave={save} />
     </>

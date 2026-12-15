@@ -106,6 +106,7 @@ function resource(
       },
     ],
     comments: [],
+    coAuthors: [],
     createdAt: '2026-12-02T08:00:00Z',
     updatedAt: '2026-12-02T09:00:00Z',
     ...overrides,

@@ -20,6 +20,7 @@ import {
   type ResourceType,
 } from '@/features/content/content';
 import { FileView } from '@/features/content/shared';
+import { authorsLabel } from '@/features/content/team';
 import { useReferenceData } from '@/features/people/reference';
 import { useApi } from '@/lib/api/provider';
 import type { components } from '@/lib/api/schema';
@@ -382,7 +383,7 @@ export function LibraryResourceView({ id }: { id: string }) {
         <Badge>{RESOURCE_TYPES[r.type].label}</Badge>
         <Badge tone={access.tone}>{access.label}</Badge>
         <span className="text-body-s text-ink-3">
-          {r.reference} · by {r.author.name} · published {formatDate(r.publishedAt)}
+          {r.reference} · by {authorsLabel(r)} · published {formatDate(r.publishedAt)}
         </span>
       </div>
 

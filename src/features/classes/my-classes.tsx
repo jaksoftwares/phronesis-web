@@ -19,8 +19,10 @@ import { toast } from '@/components/ui/toast';
 import { userMessage } from '@/lib/api/errors';
 import { useApi } from '@/lib/api/provider';
 import { formatDateTime, formatTime } from '@/lib/format';
+import { useSession } from '@/lib/session/session-provider';
 import { cn } from '@/lib/utils';
 import type { ClassArea } from './class-discovery';
+import { questionsHref } from './class-questions';
 import { SessionChooser, TimeChooser } from './class-times';
 import {
   ACTIVE,
@@ -38,6 +40,14 @@ const HOUR = 3_600_000;
 const MINUTE = 60_000;
 const MAX_MOVES = 2;
 const FEEDBACK_DAYS = 14;
+/** Bookings that give a place in the class, and so in its questions. */
+const PLACED: readonly ClassBooking['status'][] = [
+  'Confirmed',
+  'Scheduled',
+  'Completed',
+  'NoShow',
+  'Excused',
+];
 
 function useMine() {
   const api = useApi();
@@ -339,7 +349,11 @@ function JoinButton({ booking: b }: { booking: ClassBooking }) {
 
 function StatusCard({ booking: b, area }: { booking: ClassBooking; area: ClassArea }) {
   const now = useNow();
+  const { session } = useSession();
   const [acting, setActing] = useState<'cancel' | 'move' | null>(null);
+  // A guardian takes part only in classes they booked themselves.
+  const inClass =
+    PLACED.includes(b.status) && (area === 'learn' || b.bookedBy.userId === session?.user.id);
   const status = BOOKING_STATUS[b.status];
   const ahead = Date.parse(b.startsAt) - now;
   const live = ACTIVE.includes(b.status) && ahead > 0;
@@ -363,8 +377,11 @@ function StatusCard({ booking: b, area }: { booking: ClassBooking; area: ClassAr
           <p className="text-body-s text-ink-2">Attendance: {ATTENDANCE[b.attendance]}</p>
         ) : null}
         {b.cancelReason ? <p className="text-body-s text-ink-2">Reason: {b.cancelReason}</p> : null}
-        <p className="text-body-s">
+        <p className="text-body-s flex flex-wrap gap-x-5 gap-y-2">
           <TextLink href={`/${area}/classes/${b.offeringId}`}>About this class</TextLink>
+          {inClass ? (
+            <TextLink href={questionsHref(area, b.offeringId)}>Questions and answers</TextLink>
+          ) : null}
         </p>
         {live ? (
           <div className="flex flex-wrap gap-2">

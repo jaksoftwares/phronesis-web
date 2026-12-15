@@ -139,6 +139,7 @@ function resource(overrides: Record<string, unknown> = {}) {
     publishedVersion: null,
     versions: [version()],
     comments: [],
+    coAuthors: [],
     createdAt: '2026-12-02T08:00:00Z',
     updatedAt: '2026-12-02T08:05:00Z',
     ...overrides,

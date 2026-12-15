@@ -23,9 +23,11 @@ import { EmptyState, ErrorState } from '@/components/ui/states';
 import { toast } from '@/components/ui/toast';
 import { userMessage } from '@/lib/api/errors';
 import { useApi } from '@/lib/api/provider';
+import { usePermission } from '@/lib/session/session-provider';
 import type { components } from '@/lib/api/schema';
 import { formatDateTime, formatTime } from '@/lib/format';
 import { ATTENDANCE, BOOKING_STATUS } from './classes';
+import { questionsHref } from './class-questions';
 
 type IncidentStatus = components['schemas']['ClassIncidentStatus'];
 type IncidentKind = components['schemas']['ClassIncidentKind'];
@@ -111,6 +113,7 @@ export function ClassIncidents() {
 /** Staff Console → one incident: what was said, the session record, and resolving it. */
 export function ClassIncident({ id }: { id: string }) {
   const api = useApi();
+  const moderates = usePermission('classes.questions');
   const queryClient = useQueryClient();
   const detail = api.query.useQuery('get', `${INCIDENTS}/{id}`, { params: { path: { id } } });
   const [outcome, setOutcome] = useState('');
@@ -178,6 +181,13 @@ export function ClassIncident({ id }: { id: string }) {
           />
           <CardBody>
             <p className="text-body text-ink whitespace-pre-line">{i.description}</p>
+            {moderates ? (
+              <p className="text-body-s mt-3">
+                <TextLink href={questionsHref('staff', i.offeringId)}>
+                  Questions and answers in this class
+                </TextLink>
+              </p>
+            ) : null}
           </CardBody>
         </Card>
         <Card>
