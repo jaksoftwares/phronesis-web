@@ -227,6 +227,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/classes/{id}/sessions/{sessionId}/meet-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add or change a session's Google Meet link; the teacher and the learners booked in are told */
+        put: operations["SetClassSessionMeetLink"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/classes/{id}/sessions/{sessionId}/move": {
         parameters: {
             query?: never;
@@ -4953,6 +4970,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/teacher/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your sessions from now, soonest first: group sessions and confirmed one-to-one classes, with their Meet links */
+        get: operations["ListTaughtSessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teacher/sessions/{id}/meet-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add or change the Google Meet link for one of your sessions; the learners booked in are told it's ready */
+        put: operations["SetTaughtSessionMeetLink"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/teacher/work": {
         parameters: {
             query?: never;
@@ -5464,6 +5515,7 @@ export interface components {
             kind: components["schemas"]["ClassKind"];
             lateCancellation: boolean;
             learner: components["schemas"]["ClassPerson"];
+            meetLink: null | string;
             note: null | string;
             /** Format: uuid */
             offeringId: string;
@@ -5584,6 +5636,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             kind: components["schemas"]["ClassKind"];
+            meetLink: null | string;
             /** Format: uuid */
             offeringId: string;
             /** Format: int32 */
@@ -7208,6 +7261,9 @@ export interface components {
             rightsHolder: string;
             type: components["schemas"]["LicenceType"];
         };
+        SetSessionMeetLinkRequest: {
+            meetLink: string;
+        };
         SetWeeklyAvailabilityRequest: {
             /** Format: int32 */
             horizonDays: number | string;
@@ -7611,6 +7667,25 @@ export interface components {
         };
         SuspendUserRequest: {
             reason: string;
+        };
+        TaughtSessionView: {
+            /** Format: int32 */
+            capacity: number | string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["ClassKind"];
+            meetLink: null | string;
+            /** Format: date-time */
+            meetLinkSetAt: null | string;
+            /** Format: uuid */
+            offeringId: string;
+            /** Format: int32 */
+            seatsTaken: number | string;
+            /** Format: date-time */
+            startsAt: string;
+            title: string;
         };
         TeacherApplicationListItem: {
             applicantEmail: string;
@@ -8629,6 +8704,60 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CancelClassSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassSessionView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SetClassSessionMeetLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetSessionMeetLinkRequest"];
             };
         };
         responses: {
@@ -20223,6 +20352,79 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListTaughtSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaughtSessionView"][];
+                };
+            };
+        };
+    };
+    SetTaughtSessionMeetLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetSessionMeetLinkRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassSessionView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
