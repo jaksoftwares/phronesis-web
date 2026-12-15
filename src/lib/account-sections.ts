@@ -1,9 +1,11 @@
 import {
+  Bell,
   BookOpen,
   FileCheck2,
   FileDown,
   FileText,
   Library,
+  Megaphone,
   ReceiptText,
   Repeat,
   ShieldCheck,
@@ -19,6 +21,13 @@ export const ACCOUNT_SECTIONS: readonly NavSection[] = [
   {
     items: [
       { label: 'Your account', href: '/account', icon: UserRound, exact: true },
+      {
+        label: 'Notifications',
+        href: '/account/notifications',
+        icon: Bell,
+        feature: 'messaging',
+      },
+      { label: 'Announcements', href: '/announcements', icon: Megaphone, feature: 'messaging' },
       { label: 'Sign-in and security', href: '/account/security', icon: ShieldCheck },
       {
         label: 'Parents and guardians',

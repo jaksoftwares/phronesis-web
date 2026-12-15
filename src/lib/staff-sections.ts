@@ -21,6 +21,7 @@ import {
   KeyRound,
   Library,
   ListChecks,
+  Megaphone,
   ShieldAlert,
   UserCog,
   Users,
@@ -221,6 +222,13 @@ export const STAFF_SECTIONS: readonly NavSection[] = [
   {
     title: 'Platform',
     items: [
+      {
+        label: 'Announcements',
+        href: '/staff/announcements',
+        icon: Megaphone,
+        permission: 'announcements.manage',
+        feature: 'messaging',
+      },
       {
         label: 'Legal documents',
         href: '/staff/legal',
