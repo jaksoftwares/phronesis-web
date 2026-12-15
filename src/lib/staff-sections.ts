@@ -1,5 +1,8 @@
 import {
   Building2,
+  CalendarDays,
+  HandCoins,
+  Siren,
   BookOpen,
   ClipboardCheck,
   Banknote,
@@ -101,6 +104,27 @@ export const STAFF_SECTIONS: readonly NavSection[] = [
     ],
   },
   {
+    title: 'Classes',
+    items: [
+      {
+        label: 'Classes',
+        href: '/staff/classes',
+        icon: CalendarDays,
+        permission: 'classes.manage',
+        feature: 'classes',
+        // Incidents live under this address too.
+        exact: true,
+      },
+      {
+        label: 'Class incidents',
+        href: '/staff/classes/incidents',
+        icon: Siren,
+        permission: 'safeguarding.incidents',
+        feature: 'classes',
+      },
+    ],
+  },
+  {
     title: 'Finance',
     items: [
       {
@@ -126,6 +150,13 @@ export const STAFF_SECTIONS: readonly NavSection[] = [
         href: '/staff/reconciliation',
         icon: Scale,
         permission: 'finance.reports',
+      },
+      {
+        label: 'Teacher earnings',
+        href: '/staff/earnings',
+        icon: HandCoins,
+        permission: 'earnings.manage',
+        feature: 'classes',
       },
     ],
   },

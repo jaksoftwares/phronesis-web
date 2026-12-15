@@ -27,6 +27,8 @@ const MODULE_ROUTES: readonly (readonly [prefix: string, features: FeatureGate])
   ['/staff/assessments', 'assessments'],
   ['/staff/grading', 'assessments'],
   ['/staff/learners', 'learning'],
+  ['/staff/classes', 'classes'],
+  ['/staff/earnings', 'classes'],
   ['/family/learners', 'learning'],
   ['/family/classes', 'classes'],
   ['/learn/classes', 'classes'],

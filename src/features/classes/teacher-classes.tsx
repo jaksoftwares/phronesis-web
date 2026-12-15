@@ -24,7 +24,13 @@ import { userMessage } from '@/lib/api/errors';
 import { useApi } from '@/lib/api/provider';
 import type { components } from '@/lib/api/schema';
 import { formatDate } from '@/lib/format';
-import { durationText, OFFERING_STATUS, type ClassOffering } from './classes';
+import {
+  CLASS_KINDS,
+  durationText,
+  OFFERING_STATUS,
+  type ClassKind,
+  type ClassOffering,
+} from './classes';
 
 type Material = components['schemas']['ClassMaterial'];
 
@@ -97,6 +103,8 @@ export function TeacherClasses() {
 /** Create or edit one class, then publish, take down or archive it. */
 export function TeacherClassEditor({ id }: { id?: string }) {
   const api = useApi();
+  const router = useRouter();
+  const queryClient = useQueryClient();
   const offering = api.query.useQuery(
     'get',
     `${MINE}/{id}`,
@@ -127,34 +135,60 @@ export function TeacherClassEditor({ id }: { id?: string }) {
             ? undefined
             : 'Learners see the title, description and sub-strands when they choose a class.'
         }
-        actions={offering.data ? <Lifecycle offering={offering.data} /> : null}
+        actions={offering.data ? <Lifecycle offering={offering.data} onAct={act} /> : null}
       />
-      <ClassForm key={offering.data?.updatedAt ?? 'new'} offering={offering.data} />
+      <ClassForm key={offering.data?.updatedAt ?? 'new'} offering={offering.data} onSave={save} />
     </>
   );
+
+  async function act(action: LifecycleAction) {
+    const { data } = await api.fetch.POST(`${MINE}/{id}/${action}`, {
+      params: { path: { id: id! } },
+    });
+    if (data) remember(data);
+  }
+
+  async function save(body: SaveClassBody) {
+    const { kind: _kind, capacity: _capacity, teacherUserId: _teacher, ...mine } = body;
+    const { data } = offering.data
+      ? await api.fetch.PUT(`${MINE}/{id}`, {
+          params: { path: { id: offering.data.id } },
+          body: mine,
+        })
+      : await api.fetch.POST(MINE, { body: mine });
+    if (!data) return;
+    remember(data);
+    if (!offering.data) router.push(`/teach/classes/${data.id}`);
+  }
+
+  function remember(data: ClassOffering) {
+    queryClient.setQueryData(
+      api.query.queryOptions('get', `${MINE}/{id}`, { params: { path: { id: data.id } } }).queryKey,
+      data
+    );
+    void queryClient.invalidateQueries({
+      queryKey: api.query.queryOptions('get', MINE, {}).queryKey,
+    });
+  }
 }
 
-function Lifecycle({ offering: o }: { offering: ClassOffering }) {
-  const api = useApi();
-  const queryClient = useQueryClient();
+export type LifecycleAction = 'publish' | 'unpublish' | 'archive';
+
+/** Publish, take down or archive a class; shared by the Teacher Arena and the Staff Console. */
+export function Lifecycle({
+  offering: o,
+  onAct,
+}: {
+  offering: ClassOffering;
+  onAct: (action: LifecycleAction) => Promise<void>;
+}) {
   const [busy, setBusy] = useState(false);
   const [archiving, setArchiving] = useState(false);
 
-  async function act(action: 'publish' | 'unpublish' | 'archive', done: string) {
+  async function act(action: LifecycleAction, done: string) {
     setBusy(true);
     try {
-      const { data } = await api.fetch.POST(`${MINE}/{id}/${action}`, {
-        params: { path: { id: o.id } },
-      });
-      if (data)
-        queryClient.setQueryData(
-          api.query.queryOptions('get', `${MINE}/{id}`, { params: { path: { id: o.id } } })
-            .queryKey,
-          data
-        );
-      await queryClient.invalidateQueries({
-        queryKey: api.query.queryOptions('get', MINE, {}).queryKey,
-      });
+      await onAct(action);
       toast.success(done);
     } catch (e) {
       toast.error(userMessage(e));
@@ -212,11 +246,39 @@ function Lifecycle({ offering: o }: { offering: ClassOffering }) {
   );
 }
 
-function ClassForm({ offering: o }: { offering: ClassOffering | undefined }) {
+/** Everything a class is saved with; teachers' own classes leave out kind, capacity and teacher. */
+export interface SaveClassBody {
+  kind: ClassKind;
+  title: string;
+  description: string | null;
+  grade: number;
+  subjectCode: string;
+  topicIds: string[];
+  capacity: number;
+  durationMinutes: number;
+  materialIds: string[];
+  teacherUserId: string | null;
+}
+
+/**
+ * A class's details, sub-strands and materials. Staff also choose the kind (when creating), group size and teacher.
+ * onSave throws to report a failure.
+ */
+export function ClassForm({
+  offering: o,
+  onSave,
+  staff = false,
+}: {
+  offering: ClassOffering | undefined;
+  onSave: (body: SaveClassBody) => Promise<void>;
+  staff?: boolean;
+}) {
   const api = useApi();
-  const router = useRouter();
-  const queryClient = useQueryClient();
   const reference = useReferenceData();
+  const [kind, setKind] = useState<ClassKind>(o?.kind ?? 'OneToOne');
+  const [capacity, setCapacity] = useState(String(Number(o?.capacity ?? 20)));
+  const [teacher, setTeacher] = useState(o?.teacher?.userId ?? '');
+
   const editable = !o || o.status !== 'Archived';
   const [title, setTitle] = useState(o?.title ?? '');
   const [description, setDescription] = useState(o?.description ?? '');
@@ -238,34 +300,36 @@ function ClassForm({ offering: o }: { offering: ClassOffering | undefined }) {
   );
   const subStrands = outline.data?.strands.flatMap((s) => s.subStrands) ?? [];
 
+  const teachers = api.query.useQuery(
+    'get',
+    '/api/v1/admin/classes/teachers',
+    { params: { query: { grade: Number(grade), subject } } },
+    { enabled: staff && Boolean(grade && subject) }
+  );
+  const teacherOptions = [
+    ...(o?.teacher && !teachers.data?.some((t) => t.userId === o.teacher!.userId)
+      ? [{ value: o.teacher.userId, label: o.teacher.name }]
+      : []),
+    ...(teachers.data ?? []).map((t) => ({ value: t.userId, label: t.name })),
+  ];
+
   async function save() {
     setBusy(true);
     setError(null);
-    const body = {
-      title: title.trim(),
-      description: description.trim() || null,
-      grade: Number(grade),
-      subjectCode: subject,
-      topicIds: topics,
-      durationMinutes: Number(duration),
-      materialIds: materials.map((m) => m.id),
-    };
     try {
-      const { data } = o
-        ? await api.fetch.PUT(`${MINE}/{id}`, { params: { path: { id: o.id } }, body })
-        : await api.fetch.POST(MINE, { body });
-      await queryClient.invalidateQueries({
-        queryKey: api.query.queryOptions('get', MINE, {}).queryKey,
+      await onSave({
+        kind,
+        title: title.trim(),
+        description: description.trim() || null,
+        grade: Number(grade),
+        subjectCode: subject,
+        topicIds: topics,
+        capacity: kind === 'OneToOne' ? 1 : Number(capacity),
+        durationMinutes: Number(duration),
+        materialIds: materials.map((m) => m.id),
+        teacherUserId: teacher || null,
       });
-      if (data) {
-        queryClient.setQueryData(
-          api.query.queryOptions('get', `${MINE}/{id}`, { params: { path: { id: data.id } } })
-            .queryKey,
-          data
-        );
-        toast.success(o ? 'Class saved.' : 'Class created. Publish it when you are ready.');
-        if (!o) router.push(`/teach/classes/${data.id}`);
-      }
+      toast.success(o ? 'Class saved.' : 'Class created. Publish it when you are ready.');
     } catch (e) {
       setError(userMessage(e));
     } finally {
@@ -372,7 +436,63 @@ function ClassForm({ offering: o }: { offering: ClassOffering | undefined }) {
           </fieldset>
         </CardBody>
       </Card>
-      <MaterialsCard materials={materials} editable={editable} onChange={setMaterials} />
+      {staff ? (
+        <Card>
+          <CardHeader
+            title="Kind and teacher"
+            description="Group classes hold up to 25 learners in sessions staff schedule. Teachers listed are active, approved for the grade and subject, and licensed."
+          />
+          <CardBody className="grid gap-4 sm:grid-cols-3">
+            <Field label="Kind" required hint={o ? "A class's kind can't change." : undefined}>
+              <Select
+                value={kind}
+                disabled={Boolean(o) || !editable}
+                onValueChange={(v) => setKind(v as ClassKind)}
+                options={[
+                  { value: 'OneToOne', label: CLASS_KINDS.OneToOne },
+                  { value: 'Group', label: CLASS_KINDS.Group },
+                ]}
+              />
+            </Field>
+            {kind === 'Group' ? (
+              <Field label="Learners per session" required hint="2 to 25.">
+                <Input
+                  type="number"
+                  min={2}
+                  max={25}
+                  value={capacity}
+                  disabled={!editable}
+                  onChange={(e) => setCapacity(e.target.value)}
+                />
+              </Field>
+            ) : null}
+            <Field
+              label="Teacher"
+              optionalText={o?.status === 'Published' ? undefined : 'optional'}
+            >
+              <Select
+                value={teacher || undefined}
+                disabled={!editable || !grade || !subject}
+                placeholder={
+                  !grade || !subject
+                    ? 'Choose a grade and subject first'
+                    : teacherOptions.length === 0
+                      ? 'No teacher can take this yet'
+                      : 'Choose a teacher'
+                }
+                options={teacherOptions}
+                onValueChange={setTeacher}
+              />
+            </Field>
+          </CardBody>
+        </Card>
+      ) : null}
+      <MaterialsCard
+        staff={staff}
+        materials={materials}
+        editable={editable}
+        onChange={setMaterials}
+      />
       {error ? <Alert tone="danger">{error}</Alert> : null}
       {editable ? (
         <div>
@@ -393,17 +513,19 @@ function MaterialsCard({
   materials,
   editable,
   onChange,
+  staff,
 }: {
   materials: Material[];
   editable: boolean;
   onChange: (materials: Material[]) => void;
+  staff: boolean;
 }) {
   const api = useApi();
   const [search, setSearch] = useState('');
   const [term, setTerm] = useState('');
   const found = api.query.useQuery(
     'get',
-    `${MINE}/materials`,
+    staff ? '/api/v1/admin/classes/materials' : `${MINE}/materials`,
     { params: { query: { search: term } } },
     { enabled: term.length > 0 }
   );
