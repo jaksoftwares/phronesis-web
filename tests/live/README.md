@@ -24,6 +24,7 @@ against staging before a release.
 |---|---|
 | `LIVE_OWNER_EMAIL`, `LIVE_OWNER_PASSWORD` | A Super Admin. The journeys use it to invite staff and open sign-up for the run. |
 | `LIVE_OWNER_TOTP_SECRET` | That account's authenticator key. If the account has no two-step yet, the first run sets it up and writes the key to `.live/owner-totp.txt` (git-ignored). |
+| `LIVE_DB_CONTAINER` | Phases 8 and 9 only: the Docker container of a **throwaway** stack's PostgreSQL. Without it those two checks are skipped. |
 | `LIVE_WEB_URL`, `LIVE_API_URL`, `LIVE_MAILPIT_URL` | Defaults: `http://localhost:3318`, `http://localhost:5145`, `http://localhost:8040`. |
 
 If sign-up or teacher applications are closed, the run opens them and closes them again at the end.
@@ -49,3 +50,14 @@ test, and the reviewer marks the written answer in Staff Console › Marking (D-
 teachers do). The learner then sees 4 of 5 with the marker's feedback, and the guardian sees 80% in the
 learner's progress. The test and its two questions are withdrawn at the end; on staging, expect withdrawn
 "Live check test" resources and archived questions.
+
+The Phase 8 and 9 checks need a throwaway stack, not staging or a database you want to keep: an active teacher and a
+class that is about to start can't be made through the API, so `people.ts` writes those two things to the database
+named by `LIVE_DB_CONTAINER`. Sign-up, email confirmation, guardian links, credits and staff invitations all go
+through the API. Start the API with `RateLimits__AuthPerMinute=300`, because each run signs in about fifteen times.
+The Phase 8 check books a one-to-one class, confirms it, adds a Meet link, waits for the reminder email, joins from
+both sides (Google Meet itself is answered by the run), marks attendance, rates the class, and checks the credit and
+the earning. It sets the earnings rates to KES 1,000 an hour with a 20% fee.
+The Phase 9 check takes a help request from "Get help" to its rating, asks, answers and hides a class question,
+publishes an announcement to someone who turned its emails off and someone who didn't, and writes a resource with a
+co-author. Together they take about four minutes.

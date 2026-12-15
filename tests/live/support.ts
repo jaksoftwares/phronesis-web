@@ -89,9 +89,16 @@ export async function ownerApi(): Promise<APIRequestContext> {
   } else {
     const secret = process.env.LIVE_OWNER_TOTP_SECRET;
     expect(secret, "set LIVE_OWNER_TOTP_SECRET to the owner's authenticator key").toBeTruthy();
-    const verified = await anonymous.post('/api/v1/auth/mfa/verify', {
-      data: { challengeToken: challenge.challengeToken, code: totp(fromBase32(secret!)) },
-    });
+    const verify = () =>
+      anonymous.post('/api/v1/auth/mfa/verify', {
+        data: { challengeToken: challenge.challengeToken, code: totp(fromBase32(secret!)) },
+      });
+    let verified = await verify();
+    if (verified.status() === 400) {
+      // A code works once: a journey straight after another waits for the next one.
+      await new Promise((r) => setTimeout(r, 31_000));
+      verified = await verify();
+    }
     expect(verified.status()).toBe(200);
     token = ((await verified.json()) as { accessToken: string }).accessToken;
   }
