@@ -5,6 +5,7 @@ import {
   FileDown,
   FileText,
   Library,
+  LifeBuoy,
   Megaphone,
   ReceiptText,
   Repeat,
@@ -28,6 +29,7 @@ export const ACCOUNT_SECTIONS: readonly NavSection[] = [
         feature: 'messaging',
       },
       { label: 'Announcements', href: '/announcements', icon: Megaphone, feature: 'messaging' },
+      { label: 'Help', href: '/support', icon: LifeBuoy, feature: 'support' },
       { label: 'Sign-in and security', href: '/account/security', icon: ShieldCheck },
       {
         label: 'Parents and guardians',

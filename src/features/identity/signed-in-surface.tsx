@@ -6,6 +6,7 @@ import { AppShell } from '@/components/layout/app-shell';
 import { Spinner } from '@/components/ui/spinner';
 import { NoPermission } from '@/components/ui/states';
 import { NotificationBell } from '@/features/notifications/notification-bell';
+import { GetHelpLink } from '@/features/support/get-help-link';
 import { useEnabledFeatures } from '@/features/platform/use-enabled-features';
 import type { NavSection } from '@/lib/navigation';
 import type { Surface } from '@/lib/session/permissions';
@@ -78,7 +79,12 @@ export function SignedInSurface({
       enabledFeatures={enabledFeatures}
       // The guard below sees the signed-out state and takes the person to sign in.
       onSignOut={() => void signOut()}
-      notifications={enabledFeatures.has('messaging') ? <NotificationBell /> : null}
+      tools={
+        <>
+          {enabledFeatures.has('support') ? <GetHelpLink /> : null}
+          {enabledFeatures.has('messaging') ? <NotificationBell /> : null}
+        </>
+      }
     >
       {content}
     </AppShell>

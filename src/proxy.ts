@@ -46,6 +46,8 @@ const MODULE_ROUTES: readonly (readonly [prefix: string, features: FeatureGate])
   ['/account/notifications', 'messaging'],
   ['/announcements', 'messaging'],
   ['/staff/announcements', 'messaging'],
+  ['/support', 'support'],
+  ['/staff/support', 'support'],
   ['/exams', 'exam-store'],
   ['/staff/store', 'exam-store'],
   // The learner's home: /learn itself (anything more specific matched above).

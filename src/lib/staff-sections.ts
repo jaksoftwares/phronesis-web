@@ -20,6 +20,7 @@ import {
   PenLine,
   KeyRound,
   Library,
+  LifeBuoy,
   ListChecks,
   Megaphone,
   ShieldAlert,
@@ -34,6 +35,13 @@ export const STAFF_SECTIONS: readonly NavSection[] = [
     title: 'People',
     items: [
       { label: 'Users', href: '/staff/users', icon: Users, permission: 'users.view' },
+      {
+        label: 'Support',
+        href: '/staff/support',
+        icon: LifeBuoy,
+        permission: 'support.tickets',
+        feature: 'support',
+      },
       {
         label: 'Learners',
         href: '/staff/learners',

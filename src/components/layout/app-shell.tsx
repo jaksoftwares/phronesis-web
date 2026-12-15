@@ -81,8 +81,8 @@ export interface AppShellProps {
   /** Where the account menu's "Account settings" goes. */
   accountHref?: string;
   onSignOut?: () => void;
-  /** The notification bell, when notifications are released. */
-  notifications?: ReactNode;
+  /** Top-bar links before the theme switch, e.g. "Get help" and the notification bell. */
+  tools?: ReactNode;
   children: ReactNode;
 }
 
@@ -97,7 +97,7 @@ export function AppShell({
   enabledFeatures,
   accountHref = '/account',
   onSignOut,
-  notifications,
+  tools,
   children,
 }: AppShellProps) {
   const { session } = useSession();
@@ -143,7 +143,7 @@ export function AppShell({
               icon={theme === 'dark' ? <Sun /> : <Moon />}
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
             />
-            {session ? notifications : null}
+            {session ? tools : null}
             {session ? (
               <Menu>
                 <MenuTrigger asChild>
