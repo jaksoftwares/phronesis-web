@@ -65,8 +65,8 @@ export function ClassCatalogue({ area }: { area: ClassArea }) {
         title="Classes"
         description={
           area === 'family'
-            ? 'Live online classes with our teachers, over Google Meet. Book one for a learner linked to you; each class uses one of their session credits.'
-            : 'Live online classes with our teachers, over Google Meet. Each class uses one session credit.'
+            ? 'Live online classes with our teachers, over Google Meet. Book one for a learner linked to you. A one-to-one class uses one of their session credits; group classes need a plan that includes them.'
+            : 'Live online classes with our teachers, over Google Meet. A one-to-one class uses one session credit; group classes need a plan that includes them.'
         }
         actions={
           <Button variant="neutral" asChild>
@@ -295,7 +295,7 @@ function BookingPanel({ offering: o, area }: { offering: ClassOffering; area: Cl
         description={
           oneToOne
             ? 'Times are Nairobi time (EAT). The teacher confirms the request, then one session credit is used.'
-            : 'A place uses one session credit straight away.'
+            : 'Your place is booked straight away. Group classes need a plan that includes them.'
         }
       />
       <CardBody className="flex flex-col gap-4">
@@ -341,9 +341,11 @@ function BookingPanel({ offering: o, area }: { offering: ClassOffering; area: Cl
         >
           {oneToOne ? 'Request this time' : 'Book a place'}
         </Button>
-        <p className="text-body-s text-ink-3">
-          Cancel 24 hours or more before the class and the credit comes back.
-        </p>
+        {oneToOne ? (
+          <p className="text-body-s text-ink-3">
+            Cancel 24 hours or more before the class and the credit comes back.
+          </p>
+        ) : null}
       </CardBody>
     </Card>
   );

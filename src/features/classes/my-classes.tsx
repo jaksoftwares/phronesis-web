@@ -96,7 +96,7 @@ export function MyClassSchedule({ area }: { area: ClassArea }) {
             </Button>
           }
         >
-          Book a live class with one of our teachers. Each class uses one session credit.
+          Book a live class with one of our teachers.
         </EmptyState>
       ) : (
         <Tabs defaultValue="list" className="max-w-4xl">
@@ -406,6 +406,8 @@ function StatusCard({ booking: b, area }: { booking: ClassBooking; area: ClassAr
 }
 
 function Explanation({ booking: b, now }: { booking: ClassBooking; now: number }) {
+  // Group places come with the plan and use no credit.
+  const credit = b.kind === 'OneToOne';
   const text = (() => {
     switch (b.status) {
       case 'Requested':
@@ -413,7 +415,7 @@ function Explanation({ booking: b, now }: { booking: ClassBooking; now: number }
           ? `Waiting for ${b.teacher.name} to confirm, by ${formatDateTime(b.expiresAt)}. No credit is used until then.`
           : `Waiting for ${b.teacher.name} to confirm.`;
       case 'Confirmed':
-        return 'Confirmed, and one session credit is used. The teacher adds the joining link before the class; you will get an email.';
+        return `${credit ? 'Confirmed, and one session credit is used.' : 'Your place is booked.'} The teacher adds the joining link before the class; you will get an email.`;
       case 'Scheduled':
         return Date.parse(b.endsAt) > now
           ? 'Ready. Join here from 15 minutes before the class starts.'
@@ -421,12 +423,12 @@ function Explanation({ booking: b, now }: { booking: ClassBooking; now: number }
       case 'Completed':
         return 'Attended.';
       case 'NoShow':
-        return 'Marked as missed, so the credit was used.';
+        return credit ? 'Marked as missed, so the credit was used.' : 'Marked as missed.';
       case 'Excused':
-        return 'Excused by the teacher. The credit came back.';
+        return credit ? 'Excused by the teacher. The credit came back.' : 'Excused by the teacher.';
       case 'Cancelled':
         return b.teacherNoShow
-          ? 'The teacher missed this class. The credit came back.'
+          ? `The teacher missed this class.${credit ? ' The credit came back.' : ''}`
           : b.creditReturned
             ? 'Cancelled. The credit came back.'
             : b.usedCredit
@@ -449,6 +451,7 @@ function CancelDialog({
   const api = useApi();
   const refresh = useRefresh();
   const requested = b.status === 'Requested';
+  const credit = b.kind === 'OneToOne';
   const late = !requested && now > Date.parse(b.freeCancellationUntil);
 
   return (
@@ -459,9 +462,11 @@ function CancelDialog({
       description={
         requested
           ? 'The teacher is told. No credit was used.'
-          : late
-            ? 'It starts in less than 24 hours, so the session credit stays used.'
-            : 'The teacher is told and the session credit comes back.'
+          : !credit
+            ? 'Your place is given up and the teacher is told.'
+            : late
+              ? 'It starts in less than 24 hours, so the session credit stays used.'
+              : 'The teacher is told and the session credit comes back.'
       }
       confirmLabel={requested ? 'Withdraw request' : 'Cancel class'}
       cancelLabel="Keep it"
@@ -515,7 +520,7 @@ function MoveDialog({ booking: b, onClose }: { booking: ClassBooking; onClose: (
     <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
       <DialogContent
         title="Move this class"
-        description={`The credit stays with the class. You can move it ${left === 1 ? 'once more' : `${left} more times`}.`}
+        description={`${oneToOne ? 'The credit stays with the class. ' : ''}You can move it ${left === 1 ? 'once more' : `${left} more times`}.`}
         footer={
           <>
             <DialogClose asChild>
@@ -686,7 +691,9 @@ function ProblemDialog({
       });
       toast.success(
         noShow
-          ? 'Reported. Staff will check, and if the class was missed the credit comes back.'
+          ? b.kind === 'OneToOne'
+            ? 'Reported. Staff will check, and if the class was missed the credit comes back.'
+            : 'Reported. Staff will check.'
           : 'Thank you. Staff will look into it.'
       );
       await refresh();
@@ -718,7 +725,8 @@ function ProblemDialog({
       >
         {noShow ? (
           <Alert tone="info" className="mb-4">
-            Staff check the class record. If the teacher missed it, the credit comes back.
+            Staff check the class record.
+            {b.kind === 'OneToOne' ? ' If the teacher missed it, the credit comes back.' : ''}
           </Alert>
         ) : null}
         <Field label="What happened" required>

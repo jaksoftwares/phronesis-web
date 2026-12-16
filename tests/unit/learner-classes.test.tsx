@@ -175,6 +175,21 @@ describe('booking classes', () => {
     expect(screen.queryByRole('button', { name: 'Move to another time' })).toBeNull();
   });
 
+  it('never mentions credits for a group class, which comes with the plan', async () => {
+    fakeApi({
+      '/api/v1/me/class-bookings': () =>
+        json(200, [booking('Confirmed', 72, { kind: 'Group', usedCredit: false })]),
+    });
+    signedIn(<MyClassBooking id="b1" area="learn" />);
+
+    expect(await screen.findByText(/Your place is booked/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel class' }));
+    expect(
+      within(await screen.findByRole('dialog')).getByText(/Your place is given up/)
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/credit/)).toBeNull();
+  });
+
   it('takes feedback on an attended class and offers to report a missed one', async () => {
     const calls = fakeApi({
       '/api/v1/me/class-bookings': () => json(200, [booking('Completed', -2)]),

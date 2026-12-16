@@ -62,7 +62,7 @@ export function readStoreSearch(params: Params): StoreSearch {
   return {
     q: one(params, 'q')?.slice(0, 100),
     grade: whole(one(params, 'grade'), 1, 12),
-    subject: subject && /^[A-Za-z0-9-]{1,20}$/.test(subject) ? subject.toUpperCase() : undefined,
+    subject: subject && /^[a-z][a-z0-9_]{1,59}$/i.test(subject) ? subject.toLowerCase() : undefined,
     examKind: examKind && examKind in EXAM_KINDS ? (examKind as ExamKind) : undefined,
     year: whole(one(params, 'year'), 1990, 2100),
     term: whole(one(params, 'term'), 1, 3),

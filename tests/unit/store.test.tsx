@@ -38,7 +38,7 @@ function listing(over: Partial<StoreListing> = {}): StoreListing {
     title: 'Grade 9 Mathematics Mock 2024',
     kind: 'Paper',
     grades: [9],
-    subjects: [{ code: 'MAT', name: 'Mathematics' }],
+    subjects: [{ code: 'agriculture_and_nutrition', name: 'Mathematics' }],
     examKinds: ['Mock'],
     years: [2024],
     papers: 1,
@@ -67,7 +67,7 @@ const facets: StoreFacetCounts = {
     { value: '8', count: 2 },
     { value: '9', count: 5 },
   ],
-  subjects: [{ code: 'MAT', name: 'Mathematics', count: 4 }],
+  subjects: [{ code: 'agriculture_and_nutrition', name: 'Mathematics', count: 4 }],
   examKinds: [{ value: 'Mock', count: 3 }],
   years: [{ value: '2024', count: 5 }],
   terms: [{ value: '2', count: 1 }],
@@ -79,7 +79,7 @@ describe('the store search address', () => {
       readStoreSearch({
         q: '  algebra ',
         grade: '9',
-        subject: 'mat',
+        subject: 'Agriculture_and_nutrition',
         examKind: 'Mock',
         year: '2024',
         term: '2',
@@ -89,7 +89,7 @@ describe('the store search address', () => {
     ).toEqual({
       q: 'algebra',
       grade: 9,
-      subject: 'MAT',
+      subject: 'agriculture_and_nutrition',
       examKind: 'Mock',
       year: 2024,
       term: 2,
@@ -118,7 +118,10 @@ describe('the store search address', () => {
 
   it('names a search by its filters', () => {
     expect(
-      searchTitle(readStoreSearch({ grade: '9', subject: 'MAT', term: '2' }), 'Mathematics')
+      searchTitle(
+        readStoreSearch({ grade: '9', subject: 'agriculture_and_nutrition', term: '2' }),
+        'Mathematics'
+      )
     ).toBe('Grade 9 Mathematics Term 2 exam papers');
     expect(searchTitle(readStoreSearch({}))).toBe('Exam papers');
   });
@@ -215,7 +218,7 @@ const productPage: StoreProductPage = {
       title: 'Mathematics Paper 1',
       type: 'Exam',
       grades: [9],
-      subjects: [{ code: 'MAT', name: 'Mathematics' }],
+      subjects: [{ code: 'agriculture_and_nutrition', name: 'Mathematics' }],
       pages: 12,
       hasMarkingScheme: true,
       exam: {
