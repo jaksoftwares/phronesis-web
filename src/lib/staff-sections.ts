@@ -21,6 +21,7 @@ import {
   GraduationCap,
   PenLine,
   KeyRound,
+  LayoutDashboard,
   Library,
   LifeBuoy,
   ListChecks,
@@ -35,6 +36,24 @@ import type { NavSection } from './navigation';
 
 /** The Staff Console's pages. Each shows only to people holding its permission (D-009). */
 export const STAFF_SECTIONS: readonly NavSection[] = [
+  {
+    title: 'Management',
+    items: [
+      {
+        label: 'Dashboard',
+        href: '/staff',
+        icon: LayoutDashboard,
+        permission: 'reports.view',
+        exact: true,
+      },
+      {
+        label: 'Reports',
+        href: '/staff/reports',
+        icon: BarChart3,
+        permission: 'reports.view',
+      },
+    ],
+  },
   {
     title: 'People',
     items: [
