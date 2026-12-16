@@ -25,6 +25,6 @@ export default defineConfig({
     url: `http://localhost:${port}/icon.png`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
-    env: { API_ORIGIN: 'http://localhost:5145' },
+    env: { API_ORIGIN: 'http://localhost:5145', SITE_ORIGIN: `http://localhost:${port}` },
   },
 });

@@ -17,6 +17,7 @@ import { userMessage } from '@/lib/api/errors';
 import { useApi } from '@/lib/api/provider';
 import type { components } from '@/lib/api/schema';
 import { formatKes } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { useRestoredSession, useSession } from '@/lib/session/session-provider';
 import {
   CountyField,
@@ -145,7 +146,7 @@ export function StoreHeaderActions() {
     <div className="flex items-center gap-2">
       <NextLink
         href="/account/purchases"
-        className={buttonVariants({ variant: 'neutral', size: 'sm' })}
+        className={cn(buttonVariants({ variant: 'neutral', size: 'sm' }), 'hidden sm:inline-flex')}
       >
         My papers
       </NextLink>
@@ -157,7 +158,8 @@ export function StoreHeaderActions() {
         }
       >
         <ShoppingCart className="size-4" aria-hidden="true" />
-        Cart{count > 0 ? ` (${count})` : ''}
+        <span className="hidden sm:inline">Cart</span>
+        {count > 0 ? <span>({count})</span> : null}
       </NextLink>
     </div>
   );

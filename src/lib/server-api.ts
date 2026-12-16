@@ -9,6 +9,7 @@ import type {
 } from '@/features/store/store';
 
 export type LegalDocument = components['schemas']['LegalDocumentResponse'];
+export type OrganisationContact = components['schemas']['OrganisationContact'];
 export type LegalSlug = 'terms' | 'privacy' | 'teacher-agreement';
 
 /**
@@ -30,9 +31,19 @@ async function getPublic<T>(path: string): Promise<T | null> {
   }
 }
 
+/** Keys of the released modules; none if the API is down, so everything unreleased stays hidden. */
+export async function releasedFeatures(): Promise<string[]> {
+  return (await getPublic<string[]>('/features')) ?? [];
+}
+
 /** Whether a module is released. Unreleased (or unknown, if the API is down) means hidden. */
 export async function isFeatureEnabled(key: string): Promise<boolean> {
-  return (await getPublic<string[]>('/features'))?.includes(key) ?? false;
+  return (await releasedFeatures()).includes(key);
+}
+
+/** The organisation's name and contact details, as staff set them in the console. */
+export function organisationContact(): Promise<OrganisationContact | null> {
+  return getPublic<OrganisationContact>('/organisation');
 }
 
 /** The current version of a legal document, or null if none has been published. */

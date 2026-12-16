@@ -2,7 +2,21 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 test.describe('a fresh deployment', () => {
-  test('serves only the branded 404 page, with no hint of unreleased work', async ({ page }) => {
+  test('opens on the home page and links only to pages that exist', async ({ page, request }) => {
+    const response = await page.goto('/');
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Inspiring greatness, changing lives'
+    );
+    await expect(page.getByText(/coming soon|under construction|lorem ipsum/i)).toHaveCount(0);
+    const paths = await page
+      .locator('a[href^="/"]')
+      .evaluateAll((links) => [...new Set(links.map((a) => a.getAttribute('href')!))]);
+    expect(paths).toContain('/about');
+    for (const path of paths) expect((await request.get(path)).status(), path).toBe(200);
+  });
+
+  test('serves the branded 404 page, with no hint of unreleased work', async ({ page }) => {
     const errors: string[] = [];
     page.on('console', (message) => {
       // The document's own 404 status is logged by the browser; anything else is a real failure.
@@ -15,15 +29,13 @@ test.describe('a fresh deployment', () => {
         failedAssets.push(`${r.status()} ${r.url()}`);
     });
 
-    const response = await page.goto('/');
+    const response = await page.goto('/no-such-page');
     expect(response?.status()).toBe(404);
     await expect(page).toHaveTitle('Page not found | Phronesis Homeschool');
     await expect(
       page.getByRole('heading', { level: 1, name: 'This page could not be found' })
     ).toBeVisible();
-    await expect(page.getByRole('img', { name: 'Phronesis Homeschool' })).toBeVisible();
-    // No home page exists yet, so nothing may link to one (it would be a dead end).
-    await expect(page.locator('a[href="/"]')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Phronesis Homeschool home' })).toBeVisible();
     await expect(page.getByText(/coming soon|under construction|lorem ipsum/i)).toHaveCount(0);
     expect(errors).toEqual([]);
     expect(failedAssets).toEqual([]);
@@ -45,11 +57,13 @@ test.describe('a fresh deployment', () => {
   });
 
   test('meets WCAG 2.2 AA, including colour contrast', async ({ page }) => {
-    await page.goto('/learn');
-    const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+    for (const path of ['/', '/about', '/learn']) {
+      await page.goto(path);
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations.map((v) => `${path} ${v.id}: ${v.help}`)).toEqual([]);
+    }
   });
 
   test('sends a strict, per-request CSP and security headers', async ({ request }) => {

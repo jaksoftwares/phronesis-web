@@ -1,21 +1,11 @@
 import type { ReactNode } from 'react';
-import { PublicShell } from '@/components/layout/public-shell';
-import type { NavItem } from '@/lib/navigation';
-import { StoreHeaderActions } from './cart';
+import { SiteShell } from '@/features/website/site-shell';
 
-const NAV: readonly NavItem[] = [{ label: 'Exam papers', href: '/exams' }];
-
-const FOOTER: readonly NavItem[] = [
-  { label: 'Exam papers', href: '/exams' },
-  { label: 'Terms of use', href: '/legal/terms' },
-  { label: 'Privacy policy', href: '/legal/privacy' },
-];
-
-/** The public frame around the exam papers store. */
+/** The public frame around the exam papers store: the site's own, with the cart in the header. */
 export function StoreShell({ children }: { children: ReactNode }) {
   return (
-    <PublicShell nav={NAV} footerLinks={FOOTER} headerActions={<StoreHeaderActions />}>
+    <SiteShell store>
       <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6 sm:py-12">{children}</div>
-    </PublicShell>
+    </SiteShell>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { Logo } from '@/components/brand/logo';
+import { TextLink } from '@/components/ui/link';
 
 export const metadata: Metadata = {
   title: 'Page not found',
@@ -16,7 +17,7 @@ export default function NotFound() {
     <div className="bg-parchment flex min-h-dvh flex-col">
       <header className="border-line bg-paper border-b">
         <div className="mx-auto flex h-20 max-w-[1200px] items-center px-4 sm:px-6">
-          <Logo size="sm" />
+          <Logo size="sm" href="/" />
         </div>
       </header>
       <main id="main" className="flex flex-1 items-center justify-center px-4 py-16">
@@ -38,6 +39,7 @@ export default function NotFound() {
             The link may be mistyped, or the page may have moved. Check the address, or go back to
             the page you came from.
           </p>
+          <TextLink href="/">Go to the home page</TextLink>
         </div>
       </main>
       <footer className="border-line bg-paper border-t">

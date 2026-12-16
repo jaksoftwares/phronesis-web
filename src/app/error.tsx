@@ -16,7 +16,7 @@ export default function GlobalRouteError({
     <div className="bg-parchment flex min-h-dvh flex-col">
       <header className="border-line bg-paper border-b">
         <div className="mx-auto flex h-20 max-w-[1200px] items-center px-4 sm:px-6">
-          <Logo size="sm" />
+          <Logo size="sm" href="/" />
         </div>
       </header>
       <main id="main" className="flex flex-1 items-center justify-center px-4 py-16">

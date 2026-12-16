@@ -1,7 +1,6 @@
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
-import { Logo } from '@/components/brand/logo';
-import { SkipLink } from '@/components/layout/public-shell';
+import { SiteShell } from '@/features/website/site-shell';
 import { formatDate } from '@/lib/format';
 import {
   currentLegalDocument,
@@ -31,18 +30,8 @@ export async function LegalPage({ slug, version }: { slug: LegalSlug; version: n
   const outdated = Number(document.version) !== Number(current.version);
 
   return (
-    <div className="bg-parchment flex min-h-dvh flex-col">
-      <SkipLink />
-      <header className="border-line bg-paper border-b">
-        <div className="mx-auto flex h-20 max-w-[1200px] items-center px-4 sm:px-6">
-          <Logo size="sm" />
-        </div>
-      </header>
-      <main
-        id="main"
-        tabIndex={-1}
-        className="flex-1 px-4 py-10 focus:outline-none sm:px-6 sm:py-14"
-      >
+    <SiteShell>
+      <div className="px-4 py-10 sm:px-6 sm:py-14">
         <article className="border-line bg-paper mx-auto max-w-3xl rounded-lg border p-6 sm:p-10">
           <p className="eyebrow">Version {document.version}</p>
           <h1 className="font-heading text-h1 text-ink sm:text-display-l mt-2 font-semibold">
@@ -55,13 +44,8 @@ export async function LegalPage({ slug, version }: { slug: LegalSlug; version: n
           <div className="gold-rule mt-6" aria-hidden="true" />
           <LegalText markdown={document.body} />
         </article>
-      </main>
-      <footer className="border-line bg-paper border-t">
-        <p className="text-caption text-ink-3 mx-auto max-w-[1200px] px-4 py-5 sm:px-6">
-          Phronesis Homeschool, Kenya
-        </p>
-      </footer>
-    </div>
+      </div>
+    </SiteShell>
   );
 }
 

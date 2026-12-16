@@ -3,7 +3,7 @@
 import { Menu as MenuIcon } from 'lucide-react';
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Logo } from '@/components/brand/logo';
 import { Dialog, DialogTrigger, DrawerContent } from '@/components/ui/dialog';
 import { IconButton } from '@/components/ui/button';
@@ -25,15 +25,19 @@ export function SkipLink() {
 export function PublicHeader({
   items,
   actions,
+  menuActions,
 }: {
   items: readonly NavItem[];
   actions?: ReactNode;
+  /** Shown under the links in the phone menu, for actions the narrow header has no room for. */
+  menuActions?: ReactNode;
 }) {
   const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
   return (
     <header className="border-line bg-paper/95 supports-[backdrop-filter]:bg-paper/85 sticky top-0 z-40 border-b backdrop-blur">
-      <div className="mx-auto flex h-20 max-w-[1200px] items-center justify-between gap-6 px-4 sm:px-6">
-        <Logo size="sm" />
+      <div className="mx-auto flex h-20 max-w-[1200px] items-center justify-between gap-2 px-4 sm:gap-6 sm:px-6">
+        <Logo size="sm" href="/" />
         {items.length > 0 ? (
           <nav aria-label="Main" className="hidden lg:block">
             <ul className="flex items-center gap-1">
@@ -57,7 +61,7 @@ export function PublicHeader({
         <div className="flex items-center gap-2">
           {actions}
           {items.length > 0 ? (
-            <Dialog>
+            <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
               <DialogTrigger asChild>
                 <IconButton
                   label="Open menu"
@@ -73,6 +77,7 @@ export function PublicHeader({
                       <li key={item.href}>
                         <NextLink
                           href={item.href}
+                          onClick={() => setMenuOpen(false)}
                           aria-current={isActive(item.href, pathname) ? 'page' : undefined}
                           className="text-body-l text-ink hover:bg-parchment-2 aria-[current=page]:text-crimson flex min-h-12 items-center rounded-md px-3 font-semibold"
                         >
@@ -82,6 +87,9 @@ export function PublicHeader({
                     ))}
                   </ul>
                 </nav>
+                {menuActions ? (
+                  <div className="border-line mt-4 border-t pt-5">{menuActions}</div>
+                ) : null}
               </DrawerContent>
             </Dialog>
           ) : null}
@@ -99,8 +107,8 @@ export function PublicFooter({ links }: { links: readonly NavItem[] }) {
         <div className="flex flex-col gap-4">
           <span className="font-display text-h3 font-bold tracking-[0.12em]">PHRONESIS</span>
           <p className="text-body-s text-parchment/80 max-w-sm">
-            A national online homeschool for Kenyan learners in Grades 7–12: structured CBC
-            learning, verified teachers and live classes.
+            An online homeschool for Kenyan learners in Grades 7 to 12. Christ-centred education in
+            knowledge, wisdom and character.
           </p>
           <div className="gold-rule" aria-hidden="true" />
         </div>
@@ -135,17 +143,19 @@ export function PublicShell({
   nav,
   footerLinks,
   headerActions,
+  menuActions,
   children,
 }: {
   nav: readonly NavItem[];
   footerLinks: readonly NavItem[];
   headerActions?: ReactNode;
+  menuActions?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <div className="bg-parchment flex min-h-dvh flex-col">
       <SkipLink />
-      <PublicHeader items={nav} actions={headerActions} />
+      <PublicHeader items={nav} actions={headerActions} menuActions={menuActions} />
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}
       </main>
