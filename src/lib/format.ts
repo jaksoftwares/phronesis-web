@@ -6,7 +6,12 @@
 export const LOCALE = 'en-KE';
 export const TIME_ZONE = 'Africa/Nairobi';
 
-const kes = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const kes = new Intl.NumberFormat(LOCALE, {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+  // Both decimals when there are cents, none for whole shillings.
+  trailingZeroDisplay: 'stripIfInteger',
+} as Intl.NumberFormatOptions);
 
 /** "KES 2,000" or "KES 1,250.50". Amounts arrive from the API as numbers or decimal strings. */
 export function formatKes(amount: number | string): string {

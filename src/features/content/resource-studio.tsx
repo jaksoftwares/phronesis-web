@@ -19,6 +19,7 @@ import { Input, Textarea } from '@/components/ui/input';
 import { Breadcrumbs } from '@/components/ui/navigation';
 import { ErrorState } from '@/components/ui/states';
 import { toast } from '@/components/ui/toast';
+import { HistoryButton } from '@/features/audit/history';
 import { TakeDownButton } from '@/features/safeguarding/staff-actions';
 import { userMessage } from '@/lib/api/errors';
 import { useApi } from '@/lib/api/provider';
@@ -96,6 +97,7 @@ export function ResourceStudio({ mode, id }: { mode: StudioMode; id: string }) {
         actions={
           <div className="flex flex-wrap gap-2">
             <StudioActions mode={mode} resource={r} onSaved={store} />
+            {mode === 'staff' ? <HistoryButton kind="resource" id={r.id} name={r.title} /> : null}
             {mode === 'staff' && mayTakeDown && r.publishedVersion != null ? (
               <TakeDownButton resourceId={r.id} onDone={() => resource.refetch()} />
             ) : null}

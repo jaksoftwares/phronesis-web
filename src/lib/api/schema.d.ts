@@ -10873,6 +10873,8 @@ export interface components {
         };
         TeacherApplicationReview: {
             applicant: components["schemas"]["PersonName"];
+            /** Format: uuid */
+            applicantUserId: string;
             approvalBlockers: string[];
             assignedToYou: boolean;
             checklist: components["schemas"]["ChecklistItem"][];

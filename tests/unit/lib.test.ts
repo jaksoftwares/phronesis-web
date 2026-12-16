@@ -8,7 +8,7 @@ import { pageWindow } from '@/components/ui/navigation';
 describe('format', () => {
   it('formats Kenyan shillings', () => {
     expect(formatKes(2000)).toBe('KES 2,000');
-    expect(formatKes('1250.5')).toBe('KES 1,250.5');
+    expect(formatKes('1250.5')).toBe('KES 1,250.50');
     expect(() => formatKes('abc')).toThrow(RangeError);
   });
 

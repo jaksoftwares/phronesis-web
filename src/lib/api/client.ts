@@ -1,6 +1,7 @@
 import createFetchClient, { type Middleware } from 'openapi-fetch';
 import createQueryHooks from 'openapi-react-query';
 import { tokenStore } from '@/lib/session/token-store';
+import { announceMaintenance } from './maintenance-signal';
 import { apiErrorFromResponse, networkError } from './errors';
 import type { paths } from './schema';
 
@@ -27,7 +28,9 @@ const tracing: Middleware = {
 const throwOnError: Middleware = {
   async onResponse({ response }) {
     if (!response.ok) {
-      throw await apiErrorFromResponse(response);
+      const error = await apiErrorFromResponse(response);
+      if (error.isMaintenance) announceMaintenance();
+      throw error;
     }
     return response;
   },

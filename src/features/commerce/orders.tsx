@@ -23,6 +23,7 @@ import { EmptyState, ErrorState } from '@/components/ui/states';
 import { DataTable, type Column } from '@/components/ui/table';
 import { toast } from '@/components/ui/toast';
 import { isApiError, userMessage, type FieldErrors } from '@/lib/api/errors';
+import { HistoryButton } from '@/features/audit/history';
 import { usePermission, useSession } from '@/lib/session/session-provider';
 import { useApi } from '@/lib/api/provider';
 import type { components } from '@/lib/api/schema';
@@ -447,6 +448,7 @@ function PaymentsCard({ order, onDecided }: { order: OrderView; onDecided: () =>
                       Open proof
                     </Button>
                   ) : null}
+                  <HistoryButton kind="payment" id={p.id} name={`payment ${p.code}`} size="sm" />
                   {p.status === 'Submitted' && canDecide && !mine ? (
                     <>
                       <ConfirmPaymentButton payment={p} order={order} onDone={decided} />

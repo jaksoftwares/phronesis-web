@@ -11,6 +11,7 @@ import { Alert, Card, CardBody, CardHeader, Skeleton, StatusPill } from '@/compo
 import { Field } from '@/components/ui/field';
 import { Input, Textarea } from '@/components/ui/input';
 import { Breadcrumbs } from '@/components/ui/navigation';
+import { HistoryButton } from '@/features/audit/history';
 import { ErrorState } from '@/components/ui/states';
 import { toast } from '@/components/ui/toast';
 import { serverErrors, type Errors } from '@/features/people/details-forms';
@@ -81,7 +82,18 @@ function ReviewPage({ id, review }: { id: string; review: Review }) {
       <PageHeader
         title={review.applicant.name}
         description={review.applicant.email}
-        actions={<StatusPill tone={status.tone}>{status.label}</StatusPill>}
+        actions={
+          <div className="flex flex-wrap items-center gap-3">
+            <StatusPill tone={status.tone}>{status.label}</StatusPill>
+            {review.isYourOwn ? null : (
+              <HistoryButton
+                kind="teacher"
+                id={review.applicantUserId}
+                name={review.applicant.name}
+              />
+            )}
+          </div>
+        }
       />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         <div className="flex min-w-0 flex-col gap-6">

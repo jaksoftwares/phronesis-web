@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { TooltipProvider } from '@/components/ui/menu';
 import { Toaster } from '@/components/ui/toast';
+import { MaintenanceNotice } from '@/features/platform/maintenance-notice';
 import { ApiProvider } from '@/lib/api/provider';
 import { SessionRoot } from '@/lib/session/session-provider';
 
@@ -13,6 +14,7 @@ export function Providers({ apiOrigin, children }: { apiOrigin: string; children
       <SessionRoot>
         <TooltipProvider>
           {children}
+          <MaintenanceNotice />
           <Toaster />
         </TooltipProvider>
       </SessionRoot>

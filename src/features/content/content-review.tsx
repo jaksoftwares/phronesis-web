@@ -14,6 +14,7 @@ import { Breadcrumbs, Pagination } from '@/components/ui/navigation';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { DataTable, type Column } from '@/components/ui/table';
 import { toast } from '@/components/ui/toast';
+import { HistoryButton } from '@/features/audit/history';
 import { userMessage } from '@/lib/api/errors';
 import { useApi } from '@/lib/api/provider';
 import type { components } from '@/lib/api/schema';
@@ -219,31 +220,34 @@ export function ContentReview({ id }: { id: string }) {
         title={r.title}
         description={`${r.reference} · ${RESOURCE_TYPES[r.type].label} · version ${Number(working.number)} · by ${authorsLabel(r)}`}
         actions={
-          r.status === 'Submitted' && !own ? (
-            <Button
-              loading={busy}
-              onClick={() =>
-                void act(
-                  () => api.fetch.POST('/api/v1/admin/content-review/{id}/start', params),
-                  'You are reviewing it.'
-                )
-              }
-            >
-              Take this review
-            </Button>
-          ) : inReview && mine ? (
-            <div className="flex flex-wrap gap-2">
-              <Button variant="secondary" onClick={() => setDeciding('changes')}>
-                Request changes
+          <div className="flex flex-wrap gap-2">
+            <HistoryButton kind="resource" id={r.id} name={r.title} />
+            {r.status === 'Submitted' && !own ? (
+              <Button
+                loading={busy}
+                onClick={() =>
+                  void act(
+                    () => api.fetch.POST('/api/v1/admin/content-review/{id}/start', params),
+                    'You are reviewing it.'
+                  )
+                }
+              >
+                Take this review
               </Button>
-              <Button variant="tertiary" onClick={() => setDeciding('reject')}>
-                Reject
-              </Button>
-              <Button onClick={() => setDeciding('approve')} disabled={!allChecked}>
-                Approve
-              </Button>
-            </div>
-          ) : null
+            ) : inReview && mine ? (
+              <div className="flex flex-wrap gap-2">
+                <Button variant="secondary" onClick={() => setDeciding('changes')}>
+                  Request changes
+                </Button>
+                <Button variant="tertiary" onClick={() => setDeciding('reject')}>
+                  Reject
+                </Button>
+                <Button onClick={() => setDeciding('approve')} disabled={!allChecked}>
+                  Approve
+                </Button>
+              </div>
+            ) : null}
+          </div>
         }
       />
       <div className="mb-5 flex flex-wrap items-center gap-2">

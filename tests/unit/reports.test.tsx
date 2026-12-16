@@ -156,7 +156,7 @@ const reference = {
 describe('writing figures', () => {
   it('writes each unit the way people read it', () => {
     expect(written(1240, 'Count')).toBe('1,240');
-    expect(written('42000.5', 'Money')).toBe('KES 42,000.5');
+    expect(written('42000.5', 'Money')).toBe('KES 42,000.50');
     expect(written(87.5, 'Percent')).toBe('87.5%');
     expect(written(1, 'Days')).toBe('1 day');
     expect(written(4.5, 'Rating')).toBe('4.5 out of 5');

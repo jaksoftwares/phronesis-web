@@ -20,6 +20,7 @@ import { formatDate, formatDateTime } from '@/lib/format';
 import { roleName, STAFF_ROLES } from '@/lib/roles';
 import { can } from '@/lib/session/permissions';
 import { useSession } from '@/lib/session/session-provider';
+import { HistoryButton } from '@/features/audit/history';
 import { EntitlementsCard } from '@/features/commerce/entitlements';
 import { SubscriptionsCard } from '@/features/commerce/subscriptions';
 import { useEnabledFeatures } from '@/features/platform/use-enabled-features';
@@ -70,7 +71,15 @@ function Details({ user, onChanged }: { user: UserDetailResponse; onChanged: () 
 
   return (
     <>
-      <PageHeader title={user.displayName} description={user.email} />
+      <PageHeader
+        title={user.displayName}
+        description={user.email}
+        actions={
+          user.roles.includes('teacher') ? (
+            <HistoryButton kind="teacher" id={user.id} name={user.displayName} />
+          ) : null
+        }
+      />
       <div className="flex max-w-3xl flex-col gap-6">
         <Card>
           <CardHeader title="Account" />
@@ -135,6 +144,17 @@ function Details({ user, onChanged }: { user: UserDetailResponse; onChanged: () 
               className="text-crimson font-semibold hover:underline"
             >
               See concerns about {user.displayName}
+            </NextLink>
+          </p>
+        ) : null}
+
+        {can(session, 'audit.view') ? (
+          <p>
+            <NextLink
+              href={`/staff/audit?actor=${user.id}`}
+              className="text-crimson font-semibold hover:underline"
+            >
+              See what {user.displayName} did
             </NextLink>
           </p>
         ) : null}

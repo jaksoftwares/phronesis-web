@@ -5,8 +5,12 @@
 
 export type FieldErrors = Record<string, string[]>;
 
+/** The code every closed endpoint answers with while the platform is closed for maintenance. */
+export const MAINTENANCE = 'platform.maintenance';
+
 interface ProblemBody {
   title?: string;
+  detail?: string;
   status?: number;
   code?: string;
   traceId?: string;
@@ -54,8 +58,13 @@ export class ApiError extends Error {
     return this.status === 400 && Object.keys(this.fieldErrors).length > 0;
   }
 
+  get isMaintenance(): boolean {
+    return this.code === MAINTENANCE;
+  }
+
   /** Worth retrying automatically: network problems and server errors, never client errors. */
   get isTransient(): boolean {
+    if (this.isMaintenance) return false;
     return this.status === 0 || this.status >= 500 || this.status === 429;
   }
 }
@@ -84,11 +93,13 @@ export async function apiErrorFromResponse(response: Response): Promise<ApiError
     status: response.status,
     code: body.code ?? (response.status >= 500 ? 'server.unexpected' : 'common.bad_request'),
     message:
-      response.status >= 500
-        ? 'Something went wrong on our side. Please try again.'
-        : (body.title ??
-          fallbackMessages[response.status] ??
-          'The request could not be completed.'),
+      body.code === MAINTENANCE
+        ? (body.detail ?? 'Phronesis is closed for maintenance. Please come back later.')
+        : response.status >= 500
+          ? 'Something went wrong on our side. Please try again.'
+          : (body.title ??
+            fallbackMessages[response.status] ??
+            'The request could not be completed.'),
     traceId: body.traceId ?? response.headers.get('x-correlation-id') ?? undefined,
     fieldErrors: body.errors,
   });

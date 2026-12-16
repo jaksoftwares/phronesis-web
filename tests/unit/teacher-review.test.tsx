@@ -108,6 +108,7 @@ describe('review queue', () => {
 const review = (overrides: Record<string, unknown> = {}) => ({
   id: 'a1',
   status: 'UnderReview',
+  applicantUserId: 'teacher-1',
   applicant: { name: 'Wafula Simiyu', email: 'wafula@example.co.ke' },
   submittedAt: '2026-11-30T07:00:00Z',
   submissions: 1,
