@@ -4,6 +4,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { PublicShell } from '@/components/layout/public-shell';
 import { About } from '@/features/website/about';
 import { Contact } from '@/features/website/contact';
+import { Faq, questionsFor } from '@/features/website/faq';
+import { HowItWorks } from '@/features/website/how-it-works';
+import { LiveClasses } from '@/features/website/live-classes';
+import { Pricing } from '@/features/website/pricing';
+import { SubjectPage, Subjects } from '@/features/website/subjects';
 import { Home } from '@/features/website/home';
 import { SiteAccountLinks } from '@/features/website/site-account-links';
 import { siteLinks, type SiteFacts } from '@/features/website/site-facts';
@@ -22,6 +27,7 @@ function facts(released: string[] = [], over: Partial<SiteFacts> = {}): SiteFact
     termsPublished: false,
     privacyPublished: false,
     teachersCanApply: false,
+    howItWorksOpen: released.includes('registration') || released.includes('exam-store'),
     ...over,
   };
 }
@@ -31,20 +37,29 @@ const hrefs = (items: { href: string }[]) => items.map((i) => i.href);
 describe('site menu and footer', () => {
   it('links only to pages that are open on a fresh deployment', () => {
     const { nav, footer } = siteLinks(facts());
-    expect(hrefs(nav)).toEqual(['/about']);
-    expect(hrefs(footer)).toEqual(['/', '/about', '/login']);
+    expect(hrefs(nav)).toEqual(['/about', '/faq']);
+    expect(hrefs(footer)).toEqual(['/', '/about', '/faq', '/login']);
   });
 
   it('adds each page as it opens', () => {
-    const { nav, footer } = siteLinks(
-      facts(['exam-store'], {
+    const { nav, menu, footer } = siteLinks(
+      facts(['registration', 'exam-store', 'subjects', 'classes', 'plans'], {
         canContact: true,
         teachersCanApply: true,
         termsPublished: true,
         privacyPublished: true,
       })
     );
-    expect(hrefs(nav)).toEqual(['/about', '/exams', '/apply-to-teach', '/contact']);
+    expect(hrefs(nav)).toEqual([
+      '/how-it-works',
+      '/subjects',
+      '/live-classes',
+      '/exams',
+      '/pricing',
+      '/about',
+    ]);
+    // The header has room for six; the phone menu and the footer list them all.
+    expect(hrefs(menu).slice(6)).toEqual(['/apply-to-teach', '/faq', '/contact']);
     expect(hrefs(footer)).toEqual(expect.arrayContaining(['/legal/terms', '/legal/privacy']));
   });
 
@@ -172,5 +187,162 @@ describe('contact page', () => {
     expect(screen.queryByText('Already have an account?')).not.toBeInTheDocument();
     rerender(<Contact facts={facts([], { contact: null })} />);
     expect(screen.getByRole('alert')).toHaveTextContent("We couldn't load our contact details");
+  });
+});
+
+describe('how it works', () => {
+  it('shows only the people and steps that are open', async () => {
+    const { container, rerender } = render(<HowItWorks facts={facts(['exam-store'])} />);
+    expect(screen.getByRole('heading', { name: 'For anyone buying exam papers' })).toBeVisible();
+    expect(screen.queryByRole('heading', { name: 'For learners' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'For teachers' })).not.toBeInTheDocument();
+    rerender(<HowItWorks facts={facts(['registration', 'classes'], { teachersCanApply: true })} />);
+    const steps = screen.getByRole('list', { name: 'Steps for learners' });
+    expect(within(steps).getByText(/Book a live class/)).toBeVisible();
+    expect(within(steps).queryByText(/assessments/)).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'For teachers' })).toBeVisible();
+    await expectNoA11yViolations(container);
+  });
+});
+
+describe('live classes', () => {
+  it('explains both kinds, and links to prices only while plans are on', async () => {
+    const { container, rerender } = render(<LiveClasses facts={facts(['classes'])} />);
+    expect(screen.getByText(/Each class uses one session credit/)).toBeVisible();
+    expect(screen.getByText(/a plan that\s+includes group classes/)).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'See plans and prices' })).not.toBeInTheDocument();
+    rerender(<LiveClasses facts={facts(['classes', 'plans'])} />);
+    expect(screen.getByRole('link', { name: 'See plans and prices' })).toBeVisible();
+    await expectNoA11yViolations(container);
+  });
+});
+
+describe('pricing', () => {
+  const plan = (over: object) => ({
+    id: 'p1',
+    code: 'learner-month',
+    audience: 'Learner' as const,
+    name: 'Learner month',
+    description: null,
+    price: 1500,
+    currency: 'KES',
+    duration: 'P1M',
+    entitlements: [{ key: 'class.session_credits', quantity: 4, grades: null }],
+    ...over,
+  });
+
+  it('shows the plans on sale, and teacher plans only while teachers can apply', async () => {
+    const plans = [plan({}), plan({ id: 'p2', audience: 'Teacher', name: 'Arena' })];
+    const { container, rerender } = render(<Pricing facts={facts(['plans'])} plans={plans} />);
+    expect(screen.getByText('KES 1,500')).toBeVisible();
+    expect(screen.getByText(/for 1 month/)).toBeVisible();
+    expect(screen.getByText('Live session credits: 4')).toBeVisible();
+    expect(screen.queryByText('Arena')).not.toBeInTheDocument();
+    rerender(<Pricing facts={facts(['plans'], { teachersCanApply: true })} plans={plans} />);
+    expect(screen.getByText('Arena')).toBeVisible();
+    await expectNoA11yViolations(container);
+  });
+
+  it('tells apart no plans and plans that could not be loaded', () => {
+    const { rerender } = render(<Pricing facts={facts(['plans'])} plans={[]} />);
+    expect(screen.getByText('No plans are on sale right now.')).toBeVisible();
+    rerender(<Pricing facts={facts(['plans'])} plans={null} />);
+    expect(screen.getByRole('alert')).toHaveTextContent("We couldn't load the plans");
+    expect(screen.queryByText('No plans are on sale right now.')).not.toBeInTheDocument();
+  });
+});
+
+describe('subjects', () => {
+  it('lists each grade that offers subjects, linking to their pages', async () => {
+    const { container, rerender } = render(
+      <Subjects
+        reference={{
+          counties: [],
+          levels: [{ code: 'junior', name: 'Junior School' }],
+          grades: [
+            {
+              number: 7,
+              name: 'Grade 7',
+              level: 'junior',
+              subjects: [{ code: 'agriculture_and_nutrition', name: 'Agriculture' }],
+            },
+            { number: 12, name: 'Grade 12', level: 'senior', subjects: [] },
+          ],
+        }}
+      />
+    );
+    expect(screen.getByRole('link', { name: 'Agriculture' })).toHaveAttribute(
+      'href',
+      '/subjects/7/agriculture_and_nutrition'
+    );
+    expect(screen.getByText('Junior School')).toBeVisible();
+    expect(screen.queryByText('Grade 12')).not.toBeInTheDocument();
+    await expectNoA11yViolations(container);
+    rerender(<Subjects reference={null} />);
+    expect(screen.getByRole('alert')).toHaveTextContent("We couldn't load the subjects");
+  });
+
+  it('shows a subject topic by topic, with library and store links when there are any', async () => {
+    const sub = { lessons: null, outcomes: [], prerequisites: [] };
+    const outline = {
+      offeringId: 'o1',
+      grade: 7,
+      gradeName: 'Grade 7',
+      subjectCode: 'mathematics',
+      subjectName: 'Mathematics',
+      isOffered: true,
+      source: null,
+      strands: [
+        {
+          id: 's1',
+          number: '1.0',
+          name: 'Numbers',
+          isArchived: false,
+          subStrands: [
+            { ...sub, id: 'a', number: '1.1', name: 'Whole numbers', isArchived: false },
+            { ...sub, id: 'b', number: '1.2', name: 'Old topic', isArchived: true },
+          ],
+        },
+      ],
+    };
+    const { container, rerender } = render(
+      <SubjectPage
+        outline={outline}
+        resources={[]}
+        examPapersHref="/exams?grade=7&subject=mathematics"
+        facts={facts(['subjects'])}
+      />
+    );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Mathematics, Grade 7');
+    expect(screen.getByText('1.1 Whole numbers')).toBeVisible();
+    expect(screen.queryByText(/Old topic/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'In the library' })).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Exam papers for Mathematics, Grade 7' })
+    ).toBeVisible();
+    await expectNoA11yViolations(container);
+    rerender(
+      <SubjectPage
+        outline={{ ...outline, strands: [] }}
+        resources={[]}
+        examPapersHref={null}
+        facts={facts(['subjects'])}
+      />
+    );
+    expect(screen.getByText(/There is no topic list/)).toBeVisible();
+    expect(screen.queryByRole('link', { name: /Exam papers for/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('questions and answers', () => {
+  it('answers only about what is open', async () => {
+    expect(questionsFor(facts()).map((topic) => topic.id)).toEqual(['phronesis']);
+    const { container } = render(
+      <Faq facts={facts(['registration', 'plans'], { canContact: true })} />
+    );
+    expect(screen.getByRole('heading', { name: 'How do I pay?' })).toBeVisible();
+    expect(screen.queryByRole('heading', { name: 'Live classes' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Contact us' })).toBeVisible();
+    await expectNoA11yViolations(container);
   });
 });

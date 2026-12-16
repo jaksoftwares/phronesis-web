@@ -28,7 +28,7 @@ import { usePermission, useSession } from '@/lib/session/session-provider';
 import { useApi } from '@/lib/api/provider';
 import type { components } from '@/lib/api/schema';
 import { formatDateTime, formatKes } from '@/lib/format';
-import { durationLabel } from './plans';
+import { durationLabel } from './plan-labels';
 import { RefundsCard } from './refunds';
 
 type OrderView = components['schemas']['OrderView'];

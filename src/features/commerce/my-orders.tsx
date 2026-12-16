@@ -29,7 +29,7 @@ import { formatDateTime, formatKes, normaliseCode } from '@/lib/format';
 import { useSession } from '@/lib/session/session-provider';
 import { useEnabledFeatures } from '@/features/platform/use-enabled-features';
 import { ORDER_STATUS, useInvoiceDownload, useReceiptDownload } from './orders';
-import { durationLabel } from './plans';
+import { durationLabel } from './plan-labels';
 
 type OrderView = components['schemas']['OrderView'];
 type PaymentView = components['schemas']['PaymentSubmissionView'];

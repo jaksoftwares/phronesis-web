@@ -50,6 +50,9 @@ test.describe('a fresh deployment', () => {
       '/learn/subjects',
       '/teach/resources',
       '/learn/library',
+      '/subjects',
+      '/live-classes',
+      '/pricing',
     ]) {
       const response = await page.goto(path);
       expect(response?.status(), path).toBe(404);
@@ -57,7 +60,7 @@ test.describe('a fresh deployment', () => {
   });
 
   test('meets WCAG 2.2 AA, including colour contrast', async ({ page }) => {
-    for (const path of ['/', '/about', '/learn']) {
+    for (const path of ['/', '/about', '/faq', '/learn']) {
       await page.goto(path);
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

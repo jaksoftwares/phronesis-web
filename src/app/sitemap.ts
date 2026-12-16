@@ -13,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const products = facts.released.has('exam-store') ? ((await storeSitemap()) ?? []) : [];
   return [
     { url: `${origin}/`, changeFrequency: 'weekly', priority: 1 },
-    ...siteLinks(facts).nav.map(({ href }) => ({
+    ...siteLinks(facts).menu.map(({ href }) => ({
       url: `${origin}${href}`,
       changeFrequency: href === '/exams' ? ('daily' as const) : ('monthly' as const),
       priority: href === '/exams' ? 0.8 : 0.5,

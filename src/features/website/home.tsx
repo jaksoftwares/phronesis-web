@@ -17,6 +17,7 @@ export function offersFor(released: ReadonlySet<string>): Offer[] {
       feature: 'subjects',
       title: 'Subjects set out topic by topic',
       body: 'Each grade and subject follows the CBC curriculum in order, so a learner always knows what comes next.',
+      link: { label: 'See the subjects', href: '/subjects' },
     },
     {
       feature: 'library',
@@ -27,6 +28,7 @@ export function offersFor(released: ReadonlySet<string>): Offer[] {
       feature: 'classes',
       title: 'Live online classes',
       body: 'Learn with a teacher and ask questions in the lesson, from anywhere in Kenya.',
+      link: { label: 'How live classes work', href: '/live-classes' },
     },
     {
       feature: 'assessments',

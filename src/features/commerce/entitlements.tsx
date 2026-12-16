@@ -23,7 +23,7 @@ import { isApiError, userMessage, type FieldErrors } from '@/lib/api/errors';
 import { useApi } from '@/lib/api/provider';
 import type { components } from '@/lib/api/schema';
 import { formatDateTime } from '@/lib/format';
-import { GRANTS } from './plans';
+import { GRANTS } from './plan-labels';
 
 type EntitlementView = components['schemas']['EntitlementView'];
 type EntitlementState = components['schemas']['EntitlementState'];

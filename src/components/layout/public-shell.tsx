@@ -24,10 +24,13 @@ export function SkipLink() {
 
 export function PublicHeader({
   items,
+  menu = items,
   actions,
   menuActions,
 }: {
   items: readonly NavItem[];
+  /** Every link, for the phone and tablet menu, when the header shows only some. */
+  menu?: readonly NavItem[];
   actions?: ReactNode;
   /** Shown under the links in the phone menu, for actions the narrow header has no room for. */
   menuActions?: ReactNode;
@@ -39,7 +42,7 @@ export function PublicHeader({
       <div className="mx-auto flex h-20 max-w-[1200px] items-center justify-between gap-2 px-4 sm:gap-6 sm:px-6">
         <Logo size="sm" href="/" />
         {items.length > 0 ? (
-          <nav aria-label="Main" className="hidden lg:block">
+          <nav aria-label="Main" className="hidden xl:block">
             <ul className="flex items-center gap-1">
               {items.map((item) => (
                 <li key={item.href}>
@@ -67,13 +70,13 @@ export function PublicHeader({
                   label="Open menu"
                   icon={<MenuIcon />}
                   variant="neutral"
-                  className="lg:hidden"
+                  className="xl:hidden"
                 />
               </DialogTrigger>
               <DrawerContent title="Menu">
                 <nav aria-label="Main">
                   <ul className="flex flex-col">
-                    {items.map((item) => (
+                    {menu.map((item) => (
                       <li key={item.href}>
                         <NextLink
                           href={item.href}
@@ -141,12 +144,14 @@ export function PublicFooter({ links }: { links: readonly NavItem[] }) {
 /** Public, server-rendered pages: light theme only (brand §3.5). */
 export function PublicShell({
   nav,
+  menu,
   footerLinks,
   headerActions,
   menuActions,
   children,
 }: {
   nav: readonly NavItem[];
+  menu?: readonly NavItem[];
   footerLinks: readonly NavItem[];
   headerActions?: ReactNode;
   menuActions?: ReactNode;
@@ -155,7 +160,7 @@ export function PublicShell({
   return (
     <div className="bg-parchment flex min-h-dvh flex-col">
       <SkipLink />
-      <PublicHeader items={nav} actions={headerActions} menuActions={menuActions} />
+      <PublicHeader items={nav} menu={menu} actions={headerActions} menuActions={menuActions} />
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}
       </main>

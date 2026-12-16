@@ -14,7 +14,7 @@ import { useApi } from '@/lib/api/provider';
 import type { components } from '@/lib/api/schema';
 import { formatKes } from '@/lib/format';
 import { useSession } from '@/lib/session/session-provider';
-import { durationLabel, grantLabel } from './plans';
+import { durationLabel, grantLabel } from './plan-labels';
 
 type OfferedPlan = components['schemas']['OfferedPlan'];
 type Audience = components['schemas']['PlanAudience'];

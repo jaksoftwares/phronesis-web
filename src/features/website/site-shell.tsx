@@ -16,11 +16,12 @@ export async function SiteShell({
   children: ReactNode;
 }) {
   const facts = await siteFacts();
-  const { nav, footer } = siteLinks(facts);
+  const { nav, menu, footer } = siteLinks(facts);
   const signUpOpen = facts.released.has('registration');
   return (
     <PublicShell
       nav={nav}
+      menu={menu}
       footerLinks={footer}
       headerActions={
         store ? (

@@ -59,6 +59,31 @@ export function legalDocumentVersion(
   return getPublic<LegalDocument>(`/legal/${slug}/versions/${version}`);
 }
 
+/** Grades, their levels and the subjects each offers. */
+export function referenceData(): Promise<components['schemas']['ReferenceDataResponse'] | null> {
+  return getPublic('/reference');
+}
+
+/** A subject as taught in a grade, or null if there is no such subject. */
+export function subjectOutline(
+  grade: number,
+  code: string
+): Promise<components['schemas']['SubjectOutline'] | null> {
+  return getPublic(`/curriculum/grades/${grade}/subjects/${encodeURIComponent(code)}`);
+}
+
+/** A few published library resources matching the filters. */
+export function librarySamples(
+  filters: Record<string, string>
+): Promise<components['schemas']['LibrarySearchResult'] | null> {
+  return getPublic(`/library/search?${new URLSearchParams({ ...filters, size: '6' }).toString()}`);
+}
+
+/** The plans on sale, in comparison order. */
+export function offeredPlans(): Promise<components['schemas']['OfferedPlan'][] | null> {
+  return getPublic('/plans');
+}
+
 /** Listed store products matching the filters, sorted and paged. */
 export function storeProducts(query: Record<string, string>): Promise<StorePage | null> {
   return getPublic<StorePage>(`/store/products?${new URLSearchParams(query).toString()}`);
