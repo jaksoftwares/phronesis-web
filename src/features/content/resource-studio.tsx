@@ -19,10 +19,11 @@ import { Input, Textarea } from '@/components/ui/input';
 import { Breadcrumbs } from '@/components/ui/navigation';
 import { ErrorState } from '@/components/ui/states';
 import { toast } from '@/components/ui/toast';
+import { TakeDownButton } from '@/features/safeguarding/staff-actions';
 import { userMessage } from '@/lib/api/errors';
 import { useApi } from '@/lib/api/provider';
 import { formatDateTime } from '@/lib/format';
-import { useSession } from '@/lib/session/session-provider';
+import { usePermission, useSession } from '@/lib/session/session-provider';
 import {
   RESOURCE_TYPES,
   STATUS,
@@ -67,6 +68,7 @@ export function ResourceStudio({ mode, id }: { mode: StudioMode; id: string }) {
     params: { path: { id } },
   });
   const store = useResourceStore(mode, id);
+  const mayTakeDown = usePermission('content.takedown');
 
   if (resource.isPending) return <Skeleton className="h-96 w-full" />;
   if (resource.isError)
@@ -91,7 +93,14 @@ export function ResourceStudio({ mode, id }: { mode: StudioMode; id: string }) {
             ? ` (version ${Number(r.publishedVersion)} is live)`
             : ''
         }`}
-        actions={<StudioActions mode={mode} resource={r} onSaved={store} />}
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <StudioActions mode={mode} resource={r} onSaved={store} />
+            {mode === 'staff' && mayTakeDown && r.publishedVersion != null ? (
+              <TakeDownButton resourceId={r.id} onDone={() => resource.refetch()} />
+            ) : null}
+          </div>
+        }
       />
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <StatusPill tone={STATUS[r.status].tone}>{STATUS[r.status].label}</StatusPill>

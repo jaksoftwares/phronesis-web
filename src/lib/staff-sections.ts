@@ -1,4 +1,5 @@
 import {
+  Ban,
   Building2,
   CalendarDays,
   HandCoins,
@@ -8,6 +9,7 @@ import {
   Banknote,
   BarChart3,
   CreditCard,
+  EyeOff,
   FileClock,
   FileDown,
   FileStack,
@@ -24,6 +26,8 @@ import {
   ListChecks,
   Megaphone,
   ShieldAlert,
+  ShieldQuestion,
+  UserX,
   UserCog,
   Users,
 } from 'lucide-react';
@@ -60,6 +64,35 @@ export const STAFF_SECTIONS: readonly NavSection[] = [
         href: '/staff/departments',
         icon: Building2,
         permission: 'staff.manage',
+      },
+    ],
+  },
+  {
+    title: 'Safeguarding and privacy',
+    items: [
+      {
+        label: 'Concerns',
+        href: '/staff/concerns',
+        icon: ShieldQuestion,
+        permission: 'safeguarding.concerns',
+      },
+      {
+        label: 'Restrictions',
+        href: '/staff/restrictions',
+        icon: Ban,
+        permission: 'safeguarding.restrict',
+      },
+      {
+        label: 'Takedowns',
+        href: '/staff/takedowns',
+        icon: EyeOff,
+        permission: 'content.takedown',
+      },
+      {
+        label: 'Data requests',
+        href: '/staff/privacy',
+        icon: UserX,
+        permission: 'privacy.requests',
       },
     ],
   },

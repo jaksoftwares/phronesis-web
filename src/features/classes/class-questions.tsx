@@ -13,10 +13,12 @@ import { TextLink } from '@/components/ui/link';
 import { Breadcrumbs } from '@/components/ui/navigation';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { toast } from '@/components/ui/toast';
+import { ReportConcern } from '@/features/safeguarding/report-concern';
 import { isApiError, userMessage } from '@/lib/api/errors';
 import { useApi } from '@/lib/api/provider';
 import type { components } from '@/lib/api/schema';
 import { formatDateTime } from '@/lib/format';
+import { useSession } from '@/lib/session/session-provider';
 
 type Question = components['schemas']['ClassQuestionView'];
 type Answer = components['schemas']['ClassAnswerView'];
@@ -216,6 +218,13 @@ function QuestionItem({
               {q.answeredAt ? 'Add another answer' : 'Answer'}
             </Button>
           ) : null}
+          {q.mine || moderates ? null : (
+            <ReportConcern
+              subject="ClassQuestion"
+              subjectId={q.id}
+              about={`the question from ${q.askedBy.name}`}
+            />
+          )}
           {moderates ? (
             <Moderate
               hidden={q.hidden}
@@ -248,6 +257,8 @@ function AnswerItem({
   onChanged: () => Promise<void>;
 }) {
   const api = useApi();
+  const { session } = useSession();
+  const canReport = !moderates && a.author.id !== session?.user.id;
   return (
     <li className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -257,6 +268,15 @@ function AnswerItem({
       </div>
       <p className="text-body text-ink break-words whitespace-pre-line">{a.body}</p>
       {a.hidden ? <HiddenNote hidden={a.hidden} what="answer" /> : null}
+      {canReport ? (
+        <div>
+          <ReportConcern
+            subject="ClassAnswer"
+            subjectId={a.id}
+            about={`the answer from ${a.author.name}`}
+          />
+        </div>
+      ) : null}
       {moderates ? (
         <div>
           <Moderate

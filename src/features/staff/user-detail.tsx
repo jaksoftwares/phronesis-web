@@ -23,6 +23,7 @@ import { useSession } from '@/lib/session/session-provider';
 import { EntitlementsCard } from '@/features/commerce/entitlements';
 import { SubscriptionsCard } from '@/features/commerce/subscriptions';
 import { useEnabledFeatures } from '@/features/platform/use-enabled-features';
+import { PersonRestrictionsCard } from '@/features/safeguarding/staff-restrictions';
 import { AccountStatusPill } from './staff-labels';
 import { TeacherStandingCard } from './teacher-standing';
 
@@ -121,6 +122,21 @@ function Details({ user, onChanged }: { user: UserDetailResponse; onChanged: () 
 
         {can(session, 'entitlements.manage') ? (
           <EntitlementsCard userId={user.id} name={user.displayName} />
+        ) : null}
+
+        {can(session, 'safeguarding.restrict') ? (
+          <PersonRestrictionsCard person={{ id: user.id, name: user.displayName }} />
+        ) : null}
+
+        {can(session, 'safeguarding.concerns') ? (
+          <p>
+            <NextLink
+              href={`/staff/concerns?about=${user.id}`}
+              className="text-crimson font-semibold hover:underline"
+            >
+              See concerns about {user.displayName}
+            </NextLink>
+          </p>
         ) : null}
 
         {can(session, 'security.view_events') ? (

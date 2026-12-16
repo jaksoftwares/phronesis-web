@@ -158,6 +158,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What was done, newest first; filter by who did it, area, action, the record it was about, and days in Nairobi */
+        get: operations["SearchAuditLog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/audit-logs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One entry, with the address it was done from and the id that finds it in the server logs */
+        get: operations["GetAuditEntry"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/audit-logs/filters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The areas, actions and kinds of record in the audit trail */
+        get: operations["GetAuditFilters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/class-bookings/{id}/cancel": {
         parameters: {
             query?: never;
@@ -493,6 +544,159 @@ export interface paths {
         };
         /** A teacher's weekly times, changed dates and blocked time, for arranging classes */
         get: operations["GetTeacherAvailability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/concerns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Safeguarding concerns: open ones first, urgent and escalated on top. assignee=me|none|<id>; about=<account>. Never any about you */
+        get: operations["ListConcerns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/concerns/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A concern with its record, restrictions on the person, and other concerns about them */
+        get: operations["GetConcern"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/concerns/{id}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take the concern on, or give it to someone, who is told */
+        post: operations["AssignConcern"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/concerns/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close it with what was found and done. Whoever raised it is told it is closed, not what was found */
+        post: operations["CloseConcern"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/concerns/{id}/escalate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bring it to the admins at once, saying why */
+        post: operations["EscalateConcern"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/concerns/{id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a note to the concern's record. Only safeguarding staff see it */
+        post: operations["AddConcernNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/concerns/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take a closed concern up again, saying why */
+        post: operations["ReopenConcern"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/concerns/{id}/severity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change how serious it is. Urgent tells the admins at once */
+        put: operations["SetConcernSeverity"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/concerns/handlers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Staff who can be given concerns */
+        get: operations["ListConcernHandlers"];
         put?: never;
         post?: never;
         delete?: never;
@@ -978,6 +1182,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/data-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Data requests: deletions waiting for a decision first, the longest waiting at the top */
+        get: operations["ListDataRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/data-requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One request, with what must be settled before the account can be deleted */
+        get: operations["GetDataRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/data-requests/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve a deletion. It is carried out within a minute or so and can't be undone. Not your own */
+        post: operations["ApproveDeletionRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/data-requests/{id}/refuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refuse a deletion, with a reason the person reads */
+        post: operations["RefuseDeletionRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/departments": {
         parameters: {
             query?: never;
@@ -1288,6 +1560,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/maintenance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Maintenance mode: whether it is on, what people are told, and who last changed it */
+        get: operations["GetMaintenance"];
+        /** Close the platform to everyone but the people running the maintenance, or open it again. The expected end is only what people are told (audited) */
+        put: operations["SetMaintenance"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/notification-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every notice's wording, who gets it and what can be filled in; optionally for one topic */
+        get: operations["ListNotificationTemplates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/notification-templates/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a notice's wording: its title (also the email's subject), its message, and the email's opening paragraph if it differs (audited) */
+        put: operations["SetNotificationTemplate"];
+        post?: never;
+        /** Go back to a notice's built-in wording (audited) */
+        delete: operations["ResetNotificationTemplate"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/notification-templates/{code}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** How wording would read with sample details. Saves nothing */
+        post: operations["PreviewNotificationTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/orders": {
         parameters: {
             query?: never;
@@ -1391,6 +1733,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/organisation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The organisation profile printed on emails, invoices and receipts */
+        get: operations["GetOrganisation"];
+        /** Replace the organisation profile; details left out are cleared (audited) */
+        put: operations["SetOrganisation"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/payments": {
         parameters: {
             query?: never;
@@ -1400,6 +1760,23 @@ export interface paths {
         };
         /** Reported payments: those waiting oldest first, with when each should be checked by; or by code, reference, name or phone */
         get: operations["ListPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payments/{id}/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What was done about a payment and the order it is for, newest first: placed, submitted, checked, refunded or cancelled */
+        get: operations["GetPaymentHistory"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1720,6 +2097,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/resources/{id}/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What was done to a resource, newest first: edits, reviews, rights and publishing */
+        get: operations["GetResourceHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/resources/{id}/classification": {
         parameters: {
             query?: never;
@@ -2027,6 +2421,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/restrictions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Restrictions on people, newest first; narrow to one person, or to those in force */
+        get: operations["ListRestrictions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/restrictions/{id}/lift": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End a restriction now. The person is told */
+        post: operations["LiftRestriction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/retention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the nightly clean-up of old working records is on, when it last ran, and how many records are old enough to remove */
+        get: operations["GetRetention"];
+        /** Turn the nightly clean-up on or off. Turned on, it first runs at 2 am the next night. What it removes can't be brought back (audited) */
+        put: operations["SetRetention"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/roles": {
         parameters: {
             query?: never;
@@ -2073,6 +2519,41 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every system setting with its value, default and limits */
+        get: operations["ListSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/settings/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a setting, within its limits. Takes effect at once (audited) */
+        put: operations["SetSetting"];
+        post?: never;
+        /** Put a setting back to its default (audited) */
+        delete: operations["ResetSetting"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2642,6 +3123,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/takedowns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resources staff took down, newest first; pending=true for those still to be decided */
+        get: operations["ListTakedowns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/takedowns/{resourceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hide a published resource from everyone at once, buyers included. The authors are told why */
+        post: operations["TakeDownResource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/takedowns/{resourceId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Put the resource back as it was. The authors are told */
+        post: operations["RestoreResource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/takedowns/{resourceId}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Keep the resource hidden for good. The authors are told */
+        post: operations["WithdrawResourceForGood"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/teacher-applications": {
         parameters: {
             query?: never;
@@ -2864,6 +3413,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/teachers/{userId}/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What was done about a teacher, newest first: application, documents, agreement and standing, and account changes for those who may see accounts */
+        get: operations["GetTeacherHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/teachers/{userId}/standing": {
         parameters: {
             query?: never;
@@ -2926,6 +3492,23 @@ export interface paths {
         put?: never;
         /** Reactivate a suspended account (audited) */
         post: operations["ReactivateUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/restrictions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop someone from booking, teaching, asking in classes or publishing. They are told why */
+        post: operations["RestrictUser"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3666,6 +4249,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/maintenance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the platform is closed for maintenance, and what to tell people. While it is, other endpoints answer 503 */
+        get: operations["GetMaintenanceState"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/agreements": {
         parameters: {
             query?: never;
@@ -3832,6 +4432,41 @@ export interface paths {
         /** Submit the attempt: objective answers are marked now, written ones go to a grader */
         post: operations["SubmitAttempt"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/blocked-teachers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Teachers blocked for you, and for learners linked to you */
+        get: operations["ListBlockedTeachers"];
+        put?: never;
+        /** Stop new classes between a teacher and you, or a learner linked to you. The teacher isn't told; confirmed classes stay */
+        post: operations["BlockTeacher"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/blocked-teachers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Allow classes with the teacher again. A learner under 18 can't undo a guardian's block */
+        delete: operations["UnblockTeacher"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4036,6 +4671,109 @@ export interface paths {
         put?: never;
         /** Move a confirmed class to another time or session, 24 hours or more ahead and twice at most, keeping the credit */
         post: operations["RescheduleMyClassBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/concerns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Concerns you raised, newest first, and whether each is closed. What staff found isn't shown */
+        get: operations["ListMyConcerns"];
+        put?: never;
+        /** Tell safeguarding staff about a person, a resource, a class question or answer, or anything else that worries you */
+        post: operations["RaiseConcern"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/data-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your requests for a copy of your data or to delete an account, newest first */
+        get: operations["ListMyDataRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/data-requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Take back a deletion request, while it waits for staff */
+        delete: operations["WithdrawDeletionRequest"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/data-requests/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download the copy of your data. Recorded */
+        get: operations["DownloadMyData"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/data-requests/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask for a copy of the data held about you. You are told when it is ready to download; it is kept for 7 days. One a day */
+        post: operations["RequestMyData"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/data-requests/deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask for your account to be deleted, or that of a learner under 18 whose guardian you are. Staff decide; nothing is deleted before that */
+        post: operations["RequestAccountDeletion"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5108,6 +5846,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/restrictions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What you can't do for now, why, and until when */
+        get: operations["ListMyRestrictions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/sessions": {
         parameters: {
             query?: never;
@@ -5398,6 +6153,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organisation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The organisation's name and how to reach it */
+        get: operations["GetOrganisationContact"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plans": {
         parameters: {
             query?: never;
@@ -5424,6 +6196,381 @@ export interface paths {
         };
         /** Counties, grades and each grade's subjects */
         get: operations["GetReferenceData"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/assessments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Assessments over a period of up to a year: figures, how they went over time, and breakdowns */
+        get: operations["GetAssessmentsReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/assessments/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The rows behind the assessments report as CSV, up to 5,000; ask for a file beyond that (409 reports.too_large). Recorded */
+        get: operations["DownloadAssessmentsReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/classes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Classes over a period of up to a year: figures, how they went over time, and breakdowns */
+        get: operations["GetClassesReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/classes/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The rows behind the classes report as CSV, up to 5,000; ask for a file beyond that (409 reports.too_large). Recorded */
+        get: operations["DownloadClassesReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Content over a period of up to a year: figures, how they went over time, and breakdowns */
+        get: operations["GetContentReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/content/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The rows behind the content report as CSV, up to 5,000; ask for a file beyond that (409 reports.too_large). Recorded */
+        get: operations["DownloadContentReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/counties": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Learners, guardians, teachers, buyers, class activity and exam paper sales for each county. This month so far unless dates are given */
+        get: operations["GetCountiesReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/counties/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The same table as CSV, with the country's totals last */
+        get: operations["DownloadCountiesReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/coverage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active learners and active teachers for each subject, nationally and by county, the widest gaps first. Optionally for one grade or county */
+        get: operations["GetTeacherCoverage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/coverage/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Learners and teachers for each county and subject as CSV */
+        get: operations["DownloadTeacherCoverage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How the platform is doing, compared with the same number of days before. This month so far unless dates are given. Money is left out without finance access */
+        get: operations["GetDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The report files you asked for, newest first */
+        get: operations["ListMyReportExports"];
+        put?: never;
+        /** Ask for a report's rows as a file, made in the background. You are told when it is ready; it is kept for 7 days */
+        post: operations["RequestReportExport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/exports/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download a file you asked for. Recorded */
+        get: operations["DownloadReportExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/learners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Learners over a period of up to a year: figures, how they went over time, and breakdowns */
+        get: operations["GetLearnersReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/learners/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The rows behind the learners report as CSV, up to 5,000; ask for a file beyond that (409 reports.too_large). Recorded */
+        get: operations["DownloadLearnersReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Payments over a period of up to a year: figures, how they went over time, and breakdowns */
+        get: operations["GetPaymentsReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/payments/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The rows behind the payments report as CSV, up to 5,000; ask for a file beyond that (409 reports.too_large). Recorded */
+        get: operations["DownloadPaymentsReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/service-levels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How quickly payments are checked, help requests answered and reviews decided, in working hours, against the target where there is one */
+        get: operations["GetServiceLevels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Subscriptions over a period of up to a year: figures, how they went over time, and breakdowns */
+        get: operations["GetSubscriptionsReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/subscriptions/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The rows behind the subscriptions report as CSV, up to 5,000; ask for a file beyond that (409 reports.too_large). Recorded */
+        get: operations["DownloadSubscriptionsReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/teachers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Teachers over a period of up to a year: figures, how they went over time, and breakdowns */
+        get: operations["GetTeachersReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/teachers/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The rows behind the teachers report as CSV, up to 5,000; ask for a file beyond that (409 reports.too_large). Recorded */
+        get: operations["DownloadTeachersReport"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6064,6 +7211,11 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
         };
+        AccountDeletionBody: {
+            /** Format: uuid */
+            learnerId: null | string;
+            reason: null | string;
+        };
         /** @enum {unknown} */
         AccountStatus: "PendingVerification" | "Active" | "Suspended" | "Deactivated";
         /** @enum {unknown} */
@@ -6183,6 +7335,9 @@ export interface components {
         };
         /** @enum {unknown} */
         ApplicationStatus: "Draft" | "Submitted" | "UnderReview" | "InterviewScheduled" | "ChangesRequested" | "Approved" | "Rejected";
+        ApproveDeletionBody: {
+            guardianAgreement: null | string;
+        };
         ApproveResourceRequest: {
             note: null | string;
             /** @default false */
@@ -6286,6 +7441,10 @@ export interface components {
             settings: components["schemas"]["AssessmentSettings"];
             /** Format: int32 */
             totalMarks: number | string;
+        };
+        AssignConcernRequest: {
+            /** Format: uuid */
+            assigneeUserId: string;
         };
         AssignmentView: {
             /** Format: date-time */
@@ -6396,6 +7555,36 @@ export interface components {
             /** Format: int32 */
             count: number | string;
         };
+        AuditChange: {
+            after: null | string;
+            before: null | string;
+            field: string;
+        };
+        AuditEntryDetail: {
+            actorEmail: null | string;
+            correlationId: null | string;
+            entry: components["schemas"]["AuditEntryView"];
+            ipAddress: null | string;
+        };
+        AuditEntryView: {
+            action: string;
+            /** Format: uuid */
+            actorId: null | string;
+            actorName: null | string;
+            changes: components["schemas"]["AuditChange"][];
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            occurredAt: string;
+            targetId: null | string;
+            targetName: null | string;
+            targetType: null | string;
+        };
+        AuditFilterOptions: {
+            actions: string[];
+            areas: string[];
+            targetTypes: string[];
+        };
         AvailabilityView: {
             blocks: components["schemas"]["BlockedPeriod"][];
             /** Format: int32 */
@@ -6414,6 +7603,23 @@ export interface components {
             reason: null | string;
             /** Format: date-time */
             startsAt: string;
+        };
+        BlockedTeacherView: {
+            /** Format: date-time */
+            blockedAt: string;
+            canRemove: boolean;
+            /** Format: uuid */
+            id: string;
+            learnerName: string;
+            teacherName: string;
+            /** Format: uuid */
+            teacherUserId: string;
+        };
+        BlockTeacherRequest: {
+            /** Format: uuid */
+            learnerId: null | string;
+            /** Format: uuid */
+            teacherUserId: string;
         };
         BlockTimeRequest: {
             /** Format: date-time */
@@ -6776,12 +7982,96 @@ export interface components {
             /** Format: date-time */
             to: string;
         };
+        CloseConcernRequest: {
+            finding: string;
+            outcome: components["schemas"]["ConcernOutcome"];
+        };
         /** @enum {unknown} */
         CommentKind: "Comment" | "ChangesRequested" | "Approved" | "Rejected";
         CommentRequest: {
             body: string;
             /** Format: uuid */
             replyTo: null | string;
+        };
+        /** @enum {unknown} */
+        ConcernOutcome: "ActionTaken" | "NoActionNeeded" | "Referred" | null;
+        ConcernReasonRequest: {
+            reason: string;
+        };
+        /** @enum {unknown} */
+        ConcernRecordKind: "Note" | "Assigned" | "Severity" | "Escalated" | "Action" | "Closed" | "Reopened";
+        ConcernRecordView: {
+            /** Format: date-time */
+            at: string;
+            by: null | string;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["ConcernRecordKind"];
+            text: string;
+        };
+        /** @enum {unknown} */
+        ConcernSeverity: "Normal" | "High" | "Urgent";
+        ConcernSeverityRequest: {
+            reason: null | string;
+            severity: components["schemas"]["ConcernSeverity"];
+        };
+        /** @enum {unknown} */
+        ConcernStatus: "New" | "InProgress" | "Closed";
+        /** @enum {unknown} */
+        ConcernSubject: "Person" | "Resource" | "ClassQuestion" | "ClassAnswer" | "Class" | "Other";
+        ConcernSummary: {
+            about: null | string;
+            assigneeName: null | string;
+            /** Format: uuid */
+            assigneeUserId: null | string;
+            escalated: boolean;
+            /** Format: uuid */
+            id: string;
+            outcome: null | components["schemas"]["ConcernOutcome"];
+            overdue: boolean;
+            /** Format: date-time */
+            pickUpDue: string;
+            /** Format: date-time */
+            raisedAt: string;
+            reference: string;
+            severity: components["schemas"]["ConcernSeverity"];
+            status: components["schemas"]["ConcernStatus"];
+            subject: components["schemas"]["ConcernSubject"];
+        };
+        ConcernTextRequest: {
+            text: string;
+        };
+        ConcernView: {
+            assigneeName: null | string;
+            /** Format: uuid */
+            assigneeUserId: null | string;
+            /** Format: date-time */
+            closedAt: null | string;
+            description: string;
+            /** Format: date-time */
+            escalatedAt: null | string;
+            excerpt: null | string;
+            /** Format: uuid */
+            id: string;
+            others: components["schemas"]["ConcernSummary"][];
+            outcome: null | components["schemas"]["ConcernOutcome"];
+            overdue: boolean;
+            person: null | components["schemas"]["SupportPerson"];
+            /** Format: date-time */
+            pickedUpAt: null | string;
+            /** Format: date-time */
+            pickUpDue: string;
+            /** Format: date-time */
+            raisedAt: string;
+            raisedBy: components["schemas"]["SupportPerson"];
+            records: components["schemas"]["ConcernRecordView"][];
+            reference: string;
+            restrictions: components["schemas"]["RestrictionView"][];
+            severity: components["schemas"]["ConcernSeverity"];
+            status: components["schemas"]["ConcernStatus"];
+            subject: components["schemas"]["ConcernSubject"];
+            /** Format: uuid */
+            subjectId: null | string;
         };
         ConfirmPaymentRequest: {
             /** Format: double */
@@ -6790,10 +8080,53 @@ export interface components {
         };
         /** @enum {unknown} */
         ContentCheck: "CurriculumFit" | "Accuracy" | "Language" | "Rights" | "Safeguarding";
+        CountiesView: {
+            /** Format: date-time */
+            asOf: string;
+            counties: components["schemas"]["ReportTable"];
+            /** Format: date */
+            from: string;
+            includesMoney: boolean;
+            /** Format: date */
+            to: string;
+            totals: (null | number | string)[];
+        };
         County: {
             /** Format: int32 */
             code: number | string;
             name: string;
+        };
+        CoverageCell: {
+            county: string;
+            /** Format: int32 */
+            countyCode: number | string;
+            /** Format: int32 */
+            learners: number | string;
+            subjectCode: string;
+            /** Format: int32 */
+            teachers: number | string;
+        };
+        CoverageSubject: {
+            code: string;
+            /** Format: int32 */
+            countiesWithoutTeacher: number | string;
+            /** Format: int32 */
+            learners: number | string;
+            /** Format: double */
+            learnersPerTeacher: null | number | string;
+            name: string;
+            /** Format: int32 */
+            teachers: number | string;
+        };
+        CoverageView: {
+            /** Format: date-time */
+            asOf: string;
+            cells: components["schemas"]["CoverageCell"][];
+            /** Format: int32 */
+            countyCode: null | number | string;
+            /** Format: int32 */
+            grade: null | number | string;
+            subjects: components["schemas"]["CoverageSubject"][];
         };
         CreateAssessmentRequest: {
             description: null | string;
@@ -6898,6 +8231,74 @@ export interface components {
             /** Format: int32 */
             number: number | string;
         };
+        Dashboard: {
+            /** Format: date-time */
+            asOf: string;
+            /** Format: date */
+            from: string;
+            includesMoney: boolean;
+            /** Format: date */
+            previousFrom: string;
+            /** Format: date */
+            previousTo: string;
+            sections: components["schemas"]["DashboardSection"][];
+            /** Format: date */
+            to: string;
+        };
+        DashboardFigure: {
+            key: string;
+            name: string;
+            note: null | string;
+            now: boolean;
+            /** Format: double */
+            previous: null | number | string;
+            unit: components["schemas"]["ReportUnit"];
+            /** Format: double */
+            value: null | number | string;
+        };
+        DashboardSection: {
+            figures: components["schemas"]["DashboardFigure"][];
+            key: string;
+            name: string;
+            report: null | components["schemas"]["ReportKind"];
+        };
+        DataRequestDetail: {
+            blockers: string[];
+            guardianAgreement: null | string;
+            needsGuardianAgreement: boolean;
+            notes: string[];
+            personEmail: null | string;
+            reason: null | string;
+            refusalReason: null | string;
+            request: components["schemas"]["DataRequestItem"];
+        };
+        DataRequestItem: {
+            /** Format: date-time */
+            decideBy: null | string;
+            /** Format: date-time */
+            decidedAt: null | string;
+            decidedByName: null | string;
+            /** Format: date-time */
+            finishedAt: null | string;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["DataRequestKind"];
+            overdue: boolean;
+            personName: string;
+            problem: null | string;
+            /** Format: date-time */
+            requestedAt: string;
+            /** Format: uuid */
+            requestedBy: string;
+            requestedByName: string;
+            status: components["schemas"]["DataRequestStatus"];
+            /** Format: uuid */
+            userId: string;
+        };
+        /** @enum {unknown} */
+        DataRequestKind: "Copy" | "Deletion";
+        /** @enum {unknown} */
+        DataRequestStatus: "Requested" | "Withdrawn" | "Refused" | "Queued" | "Running" | "Completed" | "Failed" | "Expired";
         DateOverride: {
             /** Format: date */
             date: string;
@@ -7498,6 +8899,22 @@ export interface components {
         LinkTokenRequest: {
             token: string;
         };
+        MaintenanceState: {
+            active: boolean;
+            /** Format: date-time */
+            expectedEnd: null | string;
+            message: null | string;
+        };
+        MaintenanceView: {
+            active: boolean;
+            /** Format: date-time */
+            changedAt: null | string;
+            /** Format: uuid */
+            changedBy: null | string;
+            /** Format: date-time */
+            expectedEnd: null | string;
+            message: null | string;
+        };
         MarkClassAttendanceRequest: {
             marks: components["schemas"]["AttendanceMark"][];
         };
@@ -7605,6 +9022,47 @@ export interface components {
             readAt: null | string;
             title: string;
         };
+        MyConcernView: {
+            closed: boolean;
+            /** Format: date-time */
+            closedAt: null | string;
+            description: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            raisedAt: string;
+            reference: string;
+            subject: components["schemas"]["ConcernSubject"];
+        };
+        MyDataRequest: {
+            canWithdraw: boolean;
+            /** Format: date-time */
+            decideBy: null | string;
+            /** Format: date-time */
+            expiresAt: null | string;
+            /** Format: date-time */
+            finishedAt: null | string;
+            forSomeoneElse: boolean;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["DataRequestKind"];
+            personName: string;
+            problem: null | string;
+            refusalReason: null | string;
+            /** Format: date-time */
+            requestedAt: string;
+            /** Format: int64 */
+            sizeBytes: null | number | string;
+            status: components["schemas"]["DataRequestStatus"];
+        };
+        MyRestrictionView: {
+            /** Format: date-time */
+            endsAt: null | string;
+            kind: components["schemas"]["RestrictionKind"];
+            reason: string;
+            /** Format: date-time */
+            startsAt: string;
+        };
         MySession: {
             current: boolean;
             device: string;
@@ -7653,6 +9111,35 @@ export interface components {
         };
         NoteRequest: {
             text: string;
+        };
+        NoticePlaceholder: {
+            description: string;
+            name: string;
+            sample: string;
+        };
+        NoticeTemplateView: {
+            builtIn: components["schemas"]["NoticeWords"];
+            /** Format: date-time */
+            changedAt: null | string;
+            /** Format: uuid */
+            changedBy: null | string;
+            code: string;
+            isBuiltIn: boolean;
+            name: string;
+            placeholders: components["schemas"]["NoticePlaceholder"][];
+            recipient: string;
+            topic: components["schemas"]["NotificationTopic"];
+            words: components["schemas"]["NoticeWords"];
+        };
+        NoticeText: {
+            email: string;
+            message: string;
+            title: string;
+        };
+        NoticeWords: {
+            email?: null | string;
+            message: string;
+            title: string;
         };
         NotificationPreferencesView: {
             sms: boolean;
@@ -7760,6 +9247,24 @@ export interface components {
             /** Format: double */
             total: number | string;
         };
+        OrganisationContact: {
+            address: null | string;
+            email: null | string;
+            name: string;
+            phone: null | string;
+        };
+        OrganisationView: {
+            address: null | string;
+            /** Format: date-time */
+            changedAt: null | string;
+            /** Format: uuid */
+            changedBy: null | string;
+            email: null | string;
+            kraPin: null | string;
+            legalName: null | string;
+            name: string;
+            phone: null | string;
+        };
         OutcomeNode: {
             /** Format: uuid */
             id: string;
@@ -7774,8 +9279,20 @@ export interface components {
             data: components["schemas"]["AnswerToGrade"][];
             meta: components["schemas"]["PageMeta"];
         };
+        PageEnvelopeOfAuditEntryView: {
+            data: components["schemas"]["AuditEntryView"][];
+            meta: components["schemas"]["PageMeta"];
+        };
         PageEnvelopeOfClassOfferingSummary: {
             data: components["schemas"]["ClassOfferingSummary"][];
+            meta: components["schemas"]["PageMeta"];
+        };
+        PageEnvelopeOfConcernSummary: {
+            data: components["schemas"]["ConcernSummary"][];
+            meta: components["schemas"]["PageMeta"];
+        };
+        PageEnvelopeOfDataRequestItem: {
+            data: components["schemas"]["DataRequestItem"][];
             meta: components["schemas"]["PageMeta"];
         };
         PageEnvelopeOfLearnerListItem: {
@@ -7788,6 +9305,10 @@ export interface components {
         };
         PageEnvelopeOfMyAnnouncementView: {
             data: components["schemas"]["MyAnnouncementView"][];
+            meta: components["schemas"]["PageMeta"];
+        };
+        PageEnvelopeOfMyConcernView: {
+            data: components["schemas"]["MyConcernView"][];
             meta: components["schemas"]["PageMeta"];
         };
         PageEnvelopeOfMyTicketSummary: {
@@ -7814,6 +9335,10 @@ export interface components {
             data: components["schemas"]["ResourceSummary"][];
             meta: components["schemas"]["PageMeta"];
         };
+        PageEnvelopeOfRestrictionView: {
+            data: components["schemas"]["RestrictionView"][];
+            meta: components["schemas"]["PageMeta"];
+        };
         PageEnvelopeOfReviewQueueItem: {
             data: components["schemas"]["ReviewQueueItem"][];
             meta: components["schemas"]["PageMeta"];
@@ -7828,6 +9353,10 @@ export interface components {
         };
         PageEnvelopeOfStoreListing: {
             data: components["schemas"]["StoreListing"][];
+            meta: components["schemas"]["PageMeta"];
+        };
+        PageEnvelopeOfTakedownView: {
+            data: components["schemas"]["TakedownView"][];
             meta: components["schemas"]["PageMeta"];
         };
         PageEnvelopeOfTeacherApplicationListItem: {
@@ -8126,6 +9655,13 @@ export interface components {
             /** Format: int32 */
             number: number | string;
         };
+        RaiseConcernRequest: {
+            description: string;
+            inDanger: boolean;
+            subject: components["schemas"]["ConcernSubject"];
+            /** Format: uuid */
+            subjectId: null | string;
+        };
         RateTicketRequest: {
             comment: null | string;
             /** Format: int32 */
@@ -8217,6 +9753,9 @@ export interface components {
             /** Format: date-time */
             refundedAt: string;
         };
+        RefuseDeletionBody: {
+            reason: string;
+        };
         Register: {
             accountType: components["schemas"]["AccountType"];
             displayName: string;
@@ -8244,6 +9783,78 @@ export interface components {
             /** Format: uuid */
             parentId: string;
         };
+        ReportColumn: {
+            key: string;
+            name: string;
+            unit: components["schemas"]["ReportUnit"];
+        };
+        /** @enum {unknown} */
+        ReportExportStatus: "Queued" | "Running" | "Ready" | "Failed" | "Expired";
+        ReportExportView: {
+            /** Format: date-time */
+            expiresAt: null | string;
+            failureReason: null | string;
+            fileName: string;
+            /** Format: date-time */
+            finishedAt: null | string;
+            /** Format: date */
+            from: string;
+            /** Format: int32 */
+            grade: null | number | string;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["ReportKind"];
+            plan: null | string;
+            /** Format: date-time */
+            requestedAt: string;
+            /** Format: int32 */
+            rows: null | number | string;
+            /** Format: int64 */
+            sizeBytes: null | number | string;
+            status: components["schemas"]["ReportExportStatus"];
+            subject: null | string;
+            /** Format: date */
+            to: string;
+        };
+        ReportFigure: {
+            key: string;
+            name: string;
+            note: null | string;
+            now: boolean;
+            unit: components["schemas"]["ReportUnit"];
+            /** Format: double */
+            value: null | number | string;
+        };
+        /** @enum {unknown} */
+        ReportGrouping: "Day" | "Week" | "Month";
+        /** @enum {unknown} */
+        ReportKind: "Learners" | "Teachers" | "Content" | "Assessments" | "Classes" | "Subscriptions" | "Payments" | null;
+        ReportRow: {
+            key: string;
+            name: string;
+            values: (null | number | string)[];
+        };
+        ReportTable: {
+            columns: components["schemas"]["ReportColumn"][];
+            key: string;
+            name: string;
+            rows: components["schemas"]["ReportRow"][];
+        };
+        /** @enum {unknown} */
+        ReportUnit: "Count" | "Money" | "Percent" | "Days" | "Rating";
+        ReportView: {
+            /** Format: date-time */
+            asOf: string;
+            breakdowns: components["schemas"]["ReportTable"][];
+            figures: components["schemas"]["ReportFigure"][];
+            /** Format: date */
+            from: string;
+            groupBy: components["schemas"]["ReportGrouping"];
+            kind: components["schemas"]["ReportKind"];
+            periods: components["schemas"]["ReportTable"];
+            /** Format: date */
+            to: string;
+        };
         RequestChangesRequest: {
             message: string;
         };
@@ -8253,6 +9864,17 @@ export interface components {
             /** Format: uuid */
             paperId: string;
             reason: null | string;
+        };
+        RequestReportExportRequest: {
+            /** Format: date */
+            from: string;
+            /** Format: int32 */
+            grade?: null | number | string;
+            kind: components["schemas"]["ReportKind"];
+            plan?: null | string;
+            subject?: null | string;
+            /** Format: date */
+            to: string;
         };
         RequiredDocument: {
             provided: boolean;
@@ -8418,6 +10040,66 @@ export interface components {
             state: components["schemas"]["VideoState"];
         };
         /** @enum {unknown} */
+        RestrictionKind: "Booking" | "Teaching" | "Questions" | "Publishing";
+        RestrictionView: {
+            active: boolean;
+            /** Format: uuid */
+            concernId: null | string;
+            /** Format: date-time */
+            endsAt: null | string;
+            /** Format: uuid */
+            id: string;
+            imposedBy: string;
+            kind: components["schemas"]["RestrictionKind"];
+            /** Format: date-time */
+            liftedAt: null | string;
+            liftedBy: null | string;
+            personName: string;
+            reason: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: uuid */
+            userId: string;
+        };
+        RestrictUserRequest: {
+            /** Format: uuid */
+            concernId: null | string;
+            /** Format: date-time */
+            endsAt: null | string;
+            kind: components["schemas"]["RestrictionKind"];
+            reason: string;
+        };
+        RetentionRuleView: {
+            /** Format: int32 */
+            days: number | string;
+            description: string;
+            key: string;
+            name: string;
+            /** Format: int32 */
+            oldEnough: number | string;
+            /** Format: date-time */
+            removesBefore: string;
+            settingKey: string;
+        };
+        RetentionRun: {
+            /** Format: date-time */
+            at: string;
+            removed: {
+                [key: string]: number | string;
+            };
+        };
+        RetentionView: {
+            /** Format: date-time */
+            changedAt: null | string;
+            /** Format: uuid */
+            changedBy: null | string;
+            enabled: boolean;
+            lastRun: null | components["schemas"]["RetentionRun"];
+            /** Format: date-time */
+            nextRunAt: null | string;
+            rules: components["schemas"]["RetentionRuleView"][];
+        };
+        /** @enum {unknown} */
         ReviewCheck: "IdentityConfirmed" | "QualificationsConfirmed" | "TscConfirmed" | "GoodConductConfirmed" | "CompetencesFit";
         /** @enum {unknown} */
         ReviewDecision: "RequestChanges" | "Approve" | "Reject";
@@ -8581,6 +10263,34 @@ export interface components {
             title: string;
             type: components["schemas"]["ResourceType"];
         };
+        ServiceLevel: {
+            /** Format: int32 */
+            finished: number | string;
+            key: string;
+            /** Format: double */
+            longestWaitHours: null | number | string;
+            /** Format: double */
+            medianHours: null | number | string;
+            name: string;
+            /** Format: double */
+            onTimePercent: null | number | string;
+            /** Format: int32 */
+            overdue: null | number | string;
+            /** Format: double */
+            slowestTenthHours: null | number | string;
+            target: null | string;
+            /** Format: int32 */
+            waiting: number | string;
+        };
+        ServiceLevelsView: {
+            /** Format: date-time */
+            asOf: string;
+            /** Format: date */
+            from: string;
+            levels: components["schemas"]["ServiceLevel"][];
+            /** Format: date */
+            to: string;
+        };
         SessionJoinView: {
             /** Format: date-time */
             joinedAt: string;
@@ -8619,14 +10329,55 @@ export interface components {
             rightsHolder: string;
             type: components["schemas"]["LicenceType"];
         };
+        SetMaintenance: {
+            active: boolean;
+            /** Format: date-time */
+            expectedEnd: null | string;
+            message: null | string;
+        };
         SetNotificationPreferencesRequest: {
             topics: components["schemas"]["TopicPreferenceChoice"][];
+        };
+        SetOrganisation: {
+            address: null | string;
+            email: null | string;
+            kraPin: null | string;
+            legalName: null | string;
+            name: string;
+            phone: null | string;
+        };
+        SetRetentionRequest: {
+            enabled: boolean;
         };
         SetSessionMeetLinkRequest: {
             meetLink: string;
         };
         SetSessionNotesRequest: {
             notes: null | string;
+        };
+        SetSettingRequest: {
+            /** Format: int32 */
+            value: number | string;
+        };
+        SettingView: {
+            /** Format: date-time */
+            changedAt: null | string;
+            /** Format: uuid */
+            changedBy: null | string;
+            /** Format: int32 */
+            default: number | string;
+            description: string;
+            group: string;
+            isDefault: boolean;
+            key: string;
+            /** Format: int32 */
+            max: number | string;
+            /** Format: int32 */
+            min: number | string;
+            name: string;
+            unit: string;
+            /** Format: int32 */
+            value: number | string;
         };
         SetWeeklyAvailabilityRequest: {
             /** Format: int32 */
@@ -9042,6 +10793,26 @@ export interface components {
         };
         SuspendUserRequest: {
             reason: string;
+        };
+        TakeDownRequest: {
+            /** Format: uuid */
+            concernId: null | string;
+            reason: string;
+        };
+        TakedownView: {
+            authorName: string;
+            /** Format: uuid */
+            authorUserId: string;
+            final: boolean;
+            reason: string;
+            reference: string;
+            /** Format: uuid */
+            resourceId: string;
+            /** Format: date-time */
+            takenDownAt: string;
+            takenDownBy: string;
+            title: string;
+            type: components["schemas"]["ResourceType"];
         };
         TaughtSessionDetail: {
             bookings: components["schemas"]["ClassBookingView"][];
@@ -9990,6 +11761,96 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SearchAuditLog: {
+        parameters: {
+            query?: {
+                action?: string;
+                actorId?: string;
+                area?: string;
+                from?: string;
+                page?: number | string;
+                size?: number | string;
+                targetId?: string;
+                targetType?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageEnvelopeOfAuditEntryView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    GetAuditEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditEntryDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetAuditFilters: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditFilterOptions"];
                 };
             };
         };
@@ -10952,6 +12813,406 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListConcerns: {
+        parameters: {
+            query?: {
+                about?: string;
+                assignee?: string;
+                escalated?: boolean;
+                overdue?: boolean;
+                page?: number | string;
+                search?: string;
+                severity?: components["schemas"]["ConcernSeverity"];
+                size?: number | string;
+                status?: components["schemas"]["ConcernStatus"];
+                subject?: components["schemas"]["ConcernSubject"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageEnvelopeOfConcernSummary"];
+                };
+            };
+        };
+    };
+    GetConcern: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConcernView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AssignConcern: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignConcernRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConcernView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CloseConcern: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseConcernRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConcernView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    EscalateConcern: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConcernReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConcernView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AddConcernNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConcernTextRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConcernView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ReopenConcern: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConcernReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConcernView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SetConcernSeverity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConcernSeverityRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConcernView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListConcernHandlers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportAgentView"][];
                 };
             };
         };
@@ -12048,6 +14309,186 @@ export interface operations {
             };
         };
     };
+    ListDataRequests: {
+        parameters: {
+            query?: {
+                kind?: components["schemas"]["DataRequestKind"];
+                page?: number | string;
+                size?: number | string;
+                status?: components["schemas"]["DataRequestStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageEnvelopeOfDataRequestItem"];
+                };
+            };
+        };
+    };
+    GetDataRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataRequestDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ApproveDeletionRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApproveDeletionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataRequestDetail"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RefuseDeletionRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefuseDeletionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataRequestDetail"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     ListDepartments: {
         parameters: {
             query?: never;
@@ -12744,6 +15185,200 @@ export interface operations {
             };
         };
     };
+    GetMaintenance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceView"];
+                };
+            };
+        };
+    };
+    SetMaintenance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetMaintenance"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    ListNotificationTemplates: {
+        parameters: {
+            query?: {
+                topic?: components["schemas"]["NotificationTopic"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeTemplateView"][];
+                };
+            };
+        };
+    };
+    SetNotificationTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticeWords"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeTemplateView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ResetNotificationTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeTemplateView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    PreviewNotificationTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticeWords"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeText"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     ListOrders: {
         parameters: {
             query?: {
@@ -12982,6 +15617,59 @@ export interface operations {
             };
         };
     };
+    GetOrganisation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganisationView"];
+                };
+            };
+        };
+    };
+    SetOrganisation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetOrganisation"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganisationView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
     ListPayments: {
         parameters: {
             query?: {
@@ -13003,6 +15691,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PageEnvelopeOfPaymentQueueItem"];
+                };
+            };
+        };
+    };
+    GetPaymentHistory: {
+        parameters: {
+            query?: {
+                page?: number | string;
+                size?: number | string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageEnvelopeOfAuditEntryView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -13969,6 +16691,40 @@ export interface operations {
             };
         };
     };
+    GetResourceHistory: {
+        parameters: {
+            query?: {
+                page?: number | string;
+                size?: number | string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageEnvelopeOfAuditEntryView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     ClassifyResource: {
         parameters: {
             query?: never;
@@ -14828,6 +17584,124 @@ export interface operations {
             };
         };
     };
+    ListRestrictions: {
+        parameters: {
+            query?: {
+                active?: boolean;
+                page?: number | string;
+                size?: number | string;
+                user?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageEnvelopeOfRestrictionView"];
+                };
+            };
+        };
+    };
+    LiftRestriction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RestrictionView"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetRetention: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetentionView"];
+                };
+            };
+        };
+    };
+    SetRetention: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetRetentionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetentionView"];
+                };
+            };
+        };
+    };
     ListRoles: {
         parameters: {
             query?: never;
@@ -14889,6 +17763,101 @@ export interface operations {
                 };
                 content: {
                     "application/json": string[];
+                };
+            };
+        };
+    };
+    ListSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingView"][];
+                };
+            };
+        };
+    };
+    SetSetting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetSettingRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ResetSetting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -16301,6 +19270,159 @@ export interface operations {
             };
         };
     };
+    ListTakedowns: {
+        parameters: {
+            query?: {
+                page?: number | string;
+                pending?: boolean;
+                size?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageEnvelopeOfTakedownView"];
+                };
+            };
+        };
+    };
+    TakeDownResource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TakeDownRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TakedownView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RestoreResource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    WithdrawResourceForGood: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     ListTeacherApplications: {
         parameters: {
             query?: {
@@ -16789,6 +19911,40 @@ export interface operations {
             };
         };
     };
+    GetTeacherHistory: {
+        parameters: {
+            query?: {
+                page?: number | string;
+                size?: number | string;
+            };
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageEnvelopeOfAuditEntryView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     ChangeTeacherStanding: {
         parameters: {
             query?: never;
@@ -16907,6 +20063,68 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RestrictUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RestrictUserRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RestrictionView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
             };
             /** @description Forbidden */
             403: {
@@ -18778,6 +21996,26 @@ export interface operations {
             };
         };
     };
+    GetMaintenanceState: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceState"];
+                };
+            };
+        };
+    };
     ListMyAgreements: {
         parameters: {
             query?: never;
@@ -19166,6 +22404,97 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AttemptView"];
                 };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListBlockedTeachers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlockedTeacherView"][];
+                };
+            };
+        };
+    };
+    BlockTeacher: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlockTeacherRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlockedTeacherView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    UnblockTeacher: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Not Found */
             404: {
@@ -19660,6 +22989,256 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClassBookingView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListMyConcerns: {
+        parameters: {
+            query?: {
+                page?: number | string;
+                size?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageEnvelopeOfMyConcernView"];
+                };
+            };
+        };
+    };
+    RaiseConcern: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RaiseConcernRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyConcernView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListMyDataRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDataRequest"][];
+                };
+            };
+        };
+    };
+    WithdrawDeletionRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    DownloadMyData: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RequestMyData: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDataRequest"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RequestAccountDeletion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountDeletionBody"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDataRequest"];
                 };
             };
             /** @description Bad Request */
@@ -22323,6 +25902,26 @@ export interface operations {
             };
         };
     };
+    ListMyRestrictions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyRestrictionView"][];
+                };
+            };
+        };
+    };
     ListMySessions: {
         parameters: {
             query?: never;
@@ -22983,6 +26582,26 @@ export interface operations {
             };
         };
     };
+    GetOrganisationContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganisationContact"];
+                };
+            };
+        };
+    };
     ListOfferedPlans: {
         parameters: {
             query?: {
@@ -23021,6 +26640,840 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReferenceDataResponse"];
+                };
+            };
+        };
+    };
+    GetAssessmentsReport: {
+        parameters: {
+            query: {
+                from: string;
+                grade?: number | string;
+                groupBy?: components["schemas"]["ReportGrouping"];
+                plan?: string;
+                subject?: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    DownloadAssessmentsReport: {
+        parameters: {
+            query: {
+                from: string;
+                grade?: number | string;
+                plan?: string;
+                subject?: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetClassesReport: {
+        parameters: {
+            query: {
+                from: string;
+                grade?: number | string;
+                groupBy?: components["schemas"]["ReportGrouping"];
+                plan?: string;
+                subject?: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    DownloadClassesReport: {
+        parameters: {
+            query: {
+                from: string;
+                grade?: number | string;
+                plan?: string;
+                subject?: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetContentReport: {
+        parameters: {
+            query: {
+                from: string;
+                grade?: number | string;
+                groupBy?: components["schemas"]["ReportGrouping"];
+                plan?: string;
+                subject?: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    DownloadContentReport: {
+        parameters: {
+            query: {
+                from: string;
+                grade?: number | string;
+                plan?: string;
+                subject?: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetCountiesReport: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountiesView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    DownloadCountiesReport: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    GetTeacherCoverage: {
+        parameters: {
+            query?: {
+                county?: number | string;
+                grade?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoverageView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    DownloadTeacherCoverage: {
+        parameters: {
+            query?: {
+                county?: number | string;
+                grade?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    GetDashboard: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dashboard"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    ListMyReportExports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportExportView"][];
+                };
+            };
+        };
+    };
+    RequestReportExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestReportExportRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportExportView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    DownloadReportExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetLearnersReport: {
+        parameters: {
+            query: {
+                from: string;
+                grade?: number | string;
+                groupBy?: components["schemas"]["ReportGrouping"];
+                plan?: string;
+                subject?: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    DownloadLearnersReport: {
+        parameters: {
+            query: {
+                from: string;
+                grade?: number | string;
+                plan?: string;
+                subject?: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetPaymentsReport: {
+        parameters: {
+            query: {
+                from: string;
+                grade?: number | string;
+                groupBy?: components["schemas"]["ReportGrouping"];
+                plan?: string;
+                subject?: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    DownloadPaymentsReport: {
+        parameters: {
+            query: {
+                from: string;
+                grade?: number | string;
+                plan?: string;
+                subject?: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetServiceLevels: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceLevelsView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    GetSubscriptionsReport: {
+        parameters: {
+            query: {
+                from: string;
+                grade?: number | string;
+                groupBy?: components["schemas"]["ReportGrouping"];
+                plan?: string;
+                subject?: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    DownloadSubscriptionsReport: {
+        parameters: {
+            query: {
+                from: string;
+                grade?: number | string;
+                plan?: string;
+                subject?: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetTeachersReport: {
+        parameters: {
+            query: {
+                from: string;
+                grade?: number | string;
+                groupBy?: components["schemas"]["ReportGrouping"];
+                plan?: string;
+                subject?: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    DownloadTeachersReport: {
+        parameters: {
+            query: {
+                from: string;
+                grade?: number | string;
+                plan?: string;
+                subject?: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };

@@ -3,6 +3,7 @@
 import { PageHeader } from '@/components/layout/app-shell';
 import { Badge, Card, CardBody, CardHeader } from '@/components/ui/display';
 import { GuardianDetailsCard, LearnerDetailsCard } from '@/features/people/details-cards';
+import { RestrictionsNotice } from '@/features/safeguarding/my-safety';
 import { roleName } from '@/lib/roles';
 import { useSession } from '@/lib/session/session-provider';
 import { EmailCard, NameField } from './profile-cards';
@@ -16,6 +17,7 @@ export function AccountOverview() {
     <>
       <PageHeader title="Your account" description="Your name, email address, roles and details." />
       <div className="flex flex-col gap-6">
+        <RestrictionsNotice />
         <Card className="max-w-2xl">
           <CardHeader title="Profile" />
           <CardBody>

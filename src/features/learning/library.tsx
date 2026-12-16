@@ -22,6 +22,7 @@ import {
 import { FileView } from '@/features/content/shared';
 import { authorsLabel } from '@/features/content/team';
 import { useReferenceData } from '@/features/people/reference';
+import { ReportConcern } from '@/features/safeguarding/report-concern';
 import { useApi } from '@/lib/api/provider';
 import type { components } from '@/lib/api/schema';
 import { formatDate } from '@/lib/format';
@@ -385,6 +386,7 @@ export function LibraryResourceView({ id }: { id: string }) {
         <span className="text-body-s text-ink-3">
           {r.reference} · by {authorsLabel(r)} · published {formatDate(r.publishedAt)}
         </span>
+        <ReportConcern subject="Resource" subjectId={r.id} about={r.title} />
       </div>
 
       <div className="grid max-w-6xl gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">

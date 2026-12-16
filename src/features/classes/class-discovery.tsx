@@ -15,6 +15,8 @@ import { EmptyState, ErrorState } from '@/components/ui/states';
 import { toast } from '@/components/ui/toast';
 import { RESOURCE_TYPES } from '@/features/content/content';
 import { useReferenceData } from '@/features/people/reference';
+import { BlockTeacherButton } from '@/features/safeguarding/my-safety';
+import { ReportConcern } from '@/features/safeguarding/report-concern';
 import { userMessage } from '@/lib/api/errors';
 import { useApi } from '@/lib/api/provider';
 import { formatDateTime } from '@/lib/format';
@@ -228,6 +230,12 @@ export function ClassDetail({ id, area }: { id: string; area: ClassArea }) {
               ) : null}
             </CardBody>
           </Card>
+          {o.teacher ? (
+            <div className="flex flex-wrap gap-2">
+              <ReportConcern subject="Person" subjectId={o.teacher.userId} about={o.teacher.name} />
+              <BlockTeacherButton teacher={o.teacher} area={area} />
+            </div>
+          ) : null}
         </div>
         <BookingPanel offering={o} area={area} />
       </div>

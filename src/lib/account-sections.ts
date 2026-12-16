@@ -1,9 +1,11 @@
 import {
   Bell,
   BookOpen,
+  DatabaseZap,
   FileCheck2,
   FileDown,
   FileText,
+  Flag,
   Library,
   LifeBuoy,
   Megaphone,
@@ -37,7 +39,9 @@ export const ACCOUNT_SECTIONS: readonly NavSection[] = [
         icon: Users,
         permission: 'learner.guardians',
       },
+      { label: 'Safety', href: '/account/concerns', icon: Flag },
       { label: 'Agreements', href: '/account/agreements', icon: FileText },
+      { label: 'Your data', href: '/account/privacy', icon: DatabaseZap },
       {
         label: 'Subjects',
         href: '/learn/subjects',

@@ -16,6 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/menu';
 import { Breadcrumbs } from '@/components/ui/navigation';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { toast } from '@/components/ui/toast';
+import { BlockTeacherButton } from '@/features/safeguarding/my-safety';
 import { userMessage } from '@/lib/api/errors';
 import { useApi } from '@/lib/api/provider';
 import { formatDateTime, formatTime } from '@/lib/format';
@@ -306,7 +307,7 @@ export function MyClassBooking({ id, area }: { id: string; area: ClassArea }) {
           </Card>
         ) : null}
         <FeedbackCard booking={b} />
-        <ProblemsCard booking={b} />
+        <ProblemsCard booking={b} area={area} />
       </div>
     </>
   );
@@ -626,7 +627,7 @@ function FeedbackCard({ booking: b }: { booking: ClassBooking }) {
   );
 }
 
-function ProblemsCard({ booking: b }: { booking: ClassBooking }) {
+function ProblemsCard({ booking: b, area }: { booking: ClassBooking; area: ClassArea }) {
   const now = useNow();
   const [raising, setRaising] = useState<'no-show' | 'concern' | null>(null);
   const started = Date.parse(b.startsAt);
@@ -652,6 +653,7 @@ function ProblemsCard({ booking: b }: { booking: ClassBooking }) {
         <Button variant="tertiary" size="sm" onClick={() => setRaising('concern')}>
           Raise a concern
         </Button>
+        <BlockTeacherButton teacher={b.teacher} area={area} />
         {raising ? (
           <ProblemDialog booking={b} kind={raising} onClose={() => setRaising(null)} />
         ) : null}
