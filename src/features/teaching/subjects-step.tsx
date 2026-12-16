@@ -8,6 +8,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/choice';
 import { Alert, Card, CardBody, Skeleton } from '@/components/ui/display';
 import { Stepper } from '@/components/ui/navigation';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { ErrorState } from '@/components/ui/states';
 import { serverErrors, WithReference } from '@/features/people/details-forms';
 import type { ReferenceData } from '@/features/people/reference';
@@ -165,7 +166,7 @@ function LevelTable({
     <Card>
       <CardBody className="flex flex-col gap-3">
         <h2 className="text-h4 text-ink font-semibold">{title}</h2>
-        <div className="overflow-x-auto">
+        <ScrollArea label="Subjects and grades">
           <table className="w-full border-collapse text-left">
             <caption className="sr-only">{title}: subjects you can teach, by grade</caption>
             <thead>
@@ -217,7 +218,7 @@ function LevelTable({
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollArea>
       </CardBody>
     </Card>
   );

@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { Skeleton } from './display';
+import { ScrollArea } from './scroll-area';
 import { EmptyState, ErrorState } from './states';
 
 export type SortDirection = 'asc' | 'desc';
@@ -73,7 +74,7 @@ export function DataTable<T>({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="border-line bg-paper overflow-x-auto rounded-md border">
+      <ScrollArea label={caption} className="border-line bg-paper rounded-md border">
         <table
           className="text-body-s w-full border-collapse text-left"
           aria-busy={loading || undefined}
@@ -167,7 +168,7 @@ export function DataTable<T>({
             {empty ?? <EmptyState title="Nothing to show yet" />}
           </div>
         ) : null}
-      </div>
+      </ScrollArea>
       {footer}
     </div>
   );

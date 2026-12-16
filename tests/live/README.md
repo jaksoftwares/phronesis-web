@@ -24,7 +24,7 @@ against staging before a release.
 |---|---|
 | `LIVE_OWNER_EMAIL`, `LIVE_OWNER_PASSWORD` | A Super Admin. The journeys use it to invite staff and open sign-up for the run. |
 | `LIVE_OWNER_TOTP_SECRET` | That account's authenticator key. If the account has no two-step yet, the first run sets it up and writes the key to `.live/owner-totp.txt` (git-ignored). |
-| `LIVE_DB_CONTAINER` | Phases 8 and 9 only: the Docker container of a **throwaway** stack's PostgreSQL. Without it those two checks are skipped. |
+| `LIVE_DB_CONTAINER` | Phases 8, 9 and 10 only: the Docker container of a **throwaway** stack's PostgreSQL. Without it those checks are skipped. |
 | `LIVE_WEB_URL`, `LIVE_API_URL`, `LIVE_MAILPIT_URL` | Defaults: `http://localhost:3318`, `http://localhost:5145`, `http://localhost:8040`. |
 
 If sign-up or teacher applications are closed, the run opens them and closes them again at the end.
@@ -61,3 +61,9 @@ the earning. It sets the earnings rates to KES 1,000 an hour with a 20% fee.
 The Phase 9 check takes a help request from "Get help" to its rating, asks, answers and hides a class question,
 publishes an announcement to someone who turned its emails off and someone who didn't, and writes a resource with a
 co-author. Together they take about four minutes.
+
+The Phase 10 check also needs a throwaway stack, because it closes the platform for maintenance and deletes an account
+it made. A learner reports a teacher, a Safeguarding Lead works the concern to its close, and the audit trail is read
+back. It opens every new Staff Console page, with an accessibility check and at phone width, then takes a data copy and
+an account deletion from request to finish. Last, it changes settings, notice wording and features, and closes and
+opens the platform. Set `LIVE_OWNER_TOTP_SECRET` first, as for Phase 8. It takes about six minutes.
