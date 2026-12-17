@@ -5219,7 +5219,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Begin setting up an authenticator app */
+        /** Begin setting up an authenticator app (asks for the password again) */
         post: operations["StartMfaSetUp"];
         delete?: never;
         options?: never;
@@ -9006,6 +9006,9 @@ export interface components {
         };
         MfaCodeRequest: {
             code: string;
+        };
+        MfaSetupRequest: {
+            currentPassword: string;
         };
         MfaSetupResponse: {
             otpAuthUri: string;
@@ -24249,7 +24252,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MfaSetupRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -24258,6 +24265,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MfaSetupResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
             };
             /** @description Conflict */

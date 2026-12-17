@@ -33,6 +33,7 @@ export const SECURITY_EVENT_LABELS: Record<string, string> = {
   'auth.password_change_failed': 'Wrong current password when changing password',
   'auth.mfa_challenge_issued': 'Asked for a two-step code',
   'auth.mfa_code_failed': 'Wrong two-step code',
+  'auth.mfa_set_up_refused': 'Wrong password when setting up two-step verification',
   'auth.mfa_enabled': 'Two-step verification turned on',
   'auth.mfa_disabled': 'Two-step verification turned off',
   'auth.mfa_reset_by_staff': 'Two-step verification reset by staff',

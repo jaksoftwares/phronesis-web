@@ -215,7 +215,7 @@ describe('staff setting up two-step verification at sign-in', () => {
 describe('two-step verification in account settings', () => {
   it('lets a member set it up', async () => {
     tokenStore.set('token');
-    fakeApi({
+    const calls = fakeApi({
       '/api/v1/me/mfa': () => json(200, { enabled: false, recoveryCodesLeft: 0, required: false }),
       '/api/v1/me/mfa/setup': () =>
         json(200, {
@@ -229,10 +229,17 @@ describe('two-step verification in account settings', () => {
     await userEvent.click(
       await screen.findByRole('button', { name: 'Set up two-step verification' })
     );
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(await screen.findByText('Enter your current password.')).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText(/Current password/), 'a long pass phrase');
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
     await userEvent.type(await screen.findByLabelText(/Code from the app/), '123456');
     await userEvent.click(screen.getByRole('button', { name: 'Turn on two-step verification' }));
 
     expect(await screen.findByText('k7mq-x2pd')).toBeInTheDocument();
+    expect(calls.find((c) => c.path === '/api/v1/me/mfa/setup')?.body).toEqual({
+      currentPassword: 'a long pass phrase',
+    });
   });
 
   it('does not offer staff a way to turn it off', async () => {

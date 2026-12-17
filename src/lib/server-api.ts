@@ -1,6 +1,8 @@
 import 'server-only';
+import { headers } from 'next/headers';
 import type { components } from '@/lib/api/schema';
 import { apiOrigin } from '@/lib/config';
+import { internalApiOrigin, visitorHeaders } from '@/lib/visitor';
 import type {
   StoreFacetCounts,
   StorePage,
@@ -17,11 +19,22 @@ export type OrganisationContact = components['schemas']['OrganisationContact'];
  * Not cached by Next.js unless `rememberFor` (seconds) is given: a withdrawn module or a newly published legal version must show at once
  * (a time-based cache serves one stale answer after expiry). The API answers these in milliseconds.
  */
-async function getPublic<T>(path: string, rememberFor?: number): Promise<T | null> {
+/** The visitor whose page is being rendered; none outside a request (a build, or a test). */
+async function currentVisitor(): Promise<Record<string, string>> {
   try {
-    const response = await fetch(`${apiOrigin()}/api/v1${path}`, {
+    return visitorHeaders(await headers());
+  } catch {
+    return {};
+  }
+}
+
+async function getPublic<T>(path: string, rememberFor?: number): Promise<T | null> {
+  // A remembered answer is shared by everyone, so it is not asked for in one visitor's name.
+  const visitor = rememberFor ? {} : await currentVisitor();
+  try {
+    const response = await fetch(`${internalApiOrigin(apiOrigin())}/api/v1${path}`, {
       ...(rememberFor ? { next: { revalidate: rememberFor } } : { cache: 'no-store' as const }),
-      headers: { Accept: 'application/json' },
+      headers: { Accept: 'application/json', ...visitor },
     });
     return response.ok ? ((await response.json()) as T) : null;
   } catch {

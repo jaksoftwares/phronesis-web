@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { isReleasedBy, type FeatureGate } from '@/lib/feature-gate';
+import { internalApiOrigin, visitorHeaders } from '@/lib/visitor';
 
 /**
  * Runs before every page request. It sets a strict, nonce-based Content Security Policy and the other
@@ -69,11 +70,15 @@ function moduleOf(pathname: string): FeatureGate | null {
 }
 
 /** Released modules, read fresh from the API; unreleased (or unknown, if the API is down) means hidden. */
-async function isReleased(api: string, features: FeatureGate): Promise<boolean> {
+async function isReleased(
+  api: string,
+  features: FeatureGate,
+  visitor: Record<string, string>
+): Promise<boolean> {
   try {
     const response = await fetch(`${api}/api/v1/features`, {
       cache: 'no-store',
-      headers: { Accept: 'application/json' },
+      headers: { Accept: 'application/json', ...visitor },
       signal: AbortSignal.timeout(3000),
     });
     if (!response.ok) return false;
@@ -103,6 +108,8 @@ export async function proxy(request: NextRequest) {
     "font-src 'self'",
     // Authors' browsers upload videos straight to Bunny Stream (resumable uploads, signed per video).
     `connect-src 'self' ${api} ${BUNNY_UPLOADS}${isDev ? ' ws:' : ''}`,
+    // Nothing here starts web workers; naming it stops it falling back to the script rules.
+    "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -115,7 +122,9 @@ export async function proxy(request: NextRequest) {
   requestHeaders.set('Content-Security-Policy', csp);
 
   const features = moduleOf(request.nextUrl.pathname);
-  const hidden = features !== null && !(await isReleased(api, features));
+  const hidden =
+    features !== null &&
+    !(await isReleased(internalApiOrigin(api), features, visitorHeaders(request.headers)));
   // A path that doesn't exist, so Next.js renders the branded 404 page with a 404 status.
   const response = hidden
     ? NextResponse.rewrite(new URL('/_unreleased', request.url), {

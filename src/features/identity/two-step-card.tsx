@@ -1,11 +1,13 @@
 'use client';
 
 import { ShieldCheck } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Alert, Card, CardBody, CardHeader, Skeleton, StatusPill } from '@/components/ui/display';
+import { Field } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
 import { ErrorState } from '@/components/ui/states';
-import { userMessage } from '@/lib/api/errors';
+import { isApiError, userMessage } from '@/lib/api/errors';
 import { useApi, useSessionManager } from '@/lib/api/provider';
 import type { MfaSetup } from '@/lib/session/session-manager';
 import { useSession, useSessionActions } from '@/lib/session/session-provider';
@@ -13,6 +15,7 @@ import { CodeForm, MfaSetUpPanel, RecoveryCodesPanel } from './mfa-parts';
 
 type Mode =
   | { kind: 'view' }
+  | { kind: 'password' }
   | { kind: 'setUp'; setup: MfaSetup }
   | { kind: 'codes'; codes: string[] }
   | { kind: 'regenerate' }
@@ -26,20 +29,10 @@ export function TwoStepCard() {
   const { session } = useSession();
   const status = api.query.useQuery('get', '/api/v1/me/mfa');
   const [mode, setMode] = useState<Mode>({ kind: 'view' });
-  const [error, setError] = useState<string | null>(null);
-  const [starting, setStarting] = useState(false);
 
-  async function startSetUp() {
-    setStarting(true);
-    setError(null);
-    try {
-      const { data } = await api.fetch.POST('/api/v1/me/mfa/setup');
-      if (data) setMode({ kind: 'setUp', setup: data });
-    } catch (e) {
-      setError(userMessage(e));
-    } finally {
-      setStarting(false);
-    }
+  async function startSetUp(currentPassword: string) {
+    const { data } = await api.fetch.POST('/api/v1/me/mfa/setup', { body: { currentPassword } });
+    if (data) setMode({ kind: 'setUp', setup: data });
   }
 
   async function finished() {
@@ -57,6 +50,8 @@ export function TwoStepCard() {
     const s = status.data;
 
     switch (mode.kind) {
+      case 'password':
+        return <PasswordForm onSubmit={startSetUp} onCancel={() => setMode({ kind: 'view' })} />;
       case 'setUp':
         return (
           <MfaSetUpPanel
@@ -156,7 +151,7 @@ export function TwoStepCard() {
               </p>
             </div>
             <div>
-              <Button onClick={startSetUp} loading={starting}>
+              <Button onClick={() => setMode({ kind: 'password' })}>
                 Set up two-step verification
               </Button>
             </div>
@@ -175,13 +170,60 @@ export function TwoStepCard() {
             verification is on.
           </Alert>
         ) : null}
-        {error ? (
-          <Alert tone="danger" title="That didn't work">
-            {error}
-          </Alert>
-        ) : null}
         {body}
       </CardBody>
     </Card>
+  );
+}
+
+/** Asks for the password before set-up starts, so a device left signed in can't be used to add someone else's app. */
+function PasswordForm({
+  onSubmit,
+  onCancel,
+}: {
+  onSubmit: (password: string) => Promise<void>;
+  onCancel: () => void;
+}) {
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!password) {
+      setError('Enter your current password.');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      await onSubmit(password);
+    } catch (e) {
+      setError((isApiError(e) ? e.fieldErrors.currentPassword?.[0] : null) ?? userMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="flex max-w-md flex-col gap-4">
+      <Field label="Current password" hint="To check it's really you." error={error} required>
+        <Input
+          type="password"
+          autoComplete="current-password"
+          autoFocus
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+      </Field>
+      <div className="flex flex-wrap gap-3">
+        <Button type="submit" loading={busy}>
+          Continue
+        </Button>
+        <Button variant="tertiary" onClick={onCancel} disabled={busy}>
+          Cancel
+        </Button>
+      </div>
+    </form>
   );
 }
