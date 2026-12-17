@@ -1,5 +1,6 @@
 import 'server-only';
 import { headers } from 'next/headers';
+import { cache } from 'react';
 import type { components } from '@/lib/api/schema';
 import { apiOrigin } from '@/lib/config';
 import { internalApiOrigin, visitorHeaders } from '@/lib/visitor';
@@ -28,6 +29,8 @@ async function currentVisitor(): Promise<Record<string, string>> {
   }
 }
 
+const API_TIMEOUT_MS = 5000;
+
 async function getPublic<T>(path: string, rememberFor?: number): Promise<T | null> {
   // A remembered answer is shared by everyone, so it is not asked for in one visitor's name.
   const visitor = rememberFor ? {} : await currentVisitor();
@@ -35,6 +38,9 @@ async function getPublic<T>(path: string, rememberFor?: number): Promise<T | nul
     const response = await fetch(`${internalApiOrigin(apiOrigin())}/api/v1${path}`, {
       ...(rememberFor ? { next: { revalidate: rememberFor } } : { cache: 'no-store' as const }),
       headers: { Accept: 'application/json', ...visitor },
+      // A busy API must not hold the page: after this the content counts as unavailable. (A fetch with a
+      // signal is not de-duplicated by Next.js; releasedFeatures, asked several times a page, is cached below.)
+      signal: AbortSignal.timeout(API_TIMEOUT_MS),
     });
     return response.ok ? ((await response.json()) as T) : null;
   } catch {
@@ -43,10 +49,13 @@ async function getPublic<T>(path: string, rememberFor?: number): Promise<T | nul
   }
 }
 
-/** Keys of the released modules; none if the API is down, so everything unreleased stays hidden. */
-export async function releasedFeatures(): Promise<string[]> {
-  return (await getPublic<string[]>('/features')) ?? [];
-}
+/**
+ * Keys of the released modules; none if the API is down, so everything unreleased stays hidden.
+ * Asked once per page render however many parts of the page need it.
+ */
+export const releasedFeatures = cache(
+  async (): Promise<string[]> => (await getPublic<string[]>('/features')) ?? []
+);
 
 /** Whether a module is released. Unreleased (or unknown, if the API is down) means hidden. */
 export async function isFeatureEnabled(key: string): Promise<boolean> {
