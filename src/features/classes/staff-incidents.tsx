@@ -62,7 +62,7 @@ export function ClassIncidents() {
     <>
       <PageHeader
         title="Class incidents"
-        description="Reports that a teacher missed a class, and concerns raised by learners, guardians and teachers. Upholding a missed class returns the learners' credits."
+        description="Reports that a teacher missed a class, and concerns raised by learners, guardians and teachers. Upholding a missed one-to-one class returns the learner's credit."
       />
       <div className="mb-6 max-w-xs">
         <Field label="Status">
@@ -125,6 +125,8 @@ export function ClassIncident({ id }: { id: string }) {
     return <ErrorState error={detail.error} onRetry={() => void detail.refetch()} />;
   const { incident: i, bookings, joins } = detail.data;
   const noShow = i.kind === 'TeacherNoShow';
+  // Group places use no session credit, and one already given back is not given again.
+  const credit = bookings.some((b) => b.usedCredit && !b.creditReturned);
   const teacherJoined = joins.some((j) => j.party === 'Teacher');
 
   async function resolve() {
@@ -143,7 +145,7 @@ export function ClassIncident({ id }: { id: string }) {
       toast.success(
         outcome === 'uphold'
           ? noShow
-            ? 'Upheld. The learners got their credits back.'
+            ? `Upheld.${credit ? ' The learner got their credit back.' : ''}`
             : 'Upheld.'
           : 'Dismissed.'
       );
@@ -247,7 +249,7 @@ export function ClassIncident({ id }: { id: string }) {
                     value: 'uphold',
                     label: 'Uphold',
                     description: noShow
-                      ? 'The teacher missed it: every learner booked gets their credit back and the teacher earns nothing for it.'
+                      ? `The teacher missed it and earns nothing for it.${credit ? ' The learner gets their credit back.' : ''}`
                       : 'The concern is founded. Follow it up with the people involved.',
                   },
                   { value: 'dismiss', label: 'Dismiss', description: 'Nothing more to do.' },

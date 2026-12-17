@@ -416,10 +416,10 @@ function SessionDialog({
     },
     cancel: {
       title: 'Cancel this session?',
-      description: 'Every place ends, credits come back, and everyone booked is told.',
+      description: 'Every place ends and everyone booked is told.',
       label: 'Reason',
       confirm: 'Cancel session',
-      done: 'Session cancelled. Credits went back.',
+      done: 'Session cancelled.',
     },
   }[action];
 
@@ -604,7 +604,13 @@ function BookingDialog({
             ? { startsAt: choice, sessionId: null }
             : { startsAt: null, sessionId: choice },
         });
-      toast.success(cancelling ? 'Booking cancelled. The credit went back.' : 'Booking moved.');
+      toast.success(
+        !cancelling
+          ? 'Booking moved.'
+          : b.usedCredit
+            ? 'Booking cancelled. The credit went back.'
+            : 'Booking cancelled.'
+      );
       await onDone();
       onClose();
     } catch (e) {

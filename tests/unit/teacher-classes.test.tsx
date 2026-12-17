@@ -111,7 +111,10 @@ describe('teacher classes', () => {
   it('confirms a request and asks for a reason before declining one', async () => {
     const calls = fakeApi({
       '/api/v1/teacher/bookings': () =>
-        json(200, [booking('b1', 'Requested', 48), booking('b2', 'Requested', 72)]),
+        json(200, [
+          booking('b1', 'Requested', 48, { usedCredit: false }),
+          booking('b2', 'Requested', 72, { usedCredit: false }),
+        ]),
       '/api/v1/teacher/bookings/b1/confirm': () => json(200, booking('b1', 'Confirmed', 48)),
       '/api/v1/teacher/bookings/b2/decline': () => json(200, booking('b2', 'Cancelled', 72)),
     });
@@ -129,6 +132,8 @@ describe('teacher classes', () => {
     const dialog = await screen.findByRole('dialog');
     const decline = within(dialog).getByRole('button', { name: 'Decline request' });
     expect(decline).toBeDisabled();
+    // A request has not used a credit yet, so none comes back.
+    expect(within(dialog).queryByText(/credit/)).not.toBeInTheDocument();
     await userEvent.type(within(dialog).getByLabelText(/^Reason/), 'I am away that week.');
     await userEvent.click(decline);
     await waitFor(() =>
@@ -136,6 +141,21 @@ describe('teacher classes', () => {
         reason: 'I am away that week.',
       })
     );
+  });
+
+  it.each([
+    ['OneToOne', true],
+    ['Group', false],
+  ])('mentions a returned credit only when one was used (%s)', async (kind, usedCredit) => {
+    fakeApi({
+      '/api/v1/teacher/bookings': () =>
+        json(200, [booking('b1', 'Confirmed', 48, { kind, usedCredit })]),
+    });
+    withTeacher(<TeacherBookings />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancel class' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(/They are told by email/)).toBeVisible();
+    expect(within(dialog).queryAllByText(/credit/)).toHaveLength(usedCredit ? 1 : 0);
   });
 
   it('saves a Meet link and marks attendance once the class has started', async () => {
@@ -169,6 +189,7 @@ describe('teacher classes', () => {
     });
     withTeacher(<TeacherSession id="s1" />);
 
+    expect(await screen.findByText(/Absent uses the learner's credit/)).toBeInTheDocument();
     await userEvent.type(
       await screen.findByLabelText(/^Meet link/),
       'https://meet.google.com/abc-defg-hij'

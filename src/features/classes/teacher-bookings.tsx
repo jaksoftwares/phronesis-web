@@ -260,6 +260,8 @@ function ReasonDialog({
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const declining = action === 'decline';
+  // A credit is used when a one-to-one class is confirmed; requests and group places use none.
+  const credit = b.usedCredit;
 
   async function submit() {
     setBusy(true);
@@ -269,9 +271,7 @@ function ReasonDialog({
         body: { reason: reason.trim() },
       });
       toast.success(
-        declining
-          ? 'Request declined. The credit went back.'
-          : 'Class cancelled. The credit went back.'
+        `${declining ? 'Request declined.' : 'Class cancelled.'}${credit ? ' The credit went back.' : ''}`
       );
       await onDone();
       onClose();
@@ -287,7 +287,7 @@ function ReasonDialog({
       <DialogContent
         size="sm"
         title={declining ? 'Decline this request?' : 'Cancel this class?'}
-        description={`${b.learner.name}, ${formatDateTime(b.startsAt)}. They are told by email and get their credit back.`}
+        description={`${b.learner.name}, ${formatDateTime(b.startsAt)}. They are told by email${credit ? ' and get their credit back' : ''}.`}
         footer={
           <>
             <DialogClose asChild>

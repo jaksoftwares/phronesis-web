@@ -323,7 +323,7 @@ function RosterCard({ detail: d }: { detail: TaughtSessionDetail }) {
     <Card>
       <CardHeader
         title="Who's booked"
-        description="Mark everyone once the class has started. Absent uses the learner's credit; excused gives it back."
+        description={`Mark everyone once the class has started.${d.session.kind === 'OneToOne' ? " Absent uses the learner's credit; excused gives it back." : ''}`}
       />
       <CardBody className="flex flex-col gap-4">
         {d.bookings.length === 0 ? (

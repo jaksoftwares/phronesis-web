@@ -151,6 +151,8 @@ describe('staff classes', () => {
     asStaff(<ClassIncident id="i1" />);
 
     expect(await screen.findByText(/no record of the teacher opening/)).toBeInTheDocument();
+    // A group class uses no credits, so none are promised back.
+    expect(screen.queryByText(/credit back/)).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('radio', { name: 'Uphold' }));
     await userEvent.type(screen.getByLabelText(/^Note/), 'Teacher confirmed they missed it.');
     await userEvent.click(screen.getByRole('button', { name: 'Resolve incident' }));
