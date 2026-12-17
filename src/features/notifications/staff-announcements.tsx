@@ -548,6 +548,7 @@ function PublishDialog({
   });
   const count = Number(size.data?.count ?? 0);
   const later = fromNairobiInput(at);
+  const needsTime = when === 'later' && !later;
 
   return (
     <DialogContent
@@ -559,7 +560,7 @@ function PublishDialog({
           </Button>
           <Button
             loading={busy}
-            disabled={when === 'later' && !later}
+            disabled={needsTime}
             onClick={() => onPublish(when === 'later' ? later : null)}
           >
             {when === 'later' ? 'Schedule' : 'Publish now'}
