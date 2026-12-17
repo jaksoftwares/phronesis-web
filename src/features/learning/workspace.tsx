@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/layout/app-shell';
 import { Badge, Card, CardBody, CardHeader, ProgressBar, Skeleton } from '@/components/ui/display';
 import { Breadcrumbs } from '@/components/ui/navigation';
 import { EmptyState, ErrorState } from '@/components/ui/states';
+import { UpcomingClassesCard } from '@/features/classes/upcoming-classes';
 import { RESOURCE_TYPES } from '@/features/content/content';
 import { useApi } from '@/lib/api/provider';
 import type { components } from '@/lib/api/schema';
@@ -101,6 +102,7 @@ export function Dashboard() {
         </EmptyState>
       ) : null}
       <div className="grid max-w-6xl gap-5 lg:grid-cols-2">
+        <UpcomingClassesCard />
         <AssignedWorkCard />
         {d.continueLearning.length > 0 ? (
           <Card>
