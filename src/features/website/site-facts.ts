@@ -1,7 +1,13 @@
 import 'server-only';
 import { cache } from 'react';
+import {
+  LEGAL_DOCUMENTS,
+  LEGAL_KINDS,
+  legalHref,
+  type LegalKind,
+} from '@/features/legal/documents';
 import type { NavItem } from '@/lib/navigation';
-import { currentLegalDocument, organisationContact, releasedFeatures } from '@/lib/server-api';
+import { organisationContact, publishedLegalDocuments, releasedFeatures } from '@/lib/server-api';
 import type { OrganisationContact } from '@/lib/server-api';
 
 export interface SiteFacts {
@@ -10,8 +16,8 @@ export interface SiteFacts {
   contact: OrganisationContact | null;
   /** Whether the Contact page has anything to offer: a published email or phone, or the help desk. */
   canContact: boolean;
-  termsPublished: boolean;
-  privacyPublished: boolean;
+  /** Legal documents that have been published. */
+  published: ReadonlySet<LegalKind>;
   /** Teachers can apply: both their module and sign-up are released. */
   teachersCanApply: boolean;
   /** Whether anyone can start yet: sign-up or the exam papers store is open. */
@@ -20,19 +26,17 @@ export interface SiteFacts {
 
 /** What the public site may show right now, read once per request. */
 export const siteFacts = cache(async (): Promise<SiteFacts> => {
-  const [features, contact, terms, privacy] = await Promise.all([
+  const [features, contact, documents] = await Promise.all([
     releasedFeatures(),
     organisationContact(),
-    currentLegalDocument('terms'),
-    currentLegalDocument('privacy'),
+    publishedLegalDocuments(),
   ]);
   const released = new Set(features);
   return {
     released,
     contact,
     canContact: Boolean(contact?.email || contact?.phone) || released.has('support'),
-    termsPublished: terms !== null,
-    privacyPublished: privacy !== null,
+    published: new Set(documents?.map((d) => d.kind)),
     teachersCanApply: released.has('teacher-applications') && released.has('registration'),
     howItWorksOpen: released.has('registration') || released.has('exam-store'),
   };
@@ -66,8 +70,11 @@ export function siteLinks(facts: SiteFacts): {
     footer: [
       { label: 'Home', href: '/' },
       ...menu,
-      ...(facts.termsPublished ? [{ label: 'Terms of use', href: '/legal/terms' }] : []),
-      ...(facts.privacyPublished ? [{ label: 'Privacy policy', href: '/legal/privacy' }] : []),
+      // Teachers read their agreement when they accept it; the rest is for everyone.
+      ...LEGAL_KINDS.filter((k) => k !== 'TeacherAgreement' && facts.published.has(k)).map((k) => ({
+        label: LEGAL_DOCUMENTS[k].label,
+        href: legalHref(k),
+      })),
       { label: 'Sign in', href: '/login' },
     ],
   };

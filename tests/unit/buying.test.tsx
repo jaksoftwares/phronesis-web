@@ -139,6 +139,16 @@ describe('choosing a plan', () => {
     const calls = fakeApi({
       '/api/v1/plans': () => json(200, [month, licence]),
       '/api/v1/me/orders': () => json(200, order),
+      '/api/v1/legal': () =>
+        json(200, [
+          {
+            kind: 'Refunds',
+            version: 1,
+            title: 'Refund policy',
+            changeSummary: null,
+            publishedAt: '2026-12-01T08:00:00Z',
+          },
+        ]),
     });
     const { container } = as(learner, <PlanCatalogue />);
 
@@ -149,6 +159,10 @@ describe('choosing a plan', () => {
     await expectNoA11yViolations(container);
 
     await userEvent.click(screen.getByRole('button', { name: 'Choose Monthly' }));
+    expect(await screen.findByRole('link', { name: /refund policy/ })).toHaveAttribute(
+      'href',
+      '/legal/refunds'
+    );
     await userEvent.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Get the invoice' })
     );

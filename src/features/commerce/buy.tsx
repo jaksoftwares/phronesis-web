@@ -9,6 +9,7 @@ import { RadioGroup } from '@/components/ui/choice';
 import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog';
 import { Alert, Card, CardBody, Skeleton } from '@/components/ui/display';
 import { EmptyState, ErrorState } from '@/components/ui/states';
+import { PublishedPolicyNote } from '@/features/legal/published-policy-note';
 import { userMessage } from '@/lib/api/errors';
 import { useApi } from '@/lib/api/provider';
 import type { components } from '@/lib/api/schema';
@@ -223,6 +224,7 @@ function BuyDialog({
           ) : options.length === 1 && options[0]?.value !== SELF ? (
             <p className="text-body">For {options[0]?.label}.</p>
           ) : null}
+          <PublishedPolicyNote kinds={['Refunds']} before="Before you pay" />
           {error ? <Alert tone="danger">{error}</Alert> : null}
         </div>
       </DialogContent>

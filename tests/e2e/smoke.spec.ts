@@ -86,7 +86,7 @@ test.describe('a fresh deployment', () => {
   });
 
   test('hides sign-up and legal pages until they are released and published', async ({ page }) => {
-    for (const path of ['/register', '/legal/terms', '/legal/privacy']) {
+    for (const path of ['/register', '/legal/terms', '/legal/refunds', '/legal/unknown']) {
       const response = await page.goto(path);
       expect(response?.status(), path).toBe(404);
       await expect(

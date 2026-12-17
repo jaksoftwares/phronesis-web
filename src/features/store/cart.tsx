@@ -13,6 +13,7 @@ import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { toast } from '@/components/ui/toast';
+import { PublishedPolicyNote } from '@/features/legal/published-policy-note';
 import { userMessage } from '@/lib/api/errors';
 import { useApi } from '@/lib/api/provider';
 import type { components } from '@/lib/api/schema';
@@ -366,6 +367,7 @@ function Checkout({ cart, details }: { cart: CartView; details: BuyerDetails }) 
               />
             </div>
           ) : null}
+          <PublishedPolicyNote kinds={['ExamLicence', 'Refunds']} before="Before you pay" />
           {error ? <Alert tone="danger">{error}</Alert> : null}
           <Button
             loading={busy}

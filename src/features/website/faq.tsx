@@ -1,4 +1,5 @@
 import { TextLink } from '@/components/ui/link';
+import { legalHref } from '@/features/legal/documents';
 import { Band, PAGE, PageIntro } from './parts';
 import type { SiteFacts } from './site-facts';
 
@@ -8,6 +9,8 @@ interface Topic {
   /** Question and answer. */
   items: readonly (readonly [question: string, answer: string])[];
   open: boolean;
+  /** Where to read more. */
+  link?: { label: string; href: string };
 }
 
 /** Questions and answers by topic. Topics about unreleased modules are left out. */
@@ -71,6 +74,9 @@ export function questionsFor(facts: SiteFacts): Topic[] {
       id: 'paying',
       title: 'Paying',
       open: on('plans') || on('exam-store'),
+      link: facts.published.has('Refunds')
+        ? { label: 'Read our refund policy', href: legalHref('Refunds') }
+        : undefined,
       items: [
         [
           'How do I pay?',
@@ -86,6 +92,9 @@ export function questionsFor(facts: SiteFacts): Topic[] {
       id: 'papers',
       title: 'Exam papers',
       open: on('exam-store'),
+      link: facts.published.has('ExamLicence')
+        ? { label: 'What you may do with a paper', href: legalHref('ExamLicence') }
+        : undefined,
       items: [
         [
           'Can I see a paper before I buy it?',
@@ -126,6 +135,7 @@ export function Faq({ facts }: { facts: SiteFacts }) {
                 <p className="text-body-l text-ink-2">{answer}</p>
               </div>
             ))}
+            {topic.link ? <TextLink href={topic.link.href}>{topic.link.label}</TextLink> : null}
           </Band>
         ))}
         {facts.canContact ? (

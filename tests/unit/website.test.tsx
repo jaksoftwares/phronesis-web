@@ -2,6 +2,8 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { PublicShell } from '@/components/layout/public-shell';
+import { LEGAL_KINDS, legalHref, legalKindAt } from '@/features/legal/documents';
+import { PolicyNote } from '@/features/legal/policy-note';
 import { About } from '@/features/website/about';
 import { Contact } from '@/features/website/contact';
 import { Faq, questionsFor } from '@/features/website/faq';
@@ -24,8 +26,7 @@ function facts(released: string[] = [], over: Partial<SiteFacts> = {}): SiteFact
     released: new Set(released),
     contact: { name: 'Phronesis Homeschool', email: null, phone: null, address: 'Kenya' },
     canContact: false,
-    termsPublished: false,
-    privacyPublished: false,
+    published: new Set(),
     teachersCanApply: false,
     howItWorksOpen: released.includes('registration') || released.includes('exam-store'),
     ...over,
@@ -46,8 +47,7 @@ describe('site menu and footer', () => {
       facts(['registration', 'exam-store', 'subjects', 'classes', 'plans'], {
         canContact: true,
         teachersCanApply: true,
-        termsPublished: true,
-        privacyPublished: true,
+        published: new Set(['Terms', 'Privacy', 'TeacherAgreement', 'Refunds', 'Cookies']),
       })
     );
     expect(hrefs(nav)).toEqual([
@@ -60,7 +60,13 @@ describe('site menu and footer', () => {
     ]);
     // The header has room for six; the phone menu and the footer list them all.
     expect(hrefs(menu).slice(6)).toEqual(['/apply-to-teach', '/faq', '/contact']);
-    expect(hrefs(footer)).toEqual(expect.arrayContaining(['/legal/terms', '/legal/privacy']));
+    // The teacher agreement is read while accepting it, and unpublished policies are left out.
+    expect(hrefs(footer).filter((href) => href.startsWith('/legal/'))).toEqual([
+      '/legal/terms',
+      '/legal/privacy',
+      '/legal/refunds',
+      '/legal/cookies',
+    ]);
   });
 
   it('opens the phone menu with the links and account actions, and closes it on choosing one', async () => {
@@ -214,6 +220,37 @@ describe('live classes', () => {
     rerender(<LiveClasses facts={facts(['classes', 'plans'])} />);
     expect(screen.getByRole('link', { name: 'See plans and prices' })).toBeVisible();
     await expectNoA11yViolations(container);
+  });
+});
+
+describe('policies', () => {
+  it('names only the published ones, and links to them where they matter', async () => {
+    const { container, rerender } = render(
+      <PolicyNote
+        kinds={['ExamLicence', 'Refunds']}
+        published={new Set(['ExamLicence', 'Refunds'])}
+        before="Before you buy"
+      />
+    );
+    expect(container).toHaveTextContent(/Before you buy, read our exam paper licence.* and refund/);
+    expect(screen.getByRole('link', { name: /exam paper licence/ })).toHaveAttribute(
+      'href',
+      '/legal/exam-licence'
+    );
+    await expectNoA11yViolations(container);
+    rerender(<PolicyNote kinds={['Refunds']} published={new Set()} before="Before you buy" />);
+    expect(container).toBeEmptyDOMElement();
+
+    rerender(<LiveClasses facts={facts(['classes'])} />);
+    expect(screen.queryByRole('link', { name: /safeguarding/ })).not.toBeInTheDocument();
+    rerender(<LiveClasses facts={facts(['classes'], { published: new Set(['Safeguarding']) })} />);
+    expect(screen.getByRole('link', { name: 'Read our safeguarding policy' })).toBeVisible();
+  });
+
+  it('knows each document by its address', () => {
+    for (const kind of LEGAL_KINDS)
+      expect(legalKindAt(legalHref(kind).replace('/legal/', ''))).toBe(kind);
+    expect(legalKindAt('unknown')).toBeNull();
   });
 });
 

@@ -2,6 +2,7 @@ import { Check } from 'lucide-react';
 import { Alert } from '@/components/ui/display';
 import { TextLink } from '@/components/ui/link';
 import { durationLabel, grantLabel } from '@/features/commerce/plan-labels';
+import { PolicyNote } from '@/features/legal/policy-note';
 import type { components } from '@/lib/api/schema';
 import { formatKes } from '@/lib/format';
 import { Band, GetStarted, PAGE, PageIntro, Steps } from './parts';
@@ -50,6 +51,7 @@ export function Pricing({ facts, plans }: { facts: SiteFacts; plans: OfferedPlan
             signUpOpen={facts.released.has('registration')}
             signIn={{ label: 'Sign in to choose a plan', href: '/login?next=%2Fplans' }}
           />
+          <PolicyNote kinds={['Refunds']} published={facts.published} before="Before you pay" />
           {store ? <TextLink href="/exams">Browse exam papers</TextLink> : null}
         </Band>
       </div>

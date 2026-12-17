@@ -1,5 +1,7 @@
 import NextLink from 'next/link';
 import { Badge } from '@/components/ui/display';
+import type { LegalKind } from '@/features/legal/documents';
+import { PolicyNote } from '@/features/legal/policy-note';
 import { formatDate, formatKes } from '@/lib/format';
 import { listingFacts } from './store-catalogue';
 import { AddToCart } from './cart';
@@ -78,10 +80,13 @@ export function StoreProduct({
   page,
   url,
   nonce,
+  published,
 }: {
   page: StoreProductPage;
   url: string;
   nonce?: string;
+  /** Legal documents that have been published. */
+  published: ReadonlySet<LegalKind>;
 }) {
   const p = page.product;
   const facts = listingFacts(p);
@@ -169,6 +174,13 @@ export function StoreProduct({
                     : 'Marking schemes on request, once you have the paper.'}
               </p>
             ) : null}
+            <div className="mt-4">
+              <PolicyNote
+                kinds={['ExamLicence', 'Refunds']}
+                published={published}
+                before="Before you buy"
+              />
+            </div>
           </div>
         </aside>
       </article>

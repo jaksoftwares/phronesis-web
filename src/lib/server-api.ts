@@ -10,7 +10,6 @@ import type {
 
 export type LegalDocument = components['schemas']['LegalDocumentResponse'];
 export type OrganisationContact = components['schemas']['OrganisationContact'];
-export type LegalSlug = 'terms' | 'privacy' | 'teacher-agreement';
 
 /**
  * Public, anonymous reads made by server components while rendering a page. Anything person-specific
@@ -46,16 +45,20 @@ export function organisationContact(): Promise<OrganisationContact | null> {
   return getPublic<OrganisationContact>('/organisation');
 }
 
+/** The legal documents published so far, without their text. */
+export function publishedLegalDocuments(): Promise<
+  components['schemas']['LegalDocumentSummary'][] | null
+> {
+  return getPublic('/legal');
+}
+
 /** The current version of a legal document, or null if none has been published. */
-export function currentLegalDocument(slug: LegalSlug): Promise<LegalDocument | null> {
+export function currentLegalDocument(slug: string): Promise<LegalDocument | null> {
   return getPublic<LegalDocument>(`/legal/${slug}`);
 }
 
 /** One published version (current or older), or null if there is no such version. */
-export function legalDocumentVersion(
-  slug: LegalSlug,
-  version: number
-): Promise<LegalDocument | null> {
+export function legalDocumentVersion(slug: string, version: number): Promise<LegalDocument | null> {
   return getPublic<LegalDocument>(`/legal/${slug}/versions/${version}`);
 }
 

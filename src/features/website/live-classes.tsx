@@ -1,4 +1,5 @@
 import { TextLink } from '@/components/ui/link';
+import { legalHref } from '@/features/legal/documents';
 import { Band, GetStarted, PAGE, PageIntro, Steps } from './parts';
 import type { SiteFacts } from './site-facts';
 
@@ -62,6 +63,9 @@ export function LiveClasses({ facts }: { facts: SiteFacts }) {
             <li>The joining link is shown only to people booked in the class.</li>
             <li>Learners and guardians can raise a concern with our staff, or block a teacher.</li>
           </ul>
+          {facts.published.has('Safeguarding') ? (
+            <TextLink href={legalHref('Safeguarding')}>Read our safeguarding policy</TextLink>
+          ) : null}
         </Band>
         <Band id="start" title="Get started">
           <GetStarted

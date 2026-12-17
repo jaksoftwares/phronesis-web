@@ -144,6 +144,31 @@ describe('publishing legal documents', () => {
     );
   });
 
+  it('publishes a policy without saying anyone must accept it', async () => {
+    const published: unknown[] = [];
+    fakeApi(routes(published));
+    withConsole(<LegalPublishing />);
+
+    await userEvent.click(await screen.findByRole('combobox', { name: /^Document/ }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Refund policy' }));
+    expect(await screen.findByText(/It appears on the website straight away/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Title/)).toHaveValue('Refund policy');
+    await userEvent.type(screen.getByLabelText(/^Text/), 'When we return money.');
+    await userEvent.click(screen.getByRole('button', { name: 'Publish version 1' }));
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).queryByText(/accept/)).not.toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Publish' }));
+
+    await waitFor(() =>
+      expect(published[0]).toEqual({
+        kind: 'Refunds',
+        title: 'Refund policy',
+        body: 'When we return money.',
+        changeSummary: null,
+      })
+    );
+  });
+
   it('previews the text as it will be shown', async () => {
     fakeApi(routes());
     withConsole(<LegalPublishing />);

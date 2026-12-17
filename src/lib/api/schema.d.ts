@@ -1552,7 +1552,7 @@ export interface paths {
         /** Every published version, newest first */
         get: operations["ListLegalDocuments"];
         put?: never;
-        /** Publish a new version (everyone is asked to accept it; audited) */
+        /** Publish a new version (everyone is asked to accept new terms and privacy notices; audited) */
         post: operations["PublishLegalDocument"];
         delete?: never;
         options?: never;
@@ -4095,6 +4095,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/legal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The legal documents published so far, at their current version, without their text */
+        get: operations["ListPublishedLegalDocuments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/legal/{kind}": {
         parameters: {
             query?: never;
@@ -4102,7 +4119,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The current terms of use (terms) or privacy notice (privacy) */
+        /** The current version of a legal document: terms, privacy, teacher-agreement, refunds, safeguarding, exam-licence or cookies */
         get: operations["GetLegalDocument"];
         put?: never;
         post?: never;
@@ -4119,7 +4136,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One published version of the terms or privacy notice, current or not */
+        /** One published version of a legal document, current or not */
         get: operations["GetLegalDocumentVersion"];
         put?: never;
         post?: never;
@@ -8743,7 +8760,7 @@ export interface components {
             type: components["schemas"]["ResourceType"];
         };
         /** @enum {unknown} */
-        LegalDocumentKind: "Terms" | "Privacy" | "TeacherAgreement";
+        LegalDocumentKind: "Terms" | "Privacy" | "TeacherAgreement" | "Refunds" | "Safeguarding" | "ExamLicence" | "Cookies";
         LegalDocumentResponse: {
             body: string;
             changeSummary: null | string;
@@ -21624,6 +21641,26 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListPublishedLegalDocuments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalDocumentSummary"][];
                 };
             };
         };

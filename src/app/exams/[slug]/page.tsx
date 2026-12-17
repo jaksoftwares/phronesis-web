@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { StoreProduct } from '@/features/store/store-product';
 import { StoreShell } from '@/features/store/store-shell';
+import { siteFacts } from '@/features/website/site-facts';
 import { siteOrigin } from '@/lib/config';
 import { storeProduct } from '@/lib/server-api';
 
@@ -35,7 +36,12 @@ export default async function ExamProductPage({ params }: Props) {
   const nonce = (await headers()).get('x-nonce') ?? undefined;
   return (
     <StoreShell>
-      <StoreProduct page={page} url={`${siteOrigin()}/exams/${page.product.slug}`} nonce={nonce} />
+      <StoreProduct
+        page={page}
+        url={`${siteOrigin()}/exams/${page.product.slug}`}
+        nonce={nonce}
+        published={(await siteFacts()).published}
+      />
     </StoreShell>
   );
 }

@@ -249,7 +249,12 @@ describe('a store product page', () => {
         new Response(new Blob(['%PDF-1.7']), { headers: { 'content-type': 'application/pdf' } }),
     });
     const { container } = withApi(
-      <StoreProduct page={productPage} url="https://phronesis.test/exams/x" nonce="n1" />
+      <StoreProduct
+        page={productPage}
+        url="https://phronesis.test/exams/x"
+        nonce="n1"
+        published={new Set()}
+      />
     );
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
@@ -291,7 +296,12 @@ describe('a store product page', () => {
     expect(JSON.parse(text)).toEqual(data);
 
     const { container } = withApi(
-      <StoreProduct page={productPage} url="https://phronesis.test/exams/x" nonce="n1" />
+      <StoreProduct
+        page={productPage}
+        url="https://phronesis.test/exams/x"
+        nonce="n1"
+        published={new Set()}
+      />
     );
     const script = container.querySelector('script[type="application/ld+json"]')!;
     expect(script).toHaveAttribute('nonce', 'n1');
