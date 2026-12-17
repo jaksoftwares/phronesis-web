@@ -1,0 +1,101 @@
+name: Web CI
+
+# Runs on every push to the primary branches and on pull requests into them.
+# Required status check for dev, test and main (branch protection).
+on:
+  push:
+    branches: [dev, test, main]
+    paths-ignore: ['docs/**', '**/*.md', 'legacy/**']
+  pull_request:
+    branches: [dev, test, main]
+    paths-ignore: ['docs/**', '**/*.md', 'legacy/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Lint (zero warnings)
+        run: npm run lint
+      - name: Type-check
+        run: npm run typecheck
+      - name: Formatting
+        run: npm run format:check
+      - name: Unit and component tests (incl. axe and token contrast)
+        run: npm test
+      - name: Release hygiene
+        run: npm run hygiene
+      - name: No high or critical vulnerabilities
+        run: npm audit --audit-level=high --omit=dev
+
+  build-and-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Production build
+        run: npm run build
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Smoke tests (404, CSP, WCAG incl. contrast, 360 px)
+        run: npm run e2e
+      - name: Public pages within the speed budgets on 4G
+        run: npm run speed
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+  catalogue-accessibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Build the component catalogue
+        run: npm run storybook:build
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Every story, light and dark, meets WCAG 2.2 AA (incl. contrast)
+        run: npm run test:catalogue
+
+  docker-image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build the web image (not pushed)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

@@ -1,63 +1,38 @@
-import type { Metadata } from "next";
-import { Inter, Source_Serif_4 } from "next/font/google";
-import { QueryProvider } from "@/components/providers/query-provider";
-import "./globals.css";
+import type { Metadata, Viewport } from 'next';
+import { headers } from 'next/headers';
+import type { ReactNode } from 'react';
+import { apiOrigin } from '@/lib/config';
+import { fontVariables } from './fonts';
+import { Providers } from './providers';
+import './globals.css';
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const sourceSerif4 = Source_Serif_4({
-  subsets: ["latin"],
-  variable: "--font-source-serif-4",
-  display: "swap",
-});
+// Only finished screens are routed (implementation plan §3.5). Unreleased modules have no routes
+// and no navigation; the API's feature flags decide what appears.
 
 export const metadata: Metadata = {
   title: {
-    template: "%s | Phronesis Homeschool",
-    default: "Phronesis Homeschool | Genesis of Knowledge",
+    template: '%s | Phronesis Homeschool',
+    default: 'Phronesis Homeschool',
   },
-  description: "A comprehensive, secure, and professional home-schooling platform for Grades 7–12. Access curated CBC revision materials, verified expert teachers, and live virtual classes.",
-  openGraph: {
-    title: "Phronesis Homeschool | Genesis of Knowledge",
-    description: "A comprehensive, secure, and professional home-schooling platform for Grades 7–12.",
-    url: "https://phronesis.example.com",
-    siteName: "Phronesis Homeschool",
-    images: [
-      {
-        url: "/brand/06-social-banner/phronesis-banner-full-color.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Phronesis Homeschool Banner",
-      },
-    ],
-    locale: "en_KE",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Phronesis Homeschool | Genesis of Knowledge",
-    description: "A comprehensive, secure, and professional home-schooling platform for Grades 7–12.",
-    images: ["/brand/06-social-banner/phronesis-banner-full-color.jpg"],
-  },
-  icons: {
-    icon: "/brand/05-social-profile/phronesis-profile-full-color.png",
-    shortcut: "/brand/05-social-profile/phronesis-profile-full-color.png",
-    apple: "/brand/05-social-profile/phronesis-profile-full-color.png",
-  },
+  description: 'An online homeschool for Kenyan learners in Grades 7 to 12.',
+  applicationName: 'Phronesis Homeschool',
+  formatDetection: { telephone: false },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export const viewport: Viewport = {
+  // eslint-disable-next-line no-restricted-syntax -- browser chrome colour must be a literal (brand crimson)
+  themeColor: '#C01B22',
+  width: 'device-width',
+  initialScale: 1,
+};
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // Reading request headers makes rendering dynamic, which the per-request CSP nonce (src/proxy.ts) requires.
+  await headers();
   return (
-    <html
-      lang="en"
-      className={`h-full antialiased ${inter.variable} ${sourceSerif4.variable}`}
-    >
-      <body className="min-h-full flex flex-col font-sans">
-        <QueryProvider>{children}</QueryProvider>
+    <html lang="en-KE" className={fontVariables} suppressHydrationWarning>
+      <body>
+        <Providers apiOrigin={apiOrigin()}>{children}</Providers>
       </body>
     </html>
   );

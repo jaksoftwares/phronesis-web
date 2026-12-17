@@ -3,7 +3,7 @@
 | Item | Detail |
 |---|---|
 | Version | 1.0 — 20 November 2026 |
-| Source artwork | `public/new-logos-phronesis/` (to be renamed `public/brand/source/` in Phase 0): the Phronesis Homeschool seal and emblem, supplied as JPEG |
+| Source artwork | `public/brand/source/` (`phronesis-seal-raster.jpeg`, `phronesis-seal-raster-alt.jpeg`, `phronesis-emblem-raster.jpeg`): the Phronesis Homeschool seal and emblem, supplied as JPEG |
 | Replaces | `PHRONESIS-BRAND-GUIDELINES.md`, `docs/brand/PHRONESIS-BRAND-GUIDELINES.md`, `branding-and-typography.md`, `branding-ui-typography2.md`, `logo-guidelines.md` (blue/teal identity, retired) |
 | Implementation | Phase 1 of the [implementation plan](../../../phronesis-platform/docs/plan/implementation-plan.md) (`phronesis-platform/docs/plan/implementation-plan.md`) |
 
@@ -98,7 +98,9 @@ Roughly **70 % neutrals · 20 % ink text · 7 % crimson · 3 % gold**. Gold is t
 
 ### 3.5 Dark mode
 
-Supported for the Learner, Teacher and Staff surfaces (night study, long sessions); the public site is light-only. Dark tokens: background `#16130F`, surface `#211D18`, line `#3A342C`, text `#F3EEE6`, secondary `#BDB4A6`, crimson `#E5484D` (readable on dark), gold `#D4A85A`. All pairs re-checked for AA.
+Supported for the Learner, Teacher and Staff surfaces (night study, long sessions); the public site is light-only. Dark tokens: background `#16130F`, surface `#211D18`, line `#3A342C`, text `#F3EEE6`, secondary `#BDB4A6`, crimson `#EA585C` (4.8 : 1 on the dark surface), gold `#D4A85A`. All pairs are re-checked for AA by an automated test (`tests/unit/contrast.test.ts`).
+
+> **Correction (Phase 1):** the first version listed dark crimson `#E5484D`. It measures 4.3 : 1 on the dark surface `#211D18`, below AA, so it was replaced with `#EA585C`. The test computes every token pair from `src/styles/tokens.css`, so a regression fails CI.
 
 ---
 
@@ -189,19 +191,19 @@ WCAG 2.2 AA minimum: colour contrast per the tables above; never colour alone fo
   --success: #1F7A4D; --success-soft: #E5F3EB; --warning: #9A5B00; --warning-soft: #FCF0DC;
   --danger: #A3131A;  --danger-soft: #FCE8E8;  --info: #1F5B8F;    --info-soft: #E6F0F8;
   --radius-s: 4px; --radius-m: 8px; --radius-l: 12px;
-  --font-display: var(--font-cinzel), "Times New Roman", serif;
-  --font-heading: var(--font-eb-garamond), Georgia, serif;
-  --font-body: var(--font-source-sans), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, Consolas, monospace;
+  --typeface-display: var(--font-cinzel), "Times New Roman", serif;
+  --typeface-heading: var(--font-eb-garamond), Georgia, serif;
+  --typeface-body: var(--font-source-sans), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --typeface-mono: var(--font-jetbrains), ui-monospace, Consolas, monospace;
 }
 [data-theme="dark"] {
   --paper: #211D18; --parchment: #16130F; --parchment-2: #1C1814; --line: #3A342C; --line-strong: #4D463C;
   --brand-ink: #F3EEE6; --ink-2: #BDB4A6; --ink-3: #9C9385;
-  --brand-crimson: #E5484D; --brand-gold: #D4A85A; --brand-gold-text: #D4A85A;
+  --brand-crimson: #EA585C; --brand-gold: #D4A85A; --brand-gold-text: #D4A85A;
 }
 ```
 
-Tailwind v4 maps these in `@theme` (e.g. `--color-crimson: var(--brand-crimson)`), so components use `bg-crimson`, `text-ink-2`, `font-heading`, never raw hex values. A lint rule blocks hex colours in components.
+The full token set, including the dark-mode values for soft tints and semantic colours, lives in `src/styles/tokens.css`. Tailwind v4 maps it in `@theme inline` in `src/app/globals.css` (e.g. `--color-crimson: var(--brand-crimson)`, `--font-heading: var(--typeface-heading)`). Components therefore use `bg-crimson`, `text-ink-2`, `font-heading`, `rounded-md`, `text-h1`, never raw hex values. An ESLint rule blocks hex colours in components.
 
 ## 12. Retiring the old identity
 

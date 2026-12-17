@@ -1,65 +1,185 @@
-@import "tailwindcss";
+/* Scan only the routed app (src/); /legacy is excluded from the build. */
+@import 'tailwindcss' source('..');
+@import '../styles/tokens.css';
 
-@theme {
-  --color-phronesis-blue: #163A5F;
-  --color-phronesis-teal: #197C7A;
-  --color-phronesis-gold: #D5A63A;
-  
-  --color-ink: #17212B;
-  --color-slate: #52616B;
-  --color-mist: #E9EEF2;
-  --color-cloud: #F5F7F9;
-  
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-source-serif-4), ui-serif, Georgia, serif;
-  
-  --radius-sm: 6px;
-  --radius-input: 8px;
-  --radius-card: 12px;
-  --radius-panel: 14px;
-  
-  --shadow-institutional: 0 4px 6px -1px rgba(22, 58, 95, 0.1), 0 2px 4px -1px rgba(22, 58, 95, 0.06);
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * Tailwind theme mapped onto the design tokens. `inline` keeps the var() references in utilities,
+ * so switching data-theme re-colours everything without new classes.
+ */
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #ffffff;
+
+  --color-crimson: var(--brand-crimson);
+  --color-crimson-deep: var(--brand-crimson-deep);
+  --color-crimson-soft: var(--brand-crimson-soft);
+  --color-on-crimson: var(--on-crimson);
+  --color-on-danger: var(--on-danger);
+  --color-gold: var(--brand-gold);
+  --color-gold-text: var(--brand-gold-text);
+  --color-gold-soft: var(--brand-gold-soft);
+  --color-ink: var(--brand-ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-paper: var(--paper);
+  --color-parchment: var(--parchment);
+  --color-parchment-2: var(--parchment-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+
+  --font-*: initial;
+  --font-display: var(--typeface-display);
+  --font-heading: var(--typeface-heading);
+  --font-body: var(--typeface-body);
+  --font-mono: var(--typeface-mono);
+
+  /* Type scale (brand §4.1) */
+  --text-display-xl: 3.5rem;
+  --text-display-xl--line-height: 1.1;
+  --text-display-l: 2.75rem;
+  --text-display-l--line-height: 1.15;
+  --text-h1: 2rem;
+  --text-h1--line-height: 1.2;
+  --text-h2: 1.5rem;
+  --text-h2--line-height: 1.25;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.3;
+  --text-body-l: 1.125rem;
+  --text-body-l--line-height: 1.6;
+  --text-body: 1rem;
+  --text-body--line-height: 1.55;
+  --text-body-s: 0.875rem;
+  --text-body-s--line-height: 1.5;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.4;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1.2;
+  --text-eyebrow--letter-spacing: 0.14em;
+
+  /* Radius (brand §5): s 4px inputs/chips, m 8px cards/buttons, l 12px dialogs */
+  --radius-*: initial;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  --shadow-*: initial;
+  --shadow-overlay: var(--shadow-overlay);
+
+  --ease-out: var(--ease-out);
+
+  /* Breakpoints (brand §5): 360 is the minimum supported width */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+
+  --animate-fade-in: fade-in var(--duration-base) var(--ease-out);
+  --animate-pop-in: pop-in var(--duration-base) var(--ease-out);
+  --animate-slide-in-right: slide-in-right var(--duration-slow) var(--ease-out);
+  --animate-slide-in-left: slide-in-left var(--duration-slow) var(--ease-out);
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px) scale(0.98);
+    }
+  }
+
+  @keyframes slide-in-right {
+    from {
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes slide-in-left {
+    from {
+      transform: translateX(-100%);
+    }
+  }
 }
 
-:root {
-  --background: var(--color-cloud);
-  --foreground: var(--color-ink);
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--parchment);
+    color: var(--brand-ink);
+    font-family: var(--typeface-body);
+    font-size: 1rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--brand-crimson-soft);
+    color: var(--brand-ink);
+  }
+
+  /* One visible focus style everywhere (brand §9): 2px crimson outline, 2px offset. */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* Data such as M-PESA codes, invoice numbers and amounts line up in tables. */
+  table {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
-body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@utility eyebrow {
+  font-family: var(--typeface-display);
+  font-size: var(--text-eyebrow);
+  line-height: var(--text-eyebrow--line-height);
+  letter-spacing: var(--text-eyebrow--letter-spacing);
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--brand-gold-text);
 }
 
-@layer utilities {
-  .display-text {
-    @apply text-[3rem] font-bold leading-tight;
-  }
-  .h1 {
-    @apply text-[2.25rem] font-bold leading-tight;
-  }
-  .h2 {
-    @apply text-[1.875rem] font-bold leading-snug;
-  }
-  .h3 {
-    @apply text-[1.5rem] font-semibold leading-snug;
-  }
-  .h4 {
-    @apply text-[1.25rem] font-semibold leading-snug;
-  }
-  .body-large {
-    @apply text-[1.125rem] leading-relaxed;
-  }
-  .body-text {
-    @apply text-[1rem] leading-relaxed;
-  }
-  .body-small {
-    @apply text-[0.875rem] leading-relaxed;
-  }
-  .caption-text {
-    @apply text-[0.75rem] leading-relaxed;
-  }
+@utility reading-width {
+  max-width: 72ch;
+}
+
+/* The single permitted ornament per screen (brand §5): a thin gold rule. */
+@utility gold-rule {
+  height: 2px;
+  width: 4rem;
+  background: linear-gradient(90deg, var(--brand-gold), transparent);
+  border-radius: 9999px;
 }

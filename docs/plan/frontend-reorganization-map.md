@@ -110,7 +110,7 @@ How each of today's 61 pages and the shared code move into the target structure,
 | `src/components/providers/query-provider.tsx` | Keep, move to `src/app/providers.tsx` with defaults | P1 |
 | `public/brand/0x-*` (old logo PDFs) | Archive | P0 |
 | `public/new-logos-phronesis/` | Rename `public/brand/source/`; vector exports added when available | P0 |
-| `public/shared/phronesis-hero.mp4` | Review against new brand; re-encode or replace | P11 |
+| `public/shared/phronesis-hero.mp4` | Removed with the other old pictures; the home page uses a brand line drawing | P11 |
 | `scripts/generate-brand-assets.js` | Remove after vector exports exist | P1 |
 
 ## 3. Target `src/features` modules

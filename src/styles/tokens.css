@@ -1,0 +1,97 @@
+/*
+ * Phronesis design tokens (docs/design-system/brand-and-design-system.md §3, §4, §5, §11).
+ * Components never use raw hex values: they use the Tailwind utilities mapped from these tokens
+ * in globals.css (bg-crimson, text-ink-2, border-line, font-heading…). ESLint blocks hex literals in components.
+ */
+
+:root {
+  /* Brand */
+  --brand-crimson: #c01b22; /* 6.1:1 on white, AA text */
+  --brand-crimson-deep: #8e1218; /* hover/pressed, 9.3:1 */
+  --brand-crimson-soft: #fbe9ea;
+  --brand-gold: #bc8d3f; /* ornament only, 3.0:1, never body text */
+  --brand-gold-text: #8a6420; /* gold-coloured text, 5.4:1 */
+  --brand-gold-soft: #f6eedc;
+  --brand-ink: #1f1e1c; /* 16.7:1 */
+  --on-crimson: #ffffff;
+  --on-danger: #ffffff;
+
+  /* Neutrals (warm, paper-like) */
+  --paper: #ffffff;
+  --parchment: #faf7f2;
+  --parchment-2: #f2ede4;
+  --line: #e4ddd2;
+  --line-strong: #cfc6b8;
+  --ink-2: #4a4640; /* 9.4:1 */
+  --ink-3: #6e685f; /* 5.5:1 on white */
+
+  /* Semantic (never colour alone: always with an icon and text) */
+  --success: #1f7a4d;
+  --success-soft: #e5f3eb;
+  --warning: #9a5b00;
+  --warning-soft: #fcf0dc;
+  --danger: #a3131a;
+  --danger-soft: #fce8e8;
+  --info: #1f5b8f;
+  --info-soft: #e6f0f8;
+
+  /* Focus ring: 2px crimson, 2px offset */
+  --focus-ring: var(--brand-crimson);
+
+  /* Typefaces (variables come from next/font in src/app/fonts.ts) */
+  --typeface-display: var(--font-cinzel), 'Times New Roman', serif;
+  --typeface-heading: var(--font-eb-garamond), Georgia, serif;
+  --typeface-body:
+    var(--font-source-sans), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --typeface-mono: var(--font-jetbrains), ui-monospace, Consolas, monospace;
+
+  /* Elevation: flat with hairlines; shadows only for overlays */
+  --shadow-overlay: 0 12px 32px -8px rgb(31 30 28 / 0.18), 0 2px 6px rgb(31 30 28 / 0.08);
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 250ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  color-scheme: light;
+}
+
+/* Dark mode: Learner, Teacher and Staff surfaces only (the public site is light-only). All pairs AA. */
+[data-theme='dark'] {
+  --paper: #211d18;
+  --parchment: #16130f;
+  --parchment-2: #1c1814;
+  --line: #3a342c;
+  --line-strong: #4d463c;
+  --brand-ink: #f3eee6;
+  --ink-2: #bdb4a6;
+  --ink-3: #9c9385;
+  --brand-crimson: #ea585c; /* 4.8:1 on dark surface; #e5484d was 4.3:1 */
+  --brand-crimson-deep: #f06b6f;
+  --brand-crimson-soft: #3a1a1b;
+  --brand-gold: #d4a85a;
+  --brand-gold-text: #d4a85a;
+  --brand-gold-soft: #2e2618;
+  --on-crimson: #16130f;
+  --on-danger: #16130f;
+  --success: #4cc38a;
+  --success-soft: #16291f;
+  --warning: #e0a03a;
+  --warning-soft: #2e2312;
+  --danger: #f07278;
+  --danger-soft: #34191a;
+  --info: #6fa8dc;
+  --info-soft: #16222e;
+  --shadow-overlay: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.4);
+
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}
