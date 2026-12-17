@@ -8,6 +8,13 @@ const nextConfig: NextConfig = {
   images: {
     formats: ['image/avif', 'image/webp'],
   },
+  // The emblem is on every page. Give changed artwork a new file name.
+  headers: async () => [
+    {
+      source: '/brand/web/:file*',
+      headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000' }],
+    },
+  ],
 };
 
 export default nextConfig;

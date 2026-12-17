@@ -20,7 +20,7 @@ import { isActive, visibleSections, type NavSection } from '@/lib/navigation';
 import { useSession } from '@/lib/session/session-provider';
 import { themeStore, type Theme } from '@/lib/theme/theme-store';
 import { cn } from '@/lib/utils';
-import { SkipLink } from './public-shell';
+import { SkipLink } from './skip-link';
 
 /** Applies the stored theme to <html> while a signed-in surface is mounted; public pages stay light. */
 function useTheme(): [Theme, (theme: Theme) => void] {

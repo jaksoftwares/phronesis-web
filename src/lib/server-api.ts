@@ -14,13 +14,13 @@ export type OrganisationContact = components['schemas']['OrganisationContact'];
 /**
  * Public, anonymous reads made by server components while rendering a page. Anything person-specific
  * is fetched in the browser with the in-memory token instead; nothing here carries credentials.
- * Never cached by Next.js: a withdrawn module or a newly published legal version must show at once
+ * Not cached by Next.js unless `rememberFor` (seconds) is given: a withdrawn module or a newly published legal version must show at once
  * (a time-based cache serves one stale answer after expiry). The API answers these in milliseconds.
  */
-async function getPublic<T>(path: string): Promise<T | null> {
+async function getPublic<T>(path: string, rememberFor?: number): Promise<T | null> {
   try {
     const response = await fetch(`${apiOrigin()}/api/v1${path}`, {
-      cache: 'no-store',
+      ...(rememberFor ? { next: { revalidate: rememberFor } } : { cache: 'no-store' as const }),
       headers: { Accept: 'application/json' },
     });
     return response.ok ? ((await response.json()) as T) : null;
@@ -73,6 +73,18 @@ export function subjectOutline(
   code: string
 ): Promise<components['schemas']['SubjectOutline'] | null> {
   return getPublic(`/curriculum/grades/${grade}/subjects/${encodeURIComponent(code)}`);
+}
+
+/**
+ * Whether a subject has a topic list. For the sitemap, which asks about every subject at once, so the
+ * answers are remembered for an hour.
+ */
+export async function subjectHasTopics(grade: number, code: string): Promise<boolean> {
+  const outline = await getPublic<components['schemas']['SubjectOutline']>(
+    `/curriculum/grades/${grade}/subjects/${encodeURIComponent(code)}`,
+    3600
+  );
+  return (outline?.isOffered && outline.strands.some((s) => !s.isArchived)) ?? false;
 }
 
 /** A few published library resources matching the filters. */

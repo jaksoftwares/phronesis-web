@@ -14,8 +14,7 @@ export const metadata: Metadata = {
     template: '%s | Phronesis Homeschool',
     default: 'Phronesis Homeschool',
   },
-  description:
-    'Phronesis Homeschool: structured CBC learning, verified teachers and live classes for learners in Grades 7–12 across Kenya.',
+  description: 'An online homeschool for Kenyan learners in Grades 7 to 12.',
   applicationName: 'Phronesis Homeschool',
   formatDetection: { telephone: false },
 };

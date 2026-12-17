@@ -132,8 +132,3 @@ export function productStructuredData(page: StoreProductPage, url: string) {
     },
   };
 }
-
-/** JSON for a script tag: "<" is escaped so the data can never close the tag. */
-export function scriptJson(value: unknown): string {
-  return JSON.stringify(value).replace(/</g, '\\u003c');
-}

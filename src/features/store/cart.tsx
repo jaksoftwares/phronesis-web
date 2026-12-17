@@ -1,12 +1,12 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { ShoppingCart, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import NextLink from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { PageHeader } from '@/components/layout/app-shell';
-import { Button, IconButton, buttonVariants } from '@/components/ui/button';
+import { Button, IconButton } from '@/components/ui/button';
 import { RadioGroup } from '@/components/ui/choice';
 import { Alert, Badge, Card, CardBody, Skeleton } from '@/components/ui/display';
 import { Field } from '@/components/ui/field';
@@ -18,14 +18,14 @@ import { userMessage } from '@/lib/api/errors';
 import { useApi } from '@/lib/api/provider';
 import type { components } from '@/lib/api/schema';
 import { formatKes } from '@/lib/format';
-import { cn } from '@/lib/utils';
-import { useRestoredSession, useSession } from '@/lib/session/session-provider';
+import { useSession } from '@/lib/session/session-provider';
 import {
   CountyField,
   serverErrors,
   WithReference,
   type Errors,
 } from '@/features/people/details-forms';
+import { CART } from './cart-link';
 import { PRODUCT_KINDS } from './store';
 
 type CartView = components['schemas']['CartView'];
@@ -33,137 +33,10 @@ type CartLine = components['schemas']['CartLineView'];
 type BuyerDetails = components['schemas']['BuyerDetailsView'];
 
 const SELF = 'self';
-const CART = '/api/v1/me/cart';
 const DETAILS = '/api/v1/me/buyer-details';
 
 function papersLabel(n: number): string {
   return n === 1 ? '1 paper' : `${n} papers`;
-}
-
-/**
- * "Add to cart" on a product page. Signed out, it leads to sign-in and back; signed in, it adds the product
- * and offers the cart.
- */
-export function AddToCart({
-  productId,
-  slug,
-  title,
-}: {
-  productId: string;
-  slug: string;
-  title: string;
-}) {
-  const api = useApi();
-  const queryClient = useQueryClient();
-  const { status } = useRestoredSession();
-  const [added, setAdded] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  if (status === 'loading') return <Skeleton className="h-11 w-full" />;
-  if (status !== 'authenticated')
-    return (
-      <div className="flex flex-col gap-2">
-        <NextLink
-          href={`/login?next=${encodeURIComponent(`/exams/${slug}`)}`}
-          className={buttonVariants({ className: 'w-full' })}
-        >
-          Sign in to buy
-        </NextLink>
-        <p className="text-body-s text-ink-3">
-          New here?{' '}
-          <NextLink
-            href="/register?as=buyer"
-            className="text-crimson font-semibold hover:underline"
-          >
-            Create an account
-          </NextLink>
-          . It takes a minute.
-        </p>
-      </div>
-    );
-
-  async function add() {
-    setBusy(true);
-    setError(null);
-    try {
-      const { data } = await api.fetch.POST('/api/v1/me/cart/items', {
-        body: { productIds: [productId] },
-      });
-      if (data) queryClient.setQueryData(api.query.queryOptions('get', CART).queryKey, data);
-      setAdded(true);
-    } catch (e) {
-      setError(userMessage(e));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className="flex flex-col gap-2">
-      {added ? (
-        <>
-          <p className="text-body-s text-success font-semibold" role="status">
-            Added to your cart.
-          </p>
-          <NextLink href="/account/cart" className={buttonVariants({ className: 'w-full' })}>
-            Go to your cart
-          </NextLink>
-        </>
-      ) : (
-        <Button
-          className="w-full"
-          loading={busy}
-          leadingIcon={<ShoppingCart aria-hidden="true" />}
-          onClick={() => void add()}
-        >
-          Add to cart<span className="sr-only">: {title}</span>
-        </Button>
-      )}
-      {error ? <Alert tone="danger">{error}</Alert> : null}
-    </div>
-  );
-}
-
-/** The store header's link: the cart for someone signed in, sign-in otherwise. */
-export function StoreHeaderActions() {
-  const api = useApi();
-  const { status } = useRestoredSession();
-  const cart = api.query.useQuery('get', CART, undefined, {
-    enabled: status === 'authenticated',
-  });
-  if (status === 'loading') return null;
-  if (status !== 'authenticated')
-    return (
-      <NextLink
-        href="/login?next=%2Fexams"
-        className={buttonVariants({ variant: 'neutral', size: 'sm' })}
-      >
-        Sign in
-      </NextLink>
-    );
-  const count = cart.data?.lines.length ?? 0;
-  return (
-    <div className="flex items-center gap-2">
-      <NextLink
-        href="/account/purchases"
-        className={cn(buttonVariants({ variant: 'neutral', size: 'sm' }), 'hidden sm:inline-flex')}
-      >
-        My papers
-      </NextLink>
-      <NextLink
-        href="/account/cart"
-        className={buttonVariants({ variant: 'secondary', size: 'sm' })}
-        aria-label={
-          count === 0 ? 'Cart, empty' : `Cart, ${count} ${count === 1 ? 'item' : 'items'}`
-        }
-      >
-        <ShoppingCart className="size-4" aria-hidden="true" />
-        <span className="hidden sm:inline">Cart</span>
-        {count > 0 ? <span>({count})</span> : null}
-      </NextLink>
-    </div>
-  );
 }
 
 /** The cart: what's in it, the buyer's contact details, who the papers are for, and checking out to an invoice. */

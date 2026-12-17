@@ -60,6 +60,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Smoke tests (404, CSP, WCAG incl. contrast, 360 px)
         run: npm run e2e
+      - name: Public pages within the speed budgets on 4G
+        run: npm run speed
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

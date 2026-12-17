@@ -45,6 +45,14 @@ export const siteFacts = cache(async (): Promise<SiteFacts> => {
 /** How many pages fit in the header; the phone menu and the footer list them all. */
 const HEADER_LINKS = 6;
 
+/** Published legal documents for everyone. Teachers read their agreement when they accept it. */
+export function policyLinks(facts: SiteFacts): NavItem[] {
+  return LEGAL_KINDS.filter((k) => k !== 'TeacherAgreement' && facts.published.has(k)).map((k) => ({
+    label: LEGAL_DOCUMENTS[k].label,
+    href: legalHref(k),
+  }));
+}
+
 /** Links to the pages that exist and are open, most useful first: the header's, the full menu and the footer's. */
 export function siteLinks(facts: SiteFacts): {
   nav: NavItem[];
@@ -70,11 +78,7 @@ export function siteLinks(facts: SiteFacts): {
     footer: [
       { label: 'Home', href: '/' },
       ...menu,
-      // Teachers read their agreement when they accept it; the rest is for everyone.
-      ...LEGAL_KINDS.filter((k) => k !== 'TeacherAgreement' && facts.published.has(k)).map((k) => ({
-        label: LEGAL_DOCUMENTS[k].label,
-        href: legalHref(k),
-      })),
+      ...policyLinks(facts),
       { label: 'Sign in', href: '/login' },
     ],
   };

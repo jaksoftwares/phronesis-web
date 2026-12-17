@@ -7,7 +7,7 @@ import { AcceptInvitation } from '@/features/staff/accept-invitation';
 import { StaffTeam } from '@/features/staff/staff-team';
 import { UserDetail } from '@/features/staff/user-detail';
 import { ApiProvider } from '@/lib/api/provider';
-import { landingFor } from '@/lib/navigation';
+import { landingFor } from '@/lib/landing';
 import type { Session } from '@/lib/session/permissions';
 import { SessionProvider } from '@/lib/session/session-provider';
 import { tokenStore } from '@/lib/session/token-store';

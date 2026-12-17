@@ -2,11 +2,11 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { StoreCatalogue } from '@/features/store/store-catalogue';
+import { scriptJson } from '@/features/website/json-ld';
 import { StoreProduct } from '@/features/store/store-product';
 import {
   productStructuredData,
   readStoreSearch,
-  scriptJson,
   searchTitle,
   storeHref,
   type StoreFacetCounts,
@@ -249,12 +249,7 @@ describe('a store product page', () => {
         new Response(new Blob(['%PDF-1.7']), { headers: { 'content-type': 'application/pdf' } }),
     });
     const { container } = withApi(
-      <StoreProduct
-        page={productPage}
-        url="https://phronesis.test/exams/x"
-        nonce="n1"
-        published={new Set()}
-      />
+      <StoreProduct page={productPage} url="https://phronesis.test/exams/x" published={new Set()} />
     );
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
@@ -296,15 +291,9 @@ describe('a store product page', () => {
     expect(JSON.parse(text)).toEqual(data);
 
     const { container } = withApi(
-      <StoreProduct
-        page={productPage}
-        url="https://phronesis.test/exams/x"
-        nonce="n1"
-        published={new Set()}
-      />
+      <StoreProduct page={productPage} url="https://phronesis.test/exams/x" published={new Set()} />
     );
     const script = container.querySelector('script[type="application/ld+json"]')!;
-    expect(script).toHaveAttribute('nonce', 'n1');
     expect(JSON.parse(script.textContent!)).toMatchObject({
       '@type': 'Product',
       sku: 'grade-9-mathematics-mock-2024',

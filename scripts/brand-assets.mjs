@@ -25,6 +25,7 @@ const square = async (size, padding) =>
       background: '#ffffff',
     });
 
+await (await square(144, 4)).webp({ quality: 90 }).toFile(resolve(out, 'emblem-144.webp'));
 await (await square(256, 8)).webp({ quality: 90 }).toFile(resolve(out, 'emblem-256.webp'));
 await (await square(512, 16)).webp({ quality: 90 }).toFile(resolve(out, 'emblem-512.webp'));
 

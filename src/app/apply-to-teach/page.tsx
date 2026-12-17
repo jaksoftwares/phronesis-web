@@ -3,14 +3,18 @@ import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { buttonVariants } from '@/components/ui/button';
 import { TextLink } from '@/components/ui/link';
+import { pageMetadata } from '@/features/website/page-metadata';
 import { siteFacts } from '@/features/website/site-facts';
 import { SiteShell } from '@/features/website/site-shell';
 
-export const metadata: Metadata = {
-  title: 'Apply to teach',
-  description:
-    'Teach Kenyan Junior and Senior School learners with Phronesis Homeschool. Every teacher is checked before they teach.',
-};
+export function generateMetadata(): Metadata {
+  return pageMetadata({
+    title: 'Apply to teach',
+    description:
+      'Teach Kenyan Junior and Senior School learners with Phronesis Homeschool. Every teacher is checked before they teach.',
+    path: '/apply-to-teach',
+  });
+}
 
 const STEPS = [
   {

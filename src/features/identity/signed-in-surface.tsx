@@ -5,6 +5,7 @@ import { useEffect, type ReactNode } from 'react';
 import { AppShell } from '@/components/layout/app-shell';
 import { Spinner } from '@/components/ui/spinner';
 import { NoPermission } from '@/components/ui/states';
+import { Toaster } from '@/components/ui/toast';
 import { NotificationBell } from '@/features/notifications/notification-bell';
 import { GetHelpLink } from '@/features/support/get-help-link';
 import { useEnabledFeatures } from '@/features/platform/use-enabled-features';
@@ -91,13 +92,16 @@ export function SignedInSurface({
   );
 
   return (
-    <SurfaceGuard
-      surface={surface}
-      loading={<FullPageStatus label="Loading your account" />}
-      signIn={<RedirectToSignIn />}
-      denied={shell(<NoPermission />)}
-    >
-      <AgreementsOrContent>{shell(children)}</AgreementsOrContent>
-    </SurfaceGuard>
+    <>
+      <SurfaceGuard
+        surface={surface}
+        loading={<FullPageStatus label="Loading your account" />}
+        signIn={<RedirectToSignIn />}
+        denied={shell(<NoPermission />)}
+      >
+        <AgreementsOrContent>{shell(children)}</AgreementsOrContent>
+      </SurfaceGuard>
+      <Toaster />
+    </>
   );
 }

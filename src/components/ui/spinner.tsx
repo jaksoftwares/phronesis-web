@@ -1,10 +1,10 @@
-import { cn } from '@/lib/utils';
+import { clsx } from 'clsx';
 
 /** Decorative spinner; pair it with text or aria-busy so the state is announced. */
 export function Spinner({ className }: { className?: string }) {
   return (
     <svg
-      className={cn('size-5 animate-spin motion-reduce:animate-none', className)}
+      className={clsx('size-5 animate-spin motion-reduce:animate-none', className)}
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden="true"

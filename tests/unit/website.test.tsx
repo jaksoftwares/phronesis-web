@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { PublicShell } from '@/components/layout/public-shell';
@@ -77,13 +77,15 @@ describe('site menu and footer', () => {
       </PublicShell>
     );
     await user.click(screen.getByRole('button', { name: 'Open menu' }));
-    const menu = screen.getByRole('dialog', { name: 'Menu' });
+    const menu = await screen.findByRole('dialog', { name: 'Menu' });
     expect(within(menu).getByText('Account links')).toBeVisible();
     const about = within(menu).getByRole('link', { name: 'About' });
     expect(about).toHaveAttribute('aria-current', 'page');
     about.addEventListener('click', (e) => e.preventDefault());
     await user.click(about);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    // The keyboard goes back to where it was.
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Open menu' })).toHaveFocus());
   });
 });
 
@@ -104,7 +106,7 @@ describe('account links', () => {
     expect(screen.getByRole('link', { name: 'Create an account' })).toBeVisible();
   });
 
-  it('takes a signed-in person to their own area', () => {
+  it('takes a signed-in person to their own area', async () => {
     const session = {
       surfaces: ['teach', 'account'],
       permissions: [],
@@ -114,7 +116,10 @@ describe('account links', () => {
         <SiteAccountLinks signUpOpen />
       </SessionProvider>
     );
-    expect(screen.getByRole('link', { name: 'Go to my area' })).toHaveAttribute('href', '/teach');
+    expect(await screen.findByRole('link', { name: 'Go to my area' })).toHaveAttribute(
+      'href',
+      '/teach'
+    );
     expect(screen.queryByRole('link', { name: 'Sign in' })).not.toBeInTheDocument();
   });
 });

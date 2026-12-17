@@ -1,10 +1,12 @@
 'use client';
 
+import { clsx } from 'clsx';
+import dynamic from 'next/dynamic';
 import NextLink from 'next/link';
-import { buttonVariants } from '@/components/ui/button';
-import { landingFor } from '@/lib/navigation';
+import { buttonVariants } from '@/components/ui/button-variants';
 import { useRestoredSession } from '@/lib/session/session-provider';
-import { cn } from '@/lib/utils';
+
+const MyAreaLink = dynamic(() => import('./my-area-link').then((m) => m.MyAreaLink));
 
 /** Sign in and create an account, or, for someone signed in, the way to their own area. */
 export function SiteAccountLinks({
@@ -20,14 +22,9 @@ export function SiteAccountLinks({
   if (state.status === 'loading') return null;
   const size = stacked ? 'md' : 'sm';
   return (
-    <div className={cn('flex gap-2', stacked ? 'flex-col' : 'items-center')}>
+    <div className={clsx('flex gap-2', stacked ? 'flex-col' : 'items-center')}>
       {state.status === 'authenticated' ? (
-        <NextLink
-          href={landingFor(state.session)}
-          className={buttonVariants({ variant: 'secondary', size, fullWidth: stacked })}
-        >
-          Go to my area
-        </NextLink>
+        <MyAreaLink session={state.session} stacked={stacked} />
       ) : (
         <>
           <NextLink

@@ -108,25 +108,25 @@ export function TabsContent({ className, ...props }: ComponentProps<typeof TabsP
 
 /* ---------- Tooltip ---------- */
 
-export const TooltipProvider = TooltipPrimitive.Provider;
-
 /**
  * Supplementary hint on hover/focus. Never the only place essential information lives
  * (tooltips are hard to reach on touch screens).
  */
 export function Tooltip({ content, children }: { content: ReactNode; children: ReactNode }) {
   return (
-    <TooltipPrimitive.Root delayDuration={300}>
-      <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
-      <TooltipPrimitive.Portal>
-        <TooltipPrimitive.Content
-          sideOffset={6}
-          className="animate-fade-in bg-ink text-body-s text-parchment shadow-overlay z-50 max-w-xs rounded-sm px-2.5 py-1.5"
-        >
-          {content}
-          <TooltipPrimitive.Arrow className="fill-ink" />
-        </TooltipPrimitive.Content>
-      </TooltipPrimitive.Portal>
-    </TooltipPrimitive.Root>
+    <TooltipPrimitive.Provider>
+      <TooltipPrimitive.Root delayDuration={300}>
+        <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
+        <TooltipPrimitive.Portal>
+          <TooltipPrimitive.Content
+            sideOffset={6}
+            className="animate-fade-in bg-ink text-body-s text-parchment shadow-overlay z-50 max-w-xs rounded-sm px-2.5 py-1.5"
+          >
+            {content}
+            <TooltipPrimitive.Arrow className="fill-ink" />
+          </TooltipPrimitive.Content>
+        </TooltipPrimitive.Portal>
+      </TooltipPrimitive.Root>
+    </TooltipPrimitive.Provider>
   );
 }

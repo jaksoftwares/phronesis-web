@@ -1,10 +1,13 @@
 'use client';
 
 import { Eye } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
-import { FileView } from '@/features/content/shared';
-import { useApi } from '@/lib/api/provider';
+import dynamic from 'next/dynamic';
+import { useState } from 'react';
+import { buttonVariants } from '@/components/ui/button-variants';
+import { useReturnedFocus } from '@/lib/use-returned-focus';
+
+const loadDialog = () => import('./paper-preview-dialog');
+const PaperPreviewDialog = dynamic(() => loadDialog().then((m) => m.PaperPreviewDialog));
 
 /**
  * Opens a paper's free preview: its first pages only, watermarked as a preview. The link is asked for
@@ -21,32 +24,32 @@ export function PaperPreview({
   title: string;
   pages: number;
 }) {
-  const api = useApi();
+  const [open, setOpen] = useState(false);
+  const button = useReturnedFocus(open);
   return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button variant="secondary" size="sm" leadingIcon={<Eye aria-hidden="true" />}>
-          Preview {pages === 1 ? 'the first page' : `the first ${pages} pages`}
-          <span className="sr-only"> of {title}</span>
-        </Button>
-      </DialogTrigger>
-      <DialogContent
-        title={`Preview: ${title}`}
-        description={`The first ${pages === 1 ? 'page' : `${pages} pages`}, marked as a preview.`}
-        size="lg"
+    <>
+      <button
+        ref={button}
+        type="button"
+        className={buttonVariants({ variant: 'secondary', size: 'sm' })}
+        aria-haspopup="dialog"
+        onPointerDown={() => void loadDialog()}
+        onFocus={() => void loadDialog()}
+        onClick={() => setOpen(true)}
       >
-        <FileView
-          viewKey={`${slug}:${paperId}`}
-          title={`Preview of ${title}`}
-          load={async () =>
-            (
-              await api.fetch.GET('/api/v1/store/products/{slug}/papers/{paperId}/preview-link', {
-                params: { path: { slug, paperId } },
-              })
-            ).data
-          }
+        <Eye aria-hidden="true" />
+        Preview {pages === 1 ? 'the first page' : `the first ${pages} pages`}
+        <span className="sr-only"> of {title}</span>
+      </button>
+      {open ? (
+        <PaperPreviewDialog
+          slug={slug}
+          paperId={paperId}
+          title={title}
+          pages={pages}
+          onClose={() => setOpen(false)}
         />
-      </DialogContent>
-    </Dialog>
+      ) : null}
+    </>
   );
 }

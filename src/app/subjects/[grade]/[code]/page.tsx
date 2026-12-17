@@ -2,8 +2,11 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { readStoreSearch, storeHref } from '@/features/store/store';
+import { JsonLd } from '@/features/website/json-ld';
+import { pageMetadata } from '@/features/website/page-metadata';
 import { siteFacts } from '@/features/website/site-facts';
 import { SiteShell } from '@/features/website/site-shell';
+import { breadcrumbData } from '@/features/website/structured-data';
 import { SubjectPage, subjectHref } from '@/features/website/subjects';
 import { siteOrigin } from '@/lib/config';
 import { librarySamples, storeProducts, subjectOutline } from '@/lib/server-api';
@@ -23,11 +26,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!outline) return { title: 'Page not found', robots: { index: false } };
   const name = `${outline.subjectName}, ${outline.gradeName}`;
   return {
-    title: name,
-    description: `The topics Kenyan learners cover in ${name}, in order.`,
-    alternates: { canonical: `${siteOrigin()}${subjectHref(outline.grade, outline.subjectCode)}` },
+    ...pageMetadata({
+      title: name,
+      description: `The topics Kenyan learners cover in ${name}, in order.`,
+      path: subjectHref(outline.grade, outline.subjectCode),
+    }),
     // Without a topic list there is little for a search engine to show.
-    ...(outline.strands.length === 0 ? { robots: { index: false, follow: true } } : {}),
+    ...(!outline.strands.some((s) => !s.isArchived)
+      ? { robots: { index: false, follow: true } }
+      : {}),
   };
 }
 
@@ -42,6 +49,15 @@ export default async function Page({ params }: Props) {
   ]);
   return (
     <SiteShell>
+      <JsonLd
+        data={breadcrumbData(siteOrigin(), [
+          { name: 'Subjects', path: '/subjects' },
+          {
+            name: `${outline.subjectName}, ${outline.gradeName}`,
+            path: subjectHref(outline.grade, outline.subjectCode),
+          },
+        ])}
+      />
       <SubjectPage
         outline={outline}
         resources={resources?.items ?? []}

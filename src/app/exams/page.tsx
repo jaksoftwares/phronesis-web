@@ -2,14 +2,8 @@ import type { Metadata } from 'next';
 import { cache } from 'react';
 import { StoreCatalogue, catalogueQuery } from '@/features/store/store-catalogue';
 import { StoreShell } from '@/features/store/store-shell';
-import {
-  filtersOf,
-  isFiltered,
-  readStoreSearch,
-  searchTitle,
-  storeHref,
-} from '@/features/store/store';
-import { siteOrigin } from '@/lib/config';
+import { filtersOf, readStoreSearch, searchTitle, storeHref } from '@/features/store/store';
+import { pageMetadata } from '@/features/website/page-metadata';
 import { storeFacets, storeProducts } from '@/lib/server-api';
 
 // One facet count per request, shared by the metadata and the page (keyed by the filters' JSON).
@@ -26,12 +20,13 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   // Words and later pages are not offered to search engines; filtered listings are, at one address each.
   const indexable = !search.q && search.page === 1 && search.sort === 'Recommended';
   return {
-    title: searchTitle(search, subject),
-    description:
-      'Kenyan CBC exam papers with marking schemes: past papers, mocks and end-of-term exams for Grades 7–12. Preview before you buy.',
-    alternates: { canonical: `${siteOrigin()}${storeHref(search)}` },
+    ...pageMetadata({
+      title: searchTitle(search, subject),
+      description:
+        'Kenyan CBC exam papers with marking schemes: past papers, mocks and end-of-term exams for Grades 7–12. Preview before you buy.',
+      path: storeHref(search),
+    }),
     robots: indexable ? undefined : { index: false, follow: true },
-    ...(isFiltered(search) ? {} : { openGraph: { title: 'Exam papers', type: 'website' } }),
   };
 }
 

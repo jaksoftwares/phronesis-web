@@ -1,6 +1,5 @@
 import type { Decorator, Preview } from '@storybook/nextjs-vite';
 import { fontVariables } from '../src/app/fonts';
-import { TooltipProvider } from '../src/components/ui/menu';
 import '../src/app/globals.css';
 
 /** Applies the brand fonts and the chosen theme (toolbar) to every story. */
@@ -11,9 +10,7 @@ const withBrand: Decorator = (Story, context) => {
       data-theme={theme}
       className={`${fontVariables} bg-parchment text-ink font-body min-h-24 p-6`}
     >
-      <TooltipProvider>
-        <Story />
-      </TooltipProvider>
+      <Story />
     </div>
   );
 };

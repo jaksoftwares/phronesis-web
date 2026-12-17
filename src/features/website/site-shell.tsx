@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { PublicShell } from '@/components/layout/public-shell';
-import { StoreHeaderActions } from '@/features/store/cart';
+import { StoreHeaderActions } from '@/features/store/cart-link';
 import { SiteAccountLinks } from './site-account-links';
 import { siteFacts, siteLinks } from './site-facts';
 

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import { Emblem } from '@/components/brand/emblem';
 import { Logo } from '@/components/brand/logo';
 import { TextLink } from '@/components/ui/link';
 
@@ -22,14 +22,7 @@ export default function NotFound() {
       </header>
       <main id="main" className="flex flex-1 items-center justify-center px-4 py-16">
         <div className="flex max-w-lg flex-col items-center gap-5 text-center">
-          <Image
-            src="/brand/web/emblem-256.webp"
-            alt=""
-            width={112}
-            height={112}
-            className="rounded-md"
-            priority
-          />
+          <Emblem size={112} file={256} className="rounded-md" />
           <p className="eyebrow">Error 404</p>
           <h1 className="font-heading text-h1 text-ink sm:text-display-l font-semibold">
             This page could not be found

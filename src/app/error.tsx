@@ -1,8 +1,7 @@
 'use client';
 
-import { RotateCcw } from 'lucide-react';
-import { Logo } from '@/components/brand/logo';
-import { Button } from '@/components/ui/button';
+import { LogoMark } from '@/components/brand/logo-mark';
+import { buttonVariants } from '@/components/ui/button-variants';
 
 /** Unexpected error while rendering a page. Offers a retry and a reference for support; never shows internals. */
 export default function GlobalRouteError({
@@ -16,7 +15,11 @@ export default function GlobalRouteError({
     <div className="bg-parchment flex min-h-dvh flex-col">
       <header className="border-line bg-paper border-b">
         <div className="mx-auto flex h-20 max-w-[1200px] items-center px-4 sm:px-6">
-          <Logo size="sm" href="/" />
+          {/* A full page load: after a failure, start from a clean page. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a href="/" aria-label="Phronesis Homeschool home" className="rounded-md">
+            <LogoMark size="sm" />
+          </a>
         </div>
       </header>
       <main id="main" className="flex flex-1 items-center justify-center px-4 py-16">
@@ -29,9 +32,9 @@ export default function GlobalRouteError({
           <p className="text-body-l text-ink-2">
             Please try again. If it keeps happening, contact Phronesis support.
           </p>
-          <Button onClick={reset} leadingIcon={<RotateCcw aria-hidden="true" />}>
+          <button type="button" onClick={reset} className={buttonVariants()}>
             Try again
-          </Button>
+          </button>
           {error.digest ? (
             <p className="text-caption text-ink-3">
               Reference: <span className="font-mono">{error.digest}</span>

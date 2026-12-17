@@ -1,5 +1,6 @@
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
+import { pageMetadata } from '@/features/website/page-metadata';
 import { SiteShell } from '@/features/website/site-shell';
 import { formatDate } from '@/lib/format';
 import { currentLegalDocument, legalDocumentVersion, type LegalDocument } from '@/lib/server-api';
@@ -63,6 +64,10 @@ export async function legalMetadata(kind: LegalKind, version: number | null) {
   if (!document || !current) return { title: 'Page not found', robots: { index: false } };
   // Earlier versions stay readable but are not offered to search engines.
   return Number(document.version) === Number(current.version)
-    ? { title: document.title }
+    ? pageMetadata({
+        title: document.title,
+        description: `${document.title} of Phronesis Homeschool, version ${document.version}, published ${formatDate(document.publishedAt)}.`,
+        path: legalHref(kind),
+      })
     : { title: `${document.title} (version ${document.version})`, robots: { index: false } };
 }

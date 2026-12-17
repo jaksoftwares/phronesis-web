@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Logo } from '@/components/brand/logo';
-import { SkipLink } from './public-shell';
+import { SkipLink } from './skip-link';
 
 /** Centred card for sign-in and other account-access pages: brand header, one task, quiet footer. */
 export function AuthShell({

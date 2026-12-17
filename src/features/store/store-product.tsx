@@ -2,15 +2,16 @@ import NextLink from 'next/link';
 import { Badge } from '@/components/ui/display';
 import type { LegalKind } from '@/features/legal/documents';
 import { PolicyNote } from '@/features/legal/policy-note';
+import { JsonLd } from '@/features/website/json-ld';
+import { breadcrumbData } from '@/features/website/structured-data';
 import { formatDate, formatKes } from '@/lib/format';
 import { listingFacts } from './store-catalogue';
-import { AddToCart } from './cart';
+import { AddToCart } from './add-to-cart';
 import { PaperPreview } from './paper-preview';
 import {
   EXAM_KINDS,
   PRODUCT_KINDS,
   productStructuredData,
-  scriptJson,
   type StorePaper,
   type StoreProductPage,
 } from './store';
@@ -79,12 +80,10 @@ function PaperRow({
 export function StoreProduct({
   page,
   url,
-  nonce,
   published,
 }: {
   page: StoreProductPage;
   url: string;
-  nonce?: string;
   /** Legal documents that have been published. */
   published: ReadonlySet<LegalKind>;
 }) {
@@ -92,11 +91,12 @@ export function StoreProduct({
   const facts = listingFacts(p);
   return (
     <>
-      <script
-        type="application/ld+json"
-        nonce={nonce}
-        // Escaped by scriptJson: the data cannot close the tag.
-        dangerouslySetInnerHTML={{ __html: scriptJson(productStructuredData(page, url)) }}
+      <JsonLd data={productStructuredData(page, url)} />
+      <JsonLd
+        data={breadcrumbData(new URL(url).origin, [
+          { name: 'Exam papers', path: '/exams' },
+          { name: p.title, path: `/exams/${p.slug}` },
+        ])}
       />
       <nav aria-label="Breadcrumb" className="text-body-s mb-6">
         <ol className="text-ink-3 flex flex-wrap gap-2">

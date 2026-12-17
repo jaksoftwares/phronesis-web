@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { Emblem } from '@/components/brand/emblem';
 import { TextLink } from '@/components/ui/link';
 import type { SiteFacts } from './site-facts';
 
@@ -45,12 +45,10 @@ export function About({ facts }: { facts: SiteFacts }) {
             academic excellence with practical wisdom, competence and character development.
           </p>
         </div>
-        <Image
-          src="/brand/web/emblem-512.webp"
+        <Emblem
+          size={288}
+          file={512}
           alt="The Phronesis emblem: a tree whose leaves are open books, with rays of light behind it"
-          width={288}
-          height={288}
-          priority
           className="mx-auto h-auto w-48 rounded-lg md:w-72"
         />
       </section>
